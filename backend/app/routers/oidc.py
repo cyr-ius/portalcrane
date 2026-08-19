@@ -17,8 +17,9 @@ OIDC user provisioning strategy (just-in-time):
 import logging
 import uuid
 from datetime import UTC, datetime
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel
 
 from ..config import Settings, get_settings
@@ -187,6 +188,10 @@ async def get_oidc_public_config(
 @router.post("/callback", response_model=Token)
 async def oidc_callback(
     code: str,
+    # RFC 7636 §4.1: 43 to 128 characters from the unreserved set.
+    code_verifier: Annotated[
+        str, Query(min_length=43, max_length=128, pattern=r"^[A-Za-z0-9._~-]+$")
+    ],
     request: Request,
     response: Response,
     settings: Settings = Depends(get_settings),
@@ -194,14 +199,15 @@ async def oidc_callback(
     """Exchange an OIDC authorization code for a Portalcrane JWT.
 
     Flow:
-    1. Exchange the authorization code for an identity (username + groups).
+    1. Exchange the authorization code (with its PKCE code_verifier) for an
+       identity (username + groups).
     2. Provision (or verify) the user in local_users.json (just-in-time).
        Raises 403 when the account has been revoked, collides with a local
        account, or matches the env-admin username (anti-usurpation).
     3. Issue a local Portalcrane JWT and store it in the HttpOnly auth cookie.
     """
     try:
-        identity = await exchange_code_for_identity(code, settings)
+        identity = await exchange_code_for_identity(code, settings, code_verifier)
     except HTTPException:
         raise
     except Exception as exc:
