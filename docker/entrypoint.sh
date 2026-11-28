@@ -75,6 +75,36 @@ export TRIVY_AUTOSTART
 # ── Ensure required directories exist ──────────────────────────────────────────
 mkdir -p ${DATA_DIR}/registry ${DATA_DIR}/cache/trivy ${DATA_DIR}/cache/staging
 
+# ── Run the services without root ──────────────────────────────────────────────
+# registry, trivy and the backend run as APP_USER (see supervisord.conf.tpl):
+# give it the data directory. The recursive chown only runs when a file is not
+# owned by APP_USER yet (volume created by an older root image, or a file
+# written by `docker exec` as root), so a large registry is not rewalked by
+# chown on every start.
+APP_USER=portalcrane
+if [ -n "$(find "${DATA_DIR}" ! -user "${APP_USER}" -print 2>/dev/null | head -n 1)" ]; then
+    echo "[entrypoint] Giving ${DATA_DIR} to ${APP_USER}..."
+    chown -R "${APP_USER}:${APP_USER}" "${DATA_DIR}"
+fi
+
+# The TLS key and certificate are usually mounted read-only and owned by root:
+# copy them to a private runtime directory readable by APP_USER only.
+if [ -n "${PRIVATE_KEY}" ] || [ -n "${PUBLIC_KEY}" ]; then
+    TLS_RUNTIME_DIR=/run/portalcrane/tls
+    mkdir -p "${TLS_RUNTIME_DIR}"
+    chmod 700 /run/portalcrane "${TLS_RUNTIME_DIR}"
+    if [ -n "${PRIVATE_KEY}" ]; then
+        install -m 600 -o "${APP_USER}" -g "${APP_USER}" "${PRIVATE_KEY}" "${TLS_RUNTIME_DIR}/privkey.pem"
+        PRIVATE_KEY="${TLS_RUNTIME_DIR}/privkey.pem"
+    fi
+    if [ -n "${PUBLIC_KEY}" ]; then
+        install -m 644 -o "${APP_USER}" -g "${APP_USER}" "${PUBLIC_KEY}" "${TLS_RUNTIME_DIR}/fullchain.pem"
+        PUBLIC_KEY="${TLS_RUNTIME_DIR}/fullchain.pem"
+    fi
+    chown -R "${APP_USER}:${APP_USER}" /run/portalcrane
+    export PRIVATE_KEY PUBLIC_KEY
+fi
+
 # ── Generate configuration files ───────────────────────────────────────────────
 echo "[entrypoint] Generating /etc/supervisord/supervisord.conf..."
 mkdir -p /etc/supervisor

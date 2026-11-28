@@ -36,6 +36,13 @@ RUN apk add --no-cache \
     curl \
     ca-certificates
 
+# Unprivileged account that runs registry, trivy and the backend (supervisord
+# itself stays root only to start them under this account)
+ARG APP_UID=1000
+ARG APP_GID=1000
+RUN addgroup -S -g ${APP_GID} portalcrane && \
+    adduser -S -D -u ${APP_UID} -G portalcrane -h /home/portalcrane -s /sbin/nologin portalcrane
+
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
 ENV UV_NO_CACHE=true

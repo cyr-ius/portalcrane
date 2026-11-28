@@ -107,6 +107,14 @@ This directory holds:
 - the Trivy vulnerability database cache (`cache/trivy/`)
 - the staging area used by the pull/push pipeline (`cache/staging/`)
 
+The embedded registry, Trivy and the backend run as the unprivileged
+`portalcrane` user (uid/gid `1000`), not as root. On start, the entrypoint
+gives `DATA_DIR` to this user when a file there belongs to someone else, so a
+volume created by an older image is migrated automatically on the first
+start (a recursive `chown`, which can take a while on a large registry). To
+run a command that writes to `DATA_DIR` inside the container, run it as this
+user: `docker exec -u portalcrane portalcrane ...`.
+
 ## Security notes
 
 - The admin password is generated and printed in the logs on first launch
