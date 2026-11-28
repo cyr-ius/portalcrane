@@ -13,6 +13,12 @@ mkdir -p "${DATA_DIR}"
 # DATA_DIR so JWTs and registry signatures survive restarts.
 SECRET_KEY_FILE="${DATA_DIR}/secret_key"
 if [ -z "${SECRET_KEY}" ]; then
+    # DATA_DIR belongs to the unprivileged user: never read or write the key
+    # through a symbolic link it may have planted (root runs this script)
+    if [ -L "${SECRET_KEY_FILE}" ]; then
+        echo "[entrypoint] ${SECRET_KEY_FILE} is a symbolic link: refusing to use it" >&2
+        exit 1
+    fi
     if [ ! -s "${SECRET_KEY_FILE}" ]; then
         head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > "${SECRET_KEY_FILE}"
         chmod 600 "${SECRET_KEY_FILE}"
@@ -84,13 +90,18 @@ mkdir -p ${DATA_DIR}/registry ${DATA_DIR}/cache/trivy ${DATA_DIR}/cache/staging
 APP_USER=portalcrane
 if [ -n "$(find "${DATA_DIR}" ! -user "${APP_USER}" -print 2>/dev/null | head -n 1)" ]; then
     echo "[entrypoint] Giving ${DATA_DIR} to ${APP_USER}..."
-    chown -R "${APP_USER}:${APP_USER}" "${DATA_DIR}"
+    # -h: change the links themselves, never their targets (a link planted in
+    # DATA_DIR must not hand a system file to APP_USER)
+    chown -hR "${APP_USER}:${APP_USER}" "${DATA_DIR}"
 fi
 
 # The TLS key and certificate are usually mounted read-only and owned by root:
 # copy them to a private runtime directory readable by APP_USER only.
 if [ -n "${PRIVATE_KEY}" ] || [ -n "${PUBLIC_KEY}" ]; then
     TLS_RUNTIME_DIR=/run/portalcrane/tls
+    # Recreated on every start: APP_USER owns it, so a link it left there must
+    # not make root write the key somewhere else (rm -rf never follows links)
+    rm -rf /run/portalcrane
     mkdir -p "${TLS_RUNTIME_DIR}"
     chmod 700 /run/portalcrane "${TLS_RUNTIME_DIR}"
     if [ -n "${PRIVATE_KEY}" ]; then
@@ -101,7 +112,7 @@ if [ -n "${PRIVATE_KEY}" ] || [ -n "${PUBLIC_KEY}" ]; then
         install -m 644 -o "${APP_USER}" -g "${APP_USER}" "${PUBLIC_KEY}" "${TLS_RUNTIME_DIR}/fullchain.pem"
         PUBLIC_KEY="${TLS_RUNTIME_DIR}/fullchain.pem"
     fi
-    chown -R "${APP_USER}:${APP_USER}" /run/portalcrane
+    chown -hR "${APP_USER}:${APP_USER}" /run/portalcrane
     export PRIVATE_KEY PUBLIC_KEY
 fi
 
