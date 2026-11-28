@@ -11,13 +11,13 @@
  * a browser refresh restarts the health-check probe from scratch and the
  * normal application renders immediately when the backend is healthy.
  */
-import { Component } from "@angular/core";
-import { TranslatePipe } from "@ngx-translate/core";
+import { Component } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
-  selector: "app-backend-unavailable",
+  selector: 'app-backend-unavailable',
   imports: [TranslatePipe],
-  templateUrl: "./backend-unavailable.component.html",
-  styleUrl: "./backend-unavailable.component.css",
+  templateUrl: './backend-unavailable.component.html',
+  styleUrl: './backend-unavailable.component.css',
 })
 export class BackendUnavailableComponent {}

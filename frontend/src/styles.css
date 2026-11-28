@@ -1,13 +1,13 @@
 /* Portalcrane - Global Styles */
 /* Import Bootstrap and Bootstrap Icons */
-@import "bootstrap/dist/css/bootstrap.min.css";
-@import "bootstrap-icons/font/bootstrap-icons.css";
+@import 'bootstrap/dist/css/bootstrap.min.css';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
 
 /* ─── Portalcrane Color Palette ─────────────────────────────────────────── */
 /* Primary: Ocean Blue #2E7FCF  | Accent: Gold #E8A020 | Deep: Navy #1B4D7E */
 
 :root,
-[data-pc-theme="light"] {
+[data-pc-theme='light'] {
   --pc-accent: #1d72bf;
   --pc-accent-2: #d4891a;
   --pc-accent-3: #145299;
@@ -28,7 +28,7 @@
   --pc-nav-active-bg: rgba(29, 114, 191, 0.2);
 }
 
-[data-pc-theme="dark"] {
+[data-pc-theme='dark'] {
   --pc-accent: #5ba3e8;
   --pc-accent-2: #f0b030;
   --pc-accent-3: #7ec0ff;
@@ -57,7 +57,7 @@
 
 body {
   font-family:
-    "Segoe UI",
+    'Segoe UI',
     system-ui,
     -apple-system,
     sans-serif;

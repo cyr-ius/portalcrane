@@ -6,7 +6,9 @@
     "start": "ng serve --host 0.0.0.0",
     "build": "ng build --configuration production",
     "watch": "ng build --watch --configuration development",
-    "patch": "npm version patch"
+    "patch": "npm version patch",
+    "prettier": "prettier --write \"src/**/*.{ts,html,css,json}\"",
+    "prettier:check": "prettier --check \"src/**/*.{ts,html,css,json}\""
   },
   "private": true,
   "dependencies": {

@@ -10,14 +10,14 @@
  * This avoids the previous limitation where the detection only worked inside
  * the authenticated layout (after login).
  */
-import { Component, inject } from "@angular/core";
-import { RouterOutlet } from "@angular/router";
-import { BackendAvailabilityService } from "./core/services/backend-availability.service";
-import { LanguageService } from "./core/services/language.service";
-import { BackendUnavailableComponent } from "./features/backend-unavailable/backend-unavailable.component";
+import { Component, inject } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { BackendAvailabilityService } from './core/services/backend-availability.service';
+import { LanguageService } from './core/services/language.service';
+import { BackendUnavailableComponent } from './features/backend-unavailable/backend-unavailable.component';
 
 @Component({
-  selector: "app-root",
+  selector: 'app-root',
   imports: [RouterOutlet, BackendUnavailableComponent],
   template: `
     @if (backendAvailability.backendUnavailable()) {

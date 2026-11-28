@@ -4,12 +4,12 @@
  * Used by the account modal to list, create and revoke PATs.
  */
 
-import { HttpClient } from "@angular/common/http";
-import { inject, Injectable } from "@angular/core";
-import { Observable } from "rxjs";
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
 
 /** Token usage scope — mutually exclusive. */
-export type TokenScope = "docker" | "api";
+export type TokenScope = 'docker' | 'api';
 
 /** Token metadata returned by the API (no raw secret). */
 export interface PersonalToken {
@@ -36,18 +36,18 @@ export interface CreateTokenRequest {
   expires_in_days: number | null;
 }
 
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class PersonalTokensService {
   private readonly http = inject(HttpClient);
 
   /** List all tokens belonging to the current user. */
   list(): Observable<PersonalToken[]> {
-    return this.http.get<PersonalToken[]>("/api/auth/tokens");
+    return this.http.get<PersonalToken[]>('/api/auth/tokens');
   }
 
   /** Create a new personal access token. The raw_token field is shown once. */
   create(request: CreateTokenRequest): Observable<PersonalTokenCreated> {
-    return this.http.post<PersonalTokenCreated>("/api/auth/tokens", request);
+    return this.http.post<PersonalTokenCreated>('/api/auth/tokens', request);
   }
 
   /** Revoke a token by its ID. */

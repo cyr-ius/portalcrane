@@ -35,43 +35,43 @@ import {
   QueryList,
   signal,
   ViewChildren,
-} from "@angular/core";
-import { FormsModule } from "@angular/forms";
-import { RouterLink } from "@angular/router";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
-import { firstValueFrom, Subscription, switchMap, timer } from "rxjs";
-import { LOCAL_REGISTRY_SYSTEM_ID } from "../../../core/constants/registry.constants";
-import { AuthService } from "../../../core/services/auth.service";
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { firstValueFrom, Subscription, switchMap, timer } from 'rxjs';
+import { LOCAL_REGISTRY_SYSTEM_ID } from '../../../core/constants/registry.constants';
+import { AuthService } from '../../../core/services/auth.service';
 import {
   ExternalRegistry,
   ExternalRegistryService,
-} from "../../../core/services/external-registry.service";
-import { FolderService } from "../../../core/services/folder.service";
-import { ImageInfo } from "../../../core/services/registry.service";
+} from '../../../core/services/external-registry.service';
+import { FolderService } from '../../../core/services/folder.service';
+import { ImageInfo } from '../../../core/services/registry.service';
 import {
   TRANSFER_ACTIVE_STATUSES,
   TransferJob,
   TransferService,
   VulnerabilityEntry,
-} from "../../../core/services/transfer.service";
-import { TrivyService } from "../../../core/services/trivy.service";
+} from '../../../core/services/transfer.service';
+import { TrivyService } from '../../../core/services/trivy.service';
 
 /** Severity display order for CVE badges. */
-const SEVERITY_ORDER = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"];
+const SEVERITY_ORDER = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'UNKNOWN'];
 
 /**
  * Sanitise an image name so it can be safely used as an HTML element id.
  * Replaces any character that is not alphanumeric, hyphen or underscore with '-'.
  */
 function safeId(value: string): string {
-  return value.replace(/[^a-zA-Z0-9\-_]/g, "-");
+  return value.replace(/[^a-zA-Z0-9\-_]/g, '-');
 }
 
 @Component({
-  selector: "app-transfer-modal",
+  selector: 'app-transfer-modal',
   imports: [FormsModule, RouterLink, TranslatePipe],
-  templateUrl: "./transfer-modal.component.html",
-  styleUrl: "./transfer-modal.component.css",
+  templateUrl: './transfer-modal.component.html',
+  styleUrl: './transfer-modal.component.css',
 })
 export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly transferSvc = inject(TransferService);
@@ -93,19 +93,19 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
   readonly scanEnabled = computed(() =>
     this.trivySvc.vulnOverride()
       ? this.trivySvc.vulnEnabled()
-      : (this.trivySvc.vulnConfig()?.vuln_scan_enabled ?? true),
+      : (this.trivySvc.vulnConfig()?.vuln_scan_enabled ?? true)
   );
 
   /** Effective severity list as a display string (e.g. "CRITICAL, HIGH"). */
   readonly scanSeverities = computed(() => {
     const raw = this.trivySvc.vulnOverride()
       ? this.trivySvc.vulnSeveritiesString()
-      : (this.trivySvc.vulnConfig()?.vuln_scan_severities ?? "CRITICAL,HIGH");
+      : (this.trivySvc.vulnConfig()?.vuln_scan_severities ?? 'CRITICAL,HIGH');
     return raw
-      .split(",")
-      .map((s) => s.trim().toUpperCase())
+      .split(',')
+      .map(s => s.trim().toUpperCase())
       .filter(Boolean)
-      .join(", ");
+      .join(', ');
   });
 
   // ── Inputs / outputs ───────────────────────────────────────────────────────
@@ -123,7 +123,7 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
   // ── Destination state ──────────────────────────────────────────────────────
 
   readonly destRegistryId = signal<string | null>(null);
-  readonly destFolder = signal("");
+  readonly destFolder = signal('');
 
   /**
    * Per-image destination name overrides, keyed by repository (image name).
@@ -143,7 +143,7 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
   // ── Indeterminate checkbox references ──────────────────────────────────────
 
   /** Query all image-level checkboxes to manage indeterminate state manually. */
-  @ViewChildren("imgCheckbox")
+  @ViewChildren('imgCheckbox')
   imgCheckboxRefs!: QueryList<ElementRef<HTMLInputElement>>;
 
   // ── External registries list ───────────────────────────────────────────────
@@ -160,7 +160,7 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
   // qualify; otherwise the user must hold can_push_external on at least one
   // folder. The backend enforces the precise per-folder rule at transfer time.
   readonly canExternalPush = computed(
-    () => this.isAdmin() || this.folderSvc.allowedExternalPushFolders().length > 0,
+    () => this.isAdmin() || this.folderSvc.allowedExternalPushFolders().length > 0
   );
 
   /** Selected image refs ordered as they appear in the list. */
@@ -193,7 +193,7 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
 
   /** Current name-override value for a repository (empty string when unset). */
   nameOverride(repository: string): string {
-    return this.destNameOverrides().get(repository) ?? "";
+    return this.destNameOverrides().get(repository) ?? '';
   }
 
   setNameOverride(repository: string, value: string): void {
@@ -217,10 +217,10 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
     const destId = this.destRegistryId();
     if (destId === null) return ref.repository;
 
-    const reg = this.externalRegistries().find((r) => r.id === destId);
-    const username = reg?.username?.trim() ?? "";
+    const reg = this.externalRegistries().find(r => r.id === destId);
+    const username = reg?.username?.trim() ?? '';
     if (username) {
-      const leaf = ref.repository.includes("/") ? ref.repository.split("/").pop()! : ref.repository;
+      const leaf = ref.repository.includes('/') ? ref.repository.split('/').pop()! : ref.repository;
       return `${username}/${leaf}`;
     }
     return ref.repository;
@@ -228,8 +228,8 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
 
   /** Destination registry host label used in previews ("local" for embedded). */
   private destHost(): string {
-    const reg = this.externalRegistries().find((r) => r.id === this.destRegistryId());
-    return reg ? reg.host : "local";
+    const reg = this.externalRegistries().find(r => r.id === this.destRegistryId());
+    return reg ? reg.host : 'local';
   }
 
   /** Full destination path preview for a single image. */
@@ -242,15 +242,15 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
 
   /** Per-image source → destination path previews (shown for any count). */
   readonly destPreviews = computed(() =>
-    this.selectedImageRefs().map((ref) => ({
+    this.selectedImageRefs().map(ref => ({
       source: `${ref.repository}:${ref.tag}`,
       dest: this.resolveDestPath(ref),
-    })),
+    }))
   );
 
   /** Jobs still running (not yet terminal). */
   readonly runningJobs = computed(() =>
-    this.activeJobs().filter((j) => TRANSFER_ACTIVE_STATUSES.has(j.status)),
+    this.activeJobs().filter(j => TRANSFER_ACTIVE_STATUSES.has(j.status))
   );
 
   readonly SEVERITY_ORDER = SEVERITY_ORDER;
@@ -327,15 +327,13 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   isImageFullySelected(img: ImageInfo): boolean {
-    return (
-      img.tags.length > 0 && img.tags.every((t) => this.selectedKeys().has(`${img.name}:${t}`))
-    );
+    return img.tags.length > 0 && img.tags.every(t => this.selectedKeys().has(`${img.name}:${t}`));
   }
 
   isImagePartiallySelected(img: ImageInfo): boolean {
     return (
       !this.isImageFullySelected(img) &&
-      img.tags.some((t) => this.selectedKeys().has(`${img.name}:${t}`))
+      img.tags.some(t => this.selectedKeys().has(`${img.name}:${t}`))
     );
   }
 
@@ -343,10 +341,10 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
     const keys = new Set(this.selectedKeys());
     if (this.isImageFullySelected(img)) {
       // All tags selected → deselect all
-      img.tags.forEach((t) => keys.delete(`${img.name}:${t}`));
+      img.tags.forEach(t => keys.delete(`${img.name}:${t}`));
     } else {
       // None or partial → select all tags
-      img.tags.forEach((t) => keys.add(`${img.name}:${t}`));
+      img.tags.forEach(t => keys.add(`${img.name}:${t}`));
     }
     this.selectedKeys.set(keys);
     this._syncIndeterminate();
@@ -402,7 +400,7 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
     const folder = this.destFolder().trim() || null;
 
     // Carry each image's own rename so the backend applies it per job.
-    const images = refs.map((ref) => ({
+    const images = refs.map(ref => ({
       repository: ref.repository,
       tag: ref.tag,
       dest_name: this.nameOverride(ref.repository).trim() || null,
@@ -421,14 +419,14 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
           // Scan policy is always inherited from the server (Settings → Vulnerabilities)
           vuln_scan_enabled_override: null,
           vuln_severities_override: null,
-        }),
+        })
       );
 
       this._startJobPolling(result.job_ids);
     } catch (err: unknown) {
       const httpErr = err as { error?: { detail?: string } };
       this.transferError.set(
-        httpErr?.error?.detail ?? this.translate.instant("TRANSFER.ERR_START"),
+        httpErr?.error?.detail ?? this.translate.instant('TRANSFER.ERR_START')
       );
     } finally {
       this.transferring.set(false);
@@ -439,12 +437,12 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
     this._jobPollSub?.unsubscribe();
     this._jobPollSub = timer(0, 2500)
       .pipe(switchMap(() => this.transferSvc.listJobs()))
-      .subscribe((allJobs) => {
-        const relevant = allJobs.filter((j) => jobIds.includes(j.job_id));
+      .subscribe(allJobs => {
+        const relevant = allJobs.filter(j => jobIds.includes(j.job_id));
         this.activeJobs.set(relevant);
 
         // Stop polling once all jobs have reached a terminal status
-        const allDone = relevant.every((j) => !TRANSFER_ACTIVE_STATUSES.has(j.status));
+        const allDone = relevant.every(j => !TRANSFER_ACTIVE_STATUSES.has(j.status));
         if (allDone && relevant.length === jobIds.length) {
           this._jobPollSub?.unsubscribe();
           this._jobPollSub = null;
@@ -455,7 +453,7 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
   deleteJob(jobId: string): void {
     this.transferSvc.deleteJob(jobId).subscribe({
       next: () => {
-        this.activeJobs.update((jobs) => jobs.filter((j) => j.job_id !== jobId));
+        this.activeJobs.update(jobs => jobs.filter(j => j.job_id !== jobId));
       },
     });
   }
@@ -464,32 +462,32 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
 
   getStatusBadgeClass(status: string): string {
     const map: Record<string, string> = {
-      pending: "badge bg-secondary-subtle text-secondary",
-      pulling: "badge bg-info-subtle text-info",
-      scanning: "badge bg-warning-subtle text-warning",
-      scan_clean: "badge bg-success-subtle text-success",
-      scan_skipped: "badge bg-secondary-subtle text-secondary",
-      scan_vulnerable: "badge bg-danger text-white",
-      pushing: "badge bg-primary-subtle text-primary",
-      done: "badge bg-success text-white",
-      failed: "badge bg-danger text-white",
+      pending: 'badge bg-secondary-subtle text-secondary',
+      pulling: 'badge bg-info-subtle text-info',
+      scanning: 'badge bg-warning-subtle text-warning',
+      scan_clean: 'badge bg-success-subtle text-success',
+      scan_skipped: 'badge bg-secondary-subtle text-secondary',
+      scan_vulnerable: 'badge bg-danger text-white',
+      pushing: 'badge bg-primary-subtle text-primary',
+      done: 'badge bg-success text-white',
+      failed: 'badge bg-danger text-white',
     };
-    return map[status] ?? "badge bg-secondary";
+    return map[status] ?? 'badge bg-secondary';
   }
 
   isActive(status: string): boolean {
-    return TRANSFER_ACTIVE_STATUSES.has(status as TransferJob["status"]);
+    return TRANSFER_ACTIVE_STATUSES.has(status as TransferJob['status']);
   }
 
   severityBadgeClass(sev: string): string {
     const map: Record<string, string> = {
-      CRITICAL: "badge bg-danger",
-      HIGH: "badge bg-warning text-dark",
-      MEDIUM: "badge bg-primary",
-      LOW: "badge bg-info text-dark",
-      UNKNOWN: "badge bg-secondary",
+      CRITICAL: 'badge bg-danger',
+      HIGH: 'badge bg-warning text-dark',
+      MEDIUM: 'badge bg-primary',
+      LOW: 'badge bg-info text-dark',
+      UNKNOWN: 'badge bg-secondary',
     };
-    return map[sev.toUpperCase()] ?? "badge bg-secondary";
+    return map[sev.toUpperCase()] ?? 'badge bg-secondary';
   }
 
   getCveCount(job: TransferJob, severity: string): number {
@@ -507,7 +505,7 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
    * hyphens to produce a valid id.
    */
   safeId(value: string): string {
-    return value.replace(/[^a-zA-Z0-9]/g, "-");
+    return value.replace(/[^a-zA-Z0-9]/g, '-');
   }
 
   close(): void {

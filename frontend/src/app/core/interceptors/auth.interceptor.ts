@@ -26,13 +26,13 @@
  * in front of a dead backend).
  */
 
-import { HttpErrorResponse, HttpInterceptorFn } from "@angular/common/http";
-import { inject } from "@angular/core";
-import { catchError, throwError } from "rxjs";
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { catchError, throwError } from 'rxjs';
 
-import { AuthService } from "../services/auth.service";
-import { BackendAvailabilityService } from "../services/backend-availability.service";
-import { SessionExpiredService } from "../services/session-expired.service";
+import { AuthService } from '../services/auth.service';
+import { BackendAvailabilityService } from '../services/backend-availability.service';
+import { SessionExpiredService } from '../services/session-expired.service';
 
 /**
  * True when the error carries our FastAPI backend's JSON error payload
@@ -41,7 +41,7 @@ import { SessionExpiredService } from "../services/session-expired.service";
  */
 function isBackendErrorBody(error: HttpErrorResponse): boolean {
   const body = error.error;
-  return typeof body === "object" && body !== null && "detail" in body;
+  return typeof body === 'object' && body !== null && 'detail' in body;
 }
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
@@ -50,14 +50,14 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const backendAvailability = inject(BackendAvailabilityService);
 
   // The auth travels in an HttpOnly cookie; ensure it is sent with API calls.
-  const authReq = req.url.includes("/api/") ? req.clone({ withCredentials: true }) : req;
+  const authReq = req.url.includes('/api/') ? req.clone({ withCredentials: true }) : req;
 
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
       // Handle expired or invalid token — skip the auth endpoints themselves.
       // A 401 on /api/auth/* is expected when simply not logged in (e.g. the
       // startup /me probe or /login) and must not surface as "session expired".
-      if (error.status === 401 && !req.url.includes("/api/auth/")) {
+      if (error.status === 401 && !req.url.includes('/api/auth/')) {
         auth.clearSession();
         sessionExpired.show();
       }
@@ -74,14 +74,14 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       const fromBackend = isBackendErrorBody(error);
       const isBackendDownError = isNetworkError || (isGatewayError && !fromBackend);
 
-      const isApiRequest = req.url.includes("/api/");
-      const isHealthCheck = req.url.includes("/api/health");
+      const isApiRequest = req.url.includes('/api/');
+      const isHealthCheck = req.url.includes('/api/health');
 
       if (isBackendDownError && isApiRequest && !isHealthCheck) {
         backendAvailability.markBackendUnavailable();
       }
 
       return throwError(() => error);
-    }),
+    })
   );
 };

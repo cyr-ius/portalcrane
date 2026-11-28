@@ -9,18 +9,18 @@
  * - The env-admin row is always read-only.
  */
 
-import { Component, inject, OnInit, signal } from "@angular/core";
-import { form, FormField, minLength, required, submit } from "@angular/forms/signals";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
-import { firstValueFrom } from "rxjs";
-import { Group, GroupsService } from "../../../core/services/groups.service";
-import { LocalUser, UpdateUser, UsersService } from "../../../core/services/users.service";
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { form, FormField, minLength, required, submit } from '@angular/forms/signals';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
+import { Group, GroupsService } from '../../../core/services/groups.service';
+import { LocalUser, UpdateUser, UsersService } from '../../../core/services/users.service';
 
 @Component({
-  selector: "app-accounts-config-panel",
+  selector: 'app-accounts-config-panel',
   imports: [FormField, TranslatePipe],
-  templateUrl: "./accounts-config-panel.html",
-  styleUrl: "./accounts-config-panel.css",
+  templateUrl: './accounts-config-panel.html',
+  styleUrl: './accounts-config-panel.css',
 })
 export class AccountsConfigPanel implements OnInit {
   private usersSvc = inject(UsersService);
@@ -52,30 +52,30 @@ export class AccountsConfigPanel implements OnInit {
 
   // ── Create form model (username + password + isAdmin) ─────────────────────
   createModel = signal({
-    username: "",
-    password: "",
+    username: '',
+    password: '',
     isAdmin: false,
     canBypassVuln: false,
   });
   createModelOrig = structuredClone(this.createModel());
-  createForm = form(this.createModel, (p) => {
+  createForm = form(this.createModel, p => {
     required(p.username);
     required(p.password);
     minLength(p.password, 8, {
-      message: this.translate.instant("ACCOUNTS.PWD_MIN"),
+      message: this.translate.instant('ACCOUNTS.PWD_MIN'),
     });
   });
 
   // ── Update form model (isAdmin only — password hidden for OIDC users) ─────
   updateModel = signal({
-    password: "",
+    password: '',
     isAdmin: false,
     canBypassVuln: false,
   });
   updateModelOrig = structuredClone(this.updateModel());
-  updateForm = form(this.updateModel, (p) => {
+  updateForm = form(this.updateModel, p => {
     minLength(p.password, 8, {
-      message: this.translate.instant("ACCOUNTS.PWD_MIN"),
+      message: this.translate.instant('ACCOUNTS.PWD_MIN'),
     });
   });
 
@@ -88,13 +88,13 @@ export class AccountsConfigPanel implements OnInit {
   readonly creatingGroup = signal(false);
   readonly groupCreateError = signal<string | null>(null);
 
-  groupCreateModel = signal({ name: "", description: "" });
-  groupCreateForm = form(this.groupCreateModel, (p) => {
+  groupCreateModel = signal({ name: '', description: '' });
+  groupCreateForm = form(this.groupCreateModel, p => {
     required(p.name);
   });
 
   // Add-member state (a single group is expanded at a time)
-  readonly memberToAdd = signal<string>("");
+  readonly memberToAdd = signal<string>('');
   readonly addingMember = signal(false);
   readonly memberError = signal<string | null>(null);
   readonly deletingGroupId = signal<string | null>(null);
@@ -109,12 +109,12 @@ export class AccountsConfigPanel implements OnInit {
     this.loading.set(true);
     this.error.set(null);
     this.usersSvc.getUser().subscribe({
-      next: (users) => {
+      next: users => {
         this.users.set(users);
         this.loading.set(false);
       },
-      error: (err) => {
-        this.error.set(err?.error?.detail ?? this.translate.instant("ACCOUNTS.ERR_LOAD"));
+      error: err => {
+        this.error.set(err?.error?.detail ?? this.translate.instant('ACCOUNTS.ERR_LOAD'));
         this.loading.set(false);
       },
     });
@@ -122,12 +122,12 @@ export class AccountsConfigPanel implements OnInit {
 
   /** Return true when the user was provisioned via OIDC. */
   isOidcUser(user: LocalUser): boolean {
-    return user.auth_source === "oidc";
+    return user.auth_source === 'oidc';
   }
 
   /** Return true for the built-in env-admin account (password-only edit). */
   isEnvAdmin(user: LocalUser): boolean {
-    return user.id === "env-admin";
+    return user.id === 'env-admin';
   }
 
   /** Open the create form (only for local accounts). */
@@ -149,7 +149,7 @@ export class AccountsConfigPanel implements OnInit {
     this.creating.set(true);
     this.createError.set(null);
 
-    submit(this.createForm, async (form) => {
+    submit(this.createForm, async form => {
       const formData = form().value();
       try {
         const user = await firstValueFrom(
@@ -157,14 +157,14 @@ export class AccountsConfigPanel implements OnInit {
             formData.username.trim(),
             formData.password,
             formData.isAdmin,
-            formData.canBypassVuln,
-          ),
+            formData.canBypassVuln
+          )
         );
-        this.users.update((list) => [...list, user]);
+        this.users.update(list => [...list, user]);
         this.showCreateForm.set(false);
         this.creating.set(false);
       } catch (err: any) {
-        this.createError.set(err?.error?.detail ?? this.translate.instant("ACCOUNTS.ERR_CREATE"));
+        this.createError.set(err?.error?.detail ?? this.translate.instant('ACCOUNTS.ERR_CREATE'));
         this.creating.set(false);
       }
     });
@@ -173,7 +173,7 @@ export class AccountsConfigPanel implements OnInit {
   /** Open the inline edit row. For OIDC users the password field is hidden. */
   openEdit(user: LocalUser): void {
     this.updateModel.set({
-      password: "",
+      password: '',
       isAdmin: user.is_admin,
       canBypassVuln: user.can_bypass_vuln_block,
     });
@@ -191,18 +191,18 @@ export class AccountsConfigPanel implements OnInit {
     this.saving.set(true);
     this.saveError.set(null);
 
-    submit(this.updateForm, async (form) => {
+    submit(this.updateForm, async form => {
       const formData = form().value();
 
       // The env-admin edit only changes the password, so it must be provided.
-      if (userId === "env-admin" && formData.password.length === 0) {
-        this.saveError.set(this.translate.instant("ACCOUNTS.PWD_REQUIRED"));
+      if (userId === 'env-admin' && formData.password.length === 0) {
+        this.saveError.set(this.translate.instant('ACCOUNTS.PWD_REQUIRED'));
         this.saving.set(false);
         return;
       }
 
       if (formData.password.length > 0 && formData.password.length < 8) {
-        this.saveError.set(this.translate.instant("ACCOUNTS.PWD_MIN"));
+        this.saveError.set(this.translate.instant('ACCOUNTS.PWD_MIN'));
         this.saving.set(false);
         return;
       }
@@ -213,16 +213,16 @@ export class AccountsConfigPanel implements OnInit {
         can_bypass_vuln_block: formData.canBypassVuln,
       };
       if (formData.password) {
-        body["password"] = formData.password;
+        body['password'] = formData.password;
       }
 
       try {
         const updated = await firstValueFrom(this.usersSvc.updateUser(userId, body));
-        this.users.update((list) => list.map((u) => (u.id === userId ? updated : u)));
+        this.users.update(list => list.map(u => (u.id === userId ? updated : u)));
         this.editingId.set(null);
         this.saving.set(false);
       } catch (err: any) {
-        this.saveError.set(err?.error?.detail ?? this.translate.instant("ACCOUNTS.ERR_SAVE"));
+        this.saveError.set(err?.error?.detail ?? this.translate.instant('ACCOUNTS.ERR_SAVE'));
         this.saving.set(false);
       }
     });
@@ -233,15 +233,15 @@ export class AccountsConfigPanel implements OnInit {
    * the revocation list so the next SSO callback returns 403.
    */
   deleteUser(userId: string): void {
-    if (userId === "env-admin") return;
+    if (userId === 'env-admin') return;
     this.deletingId.set(userId);
     this.usersSvc.deleteUser(userId).subscribe({
       next: () => {
-        this.users.update((list) => list.filter((u) => u.id !== userId));
+        this.users.update(list => list.filter(u => u.id !== userId));
         this.deletingId.set(null);
       },
-      error: (err) => {
-        this.error.set(err?.error?.detail ?? this.translate.instant("ACCOUNTS.ERR_DELETE"));
+      error: err => {
+        this.error.set(err?.error?.detail ?? this.translate.instant('ACCOUNTS.ERR_DELETE'));
         this.deletingId.set(null);
       },
     });
@@ -256,12 +256,12 @@ export class AccountsConfigPanel implements OnInit {
     this.togglingId.set(user.id);
     this.error.set(null);
     this.usersSvc.updateUser(user.id, { disabled: !user.disabled }).subscribe({
-      next: (updated) => {
-        this.users.update((list) => list.map((u) => (u.id === user.id ? updated : u)));
+      next: updated => {
+        this.users.update(list => list.map(u => (u.id === user.id ? updated : u)));
         this.togglingId.set(null);
       },
-      error: (err) => {
-        this.error.set(err?.error?.detail ?? this.translate.instant("ACCOUNTS.ERR_SAVE"));
+      error: err => {
+        this.error.set(err?.error?.detail ?? this.translate.instant('ACCOUNTS.ERR_SAVE'));
         this.togglingId.set(null);
       },
     });
@@ -269,12 +269,12 @@ export class AccountsConfigPanel implements OnInit {
 
   /** Format ISO date string to a short readable form. */
   formatDate(iso: string): string {
-    if (!iso) return "—";
+    if (!iso) return '—';
     try {
       return new Date(iso).toLocaleDateString(undefined, {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
       });
     } catch {
       return iso;
@@ -287,14 +287,14 @@ export class AccountsConfigPanel implements OnInit {
   loadGroups(): void {
     this.groupsError.set(null);
     this.groupsSvc.getGroups().subscribe({
-      next: (groups) => this.groups.set(groups),
-      error: (err) =>
-        this.groupsError.set(err?.error?.detail ?? this.translate.instant("GROUPS.ERR_LOAD")),
+      next: groups => this.groups.set(groups),
+      error: err =>
+        this.groupsError.set(err?.error?.detail ?? this.translate.instant('GROUPS.ERR_LOAD')),
     });
   }
 
   openGroupForm(): void {
-    this.groupCreateModel.set({ name: "", description: "" });
+    this.groupCreateModel.set({ name: '', description: '' });
     this.groupCreateForm().reset();
     this.groupCreateError.set(null);
     this.showGroupForm.set(true);
@@ -309,18 +309,18 @@ export class AccountsConfigPanel implements OnInit {
     this.creatingGroup.set(true);
     this.groupCreateError.set(null);
 
-    submit(this.groupCreateForm, async (form) => {
+    submit(this.groupCreateForm, async form => {
       const { name, description } = form().value();
       try {
         const group = await firstValueFrom(
-          this.groupsSvc.createGroup(name.trim(), description?.trim() ?? ""),
+          this.groupsSvc.createGroup(name.trim(), description?.trim() ?? '')
         );
-        this.groups.update((list) => [...list, group]);
+        this.groups.update(list => [...list, group]);
         this.showGroupForm.set(false);
         this.creatingGroup.set(false);
       } catch (err: any) {
         this.groupCreateError.set(
-          err?.error?.detail ?? this.translate.instant("GROUPS.ERR_CREATE"),
+          err?.error?.detail ?? this.translate.instant('GROUPS.ERR_CREATE')
         );
         this.creatingGroup.set(false);
       }
@@ -328,8 +328,8 @@ export class AccountsConfigPanel implements OnInit {
   }
 
   toggleGroupExpand(groupId: string): void {
-    this.expandedGroupId.update((id) => (id === groupId ? null : groupId));
-    this.memberToAdd.set("");
+    this.expandedGroupId.update(id => (id === groupId ? null : groupId));
+    this.memberToAdd.set('');
     this.memberError.set(null);
   }
 
@@ -338,12 +338,12 @@ export class AccountsConfigPanel implements OnInit {
     this.deletingGroupId.set(groupId);
     this.groupsSvc.deleteGroup(groupId).subscribe({
       next: () => {
-        this.groups.update((list) => list.filter((g) => g.id !== groupId));
+        this.groups.update(list => list.filter(g => g.id !== groupId));
         if (this.expandedGroupId() === groupId) this.expandedGroupId.set(null);
         this.deletingGroupId.set(null);
       },
-      error: (err) => {
-        this.groupsError.set(err?.error?.detail ?? this.translate.instant("GROUPS.ERR_DELETE"));
+      error: err => {
+        this.groupsError.set(err?.error?.detail ?? this.translate.instant('GROUPS.ERR_DELETE'));
         this.deletingGroupId.set(null);
       },
     });
@@ -356,13 +356,13 @@ export class AccountsConfigPanel implements OnInit {
     this.addingMember.set(true);
     this.memberError.set(null);
     this.groupsSvc.addMember(groupId, username).subscribe({
-      next: (updated) => {
-        this.groups.update((list) => list.map((g) => (g.id === updated.id ? updated : g)));
-        this.memberToAdd.set("");
+      next: updated => {
+        this.groups.update(list => list.map(g => (g.id === updated.id ? updated : g)));
+        this.memberToAdd.set('');
         this.addingMember.set(false);
       },
-      error: (err) => {
-        this.memberError.set(err?.error?.detail ?? this.translate.instant("GROUPS.ERR_MEMBER"));
+      error: err => {
+        this.memberError.set(err?.error?.detail ?? this.translate.instant('GROUPS.ERR_MEMBER'));
         this.addingMember.set(false);
       },
     });
@@ -372,10 +372,10 @@ export class AccountsConfigPanel implements OnInit {
   removeMember(groupId: string, username: string): void {
     this.groupsSvc.removeMember(groupId, username).subscribe({
       next: () => {
-        this.groups.update((list) =>
-          list.map((g) =>
-            g.id === groupId ? { ...g, members: g.members.filter((m) => m !== username) } : g,
-          ),
+        this.groups.update(list =>
+          list.map(g =>
+            g.id === groupId ? { ...g, members: g.members.filter(m => m !== username) } : g
+          )
         );
       },
     });
@@ -383,6 +383,6 @@ export class AccountsConfigPanel implements OnInit {
 
   /** Users not yet members of the given group (for the add-member selector). */
   availableUsers(group: Group): LocalUser[] {
-    return this.users().filter((u) => !group.members.includes(u.username));
+    return this.users().filter(u => !group.members.includes(u.username));
   }
 }

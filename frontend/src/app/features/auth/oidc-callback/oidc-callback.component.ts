@@ -6,18 +6,18 @@
  * navigates to the home page. The token is never stored in JavaScript.
  */
 
-import { Component, inject, OnInit, signal } from "@angular/core";
-import { ActivatedRoute, Router } from "@angular/router";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
-import { OIDC_STATE_KEY } from "../../../core/constants/oidc.constants";
-import { AuthService } from "../../../core/services/auth.service";
-import { OidcService } from "../../../core/services/oidc.service";
+import { OIDC_STATE_KEY } from '../../../core/constants/oidc.constants';
+import { AuthService } from '../../../core/services/auth.service';
+import { OidcService } from '../../../core/services/oidc.service';
 
 @Component({
-  selector: "app-oidc-callback",
+  selector: 'app-oidc-callback',
   imports: [TranslatePipe],
-  templateUrl: "./oidc-callback.component.html",
+  templateUrl: './oidc-callback.component.html',
 })
 export class OidcCallbackComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
@@ -26,14 +26,14 @@ export class OidcCallbackComponent implements OnInit {
   private readonly oidc = inject(OidcService);
   private readonly translate = inject(TranslateService);
 
-  readonly error = signal("");
+  readonly error = signal('');
 
   ngOnInit(): void {
     const params = this.route.snapshot.queryParamMap;
-    const code = params.get("code");
-    const errorParam = params.get("error");
-    const errorDesc = params.get("error_description");
-    const state = params.get("state");
+    const code = params.get('code');
+    const errorParam = params.get('error');
+    const errorDesc = params.get('error_description');
+    const state = params.get('state');
     const expectedState = sessionStorage.getItem(OIDC_STATE_KEY);
 
     // Provider returned an error
@@ -44,13 +44,13 @@ export class OidcCallbackComponent implements OnInit {
 
     // Missing authorization code
     if (!code) {
-      this.error.set(this.translate.instant("AUTH.CB_NO_CODE"));
+      this.error.set(this.translate.instant('AUTH.CB_NO_CODE'));
       return;
     }
 
     // CSRF state mismatch
     if (!state || !expectedState || state !== expectedState) {
-      this.error.set(this.translate.instant("AUTH.CB_INVALID_STATE"));
+      this.error.set(this.translate.instant('AUTH.CB_INVALID_STATE'));
       sessionStorage.removeItem(OIDC_STATE_KEY);
       return;
     }
@@ -62,10 +62,10 @@ export class OidcCallbackComponent implements OnInit {
       next: async () => {
         // Load the user profile (relies on the freshly set cookie) then enter.
         await this.auth.loadUserInfo();
-        this.router.navigate(["/"]);
+        this.router.navigate(['/']);
       },
-      error: (err) => {
-        this.error.set(err.error?.detail ?? this.translate.instant("AUTH.CB_FAILED"));
+      error: err => {
+        this.error.set(err.error?.detail ?? this.translate.instant('AUTH.CB_FAILED'));
       },
     });
   }

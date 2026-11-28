@@ -30,7 +30,7 @@
           >
             <i class="bi bi-speedometer2 nav-icon"></i>
             @if (!sidebarCollapsed()) {
-              <span>{{ "NAV.DASHBOARD" | translate }}</span>
+              <span>{{ 'NAV.DASHBOARD' | translate }}</span>
             }
           </a>
         </li>
@@ -43,7 +43,7 @@
           >
             <i class="bi bi-layers nav-icon"></i>
             @if (!sidebarCollapsed()) {
-              <span>{{ "NAV.IMAGES" | translate }}</span>
+              <span>{{ 'NAV.IMAGES' | translate }}</span>
             }
           </a>
         </li>
@@ -56,7 +56,7 @@
           >
             <i class="bi bi-cloud-arrow-down nav-icon"></i>
             @if (!sidebarCollapsed()) {
-              <span>{{ "NAV.STAGING" | translate }}</span>
+              <span>{{ 'NAV.STAGING' | translate }}</span>
             }
           </a>
         </li>
@@ -76,7 +76,7 @@
           >
             <i class="bi bi-gear nav-icon"></i>
             @if (!sidebarCollapsed()) {
-              <span>{{ "NAV.SETTINGS" | translate }}</span>
+              <span>{{ 'NAV.SETTINGS' | translate }}</span>
             }
           </a>
         </div>
@@ -96,9 +96,9 @@
             >
               <i class="bi bi-person-fill"></i>
               <span class="theme-dot">
-                @if (themeService.theme() === "light") {
+                @if (themeService.theme() === 'light') {
                   <i class="bi bi-sun-fill"></i>
-                } @else if (themeService.theme() === "dark") {
+                } @else if (themeService.theme() === 'dark') {
                   <i class="bi bi-moon-fill"></i>
                 } @else {
                   <i class="bi bi-circle-half"></i>
@@ -148,7 +148,7 @@
                 </div>
                 <div class="x-small text-muted">
                   {{
-                    (auth.currentUser()?.is_admin ? "NAV.ROLE_ADMIN" : "NAV.ROLE_USER") | translate
+                    (auth.currentUser()?.is_admin ? 'NAV.ROLE_ADMIN' : 'NAV.ROLE_USER') | translate
                   }}
                 </div>
               </div>

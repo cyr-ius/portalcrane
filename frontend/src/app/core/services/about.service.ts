@@ -1,5 +1,5 @@
-import { HttpClient } from "@angular/common/http";
-import { inject, Injectable, signal } from "@angular/core";
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable, signal } from '@angular/core';
 
 /** Shape of the /api/about response from the backend. */
 export interface AboutInfo {
@@ -17,7 +17,7 @@ export interface AboutInfo {
  * Service that fetches application metadata (version, author, AI credits)
  * and caches it as a signal so Settings can be zoneless / reactive.
  */
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class AboutService {
   private http = inject(HttpClient);
   /** Cached about information; null until first load. */
@@ -37,13 +37,13 @@ export class AboutService {
     this.loading.set(true);
     this.error.set(null);
 
-    this.http.get<AboutInfo>("/api/about").subscribe({
-      next: (data) => {
+    this.http.get<AboutInfo>('/api/about').subscribe({
+      next: data => {
         this._info.set(data);
         this.loading.set(false);
       },
-      error: (err) => {
-        this.error.set(err?.message ?? "Failed to load about info");
+      error: err => {
+        this.error.set(err?.message ?? 'Failed to load about info');
         this.loading.set(false);
       },
     });

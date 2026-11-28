@@ -16,9 +16,9 @@
  * The local system registry (__local__) is shown in the Images source selector
  * and Staging pull source, but hidden from the External Registries settings panel.
  */
-import { HttpClient } from "@angular/common/http";
-import { computed, inject, Injectable, signal } from "@angular/core";
-import { Observable } from "rxjs";
+import { HttpClient } from '@angular/common/http';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { Observable } from 'rxjs';
 
 // ── Models ────────────────────────────────────────────────────────────────────
 
@@ -57,19 +57,19 @@ export interface UpdateRegistryPayload {
   tls_verify?: boolean;
 }
 
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class ExternalRegistryService {
-  private readonly REGISTRIES = "/api/registries";
+  private readonly REGISTRIES = '/api/registries';
   private http = inject(HttpClient);
 
   private _externalRegistries = signal<ExternalRegistry[]>([]);
 
   readonly externalRegistries = this._externalRegistries.asReadonly();
   readonly userRegistries = computed<ExternalRegistry[]>(() =>
-    this._externalRegistries().filter((r) => !r.system),
+    this._externalRegistries().filter(r => !r.system)
   );
   readonly browsableRegistries = computed<ExternalRegistry[]>(() =>
-    this._externalRegistries().filter((r) => r.browsable !== false),
+    this._externalRegistries().filter(r => r.browsable !== false)
   );
 
   // ── Registry CRUD ──────────────────────────────────────────────────────────
@@ -80,7 +80,7 @@ export class ExternalRegistryService {
 
   loadRegistries(): void {
     this.listRegistries().subscribe({
-      next: (regs) => this._externalRegistries.set(regs),
+      next: regs => this._externalRegistries.set(regs),
     });
   }
 
@@ -110,7 +110,7 @@ export class ExternalRegistryService {
     host: string,
     username: string,
     password: string,
-    options: { use_tls?: boolean; tls_verify?: boolean } = {},
+    options: { use_tls?: boolean; tls_verify?: boolean } = {}
   ): Observable<{ reachable: boolean; auth_ok: boolean; message: string }> {
     const { use_tls = true, tls_verify = true } = options;
     return this.http.post<{
@@ -130,7 +130,7 @@ export class ExternalRegistryService {
 
   checkCatalog(id: string): Observable<{ available: boolean; reason: string }> {
     return this.http.get<{ available: boolean; reason: string }>(
-      `${this.REGISTRIES}/${id}/catalog-check`,
+      `${this.REGISTRIES}/${id}/catalog-check`
     );
   }
 }

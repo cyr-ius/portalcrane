@@ -6,13 +6,13 @@
  * RegistryFormPanelComponent; this component only configures it for the admin
  * (global-capable) context.
  */
-import { Component } from "@angular/core";
-import { RegistryFormPanelComponent } from "../registry-form-panel/registry-form-panel.component";
+import { Component } from '@angular/core';
+import { RegistryFormPanelComponent } from '../registry-form-panel/registry-form-panel.component';
 
 @Component({
-  selector: "app-external-registries-config-panel",
+  selector: 'app-external-registries-config-panel',
   imports: [RegistryFormPanelComponent],
-  templateUrl: "./external-registries-config-panel.component.html",
-  styleUrl: "./external-registries-config-panel.component.css",
+  templateUrl: './external-registries-config-panel.component.html',
+  styleUrl: './external-registries-config-panel.component.css',
 })
 export class ExternalRegistriesConfigPanelComponent {}

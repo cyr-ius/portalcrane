@@ -7,14 +7,14 @@
  * The registry add/edit form + list is provided by the shared
  * RegistryFormPanelComponent (personal scope, compact layout).
  */
-import { Component, inject, output, signal } from "@angular/core";
-import { form, FormField, minLength, required, submit } from "@angular/forms/signals";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
-import { AuthService } from "../../../core/services/auth.service";
-import { Language, LanguageService } from "../../../core/services/language.service";
-import { Theme, ThemeService } from "../../../core/services/theme.service";
-import { PersonalTokensPanelComponent } from "../personal-tokens-panel/personal-tokens-panel.component";
-import { RegistryFormPanelComponent } from "../registry-form-panel/registry-form-panel.component";
+import { Component, inject, output, signal } from '@angular/core';
+import { form, FormField, minLength, required, submit } from '@angular/forms/signals';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { AuthService } from '../../../core/services/auth.service';
+import { Language, LanguageService } from '../../../core/services/language.service';
+import { Theme, ThemeService } from '../../../core/services/theme.service';
+import { PersonalTokensPanelComponent } from '../personal-tokens-panel/personal-tokens-panel.component';
+import { RegistryFormPanelComponent } from '../registry-form-panel/registry-form-panel.component';
 
 /** Shape of the change-password form model. */
 interface PasswordFormModel {
@@ -24,10 +24,10 @@ interface PasswordFormModel {
 }
 
 @Component({
-  selector: "app-account-modal",
+  selector: 'app-account-modal',
   imports: [PersonalTokensPanelComponent, RegistryFormPanelComponent, FormField, TranslatePipe],
-  templateUrl: "./account-modal.component.html",
-  styleUrl: "./account-modal.component.css",
+  templateUrl: './account-modal.component.html',
+  styleUrl: './account-modal.component.css',
 })
 export class AccountModalComponent {
   readonly close = output<void>();
@@ -44,31 +44,31 @@ export class AccountModalComponent {
   readonly passwordSuccess = signal(false);
 
   private readonly passwordInit: PasswordFormModel = {
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: "",
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
   };
 
   readonly passwordModel = signal<PasswordFormModel>({ ...this.passwordInit });
 
-  readonly passwordForm = form(this.passwordModel, (p) => {
+  readonly passwordForm = form(this.passwordModel, p => {
     required(p.currentPassword);
     required(p.newPassword);
     minLength(p.newPassword, 8, {
-      message: this.translate.instant("ACCOUNT.PASSWORD_MIN"),
+      message: this.translate.instant('ACCOUNT.PASSWORD_MIN'),
     });
     required(p.confirmPassword);
   });
 
   /** Submit the change-password form. */
   submitPassword(): void {
-    submit(this.passwordForm, async (f) => {
+    submit(this.passwordForm, async f => {
       const { currentPassword, newPassword, confirmPassword } = f().value();
       this.passwordError.set(null);
       this.passwordSuccess.set(false);
       // Cross-field check kept out of the schema for API-version portability.
       if (newPassword !== confirmPassword) {
-        this.passwordError.set(this.translate.instant("ACCOUNT.PASSWORD_MISMATCH"));
+        this.passwordError.set(this.translate.instant('ACCOUNT.PASSWORD_MISMATCH'));
         return;
       }
       this.changingPassword.set(true);
@@ -79,7 +79,7 @@ export class AccountModalComponent {
       } catch (err: unknown) {
         const httpErr = err as { error?: { detail?: string } };
         this.passwordError.set(
-          httpErr?.error?.detail ?? this.translate.instant("ACCOUNT.PASSWORD_ERROR"),
+          httpErr?.error?.detail ?? this.translate.instant('ACCOUNT.PASSWORD_ERROR')
         );
       } finally {
         this.changingPassword.set(false);
@@ -89,9 +89,9 @@ export class AccountModalComponent {
 
   /** Selectable interface themes shown in the account panel. */
   readonly themes: { value: Theme; icon: string; label: string }[] = [
-    { value: "light", icon: "bi-sun-fill", label: "THEME.LIGHT" },
-    { value: "dark", icon: "bi-moon-fill", label: "THEME.DARK" },
-    { value: "auto", icon: "bi-circle-half", label: "THEME.AUTO" },
+    { value: 'light', icon: 'bi-sun-fill', label: 'THEME.LIGHT' },
+    { value: 'dark', icon: 'bi-moon-fill', label: 'THEME.DARK' },
+    { value: 'auto', icon: 'bi-circle-half', label: 'THEME.AUTO' },
   ];
 
   /** Change the interface language from the account panel. */

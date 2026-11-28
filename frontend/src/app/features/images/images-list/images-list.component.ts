@@ -20,38 +20,38 @@
  *   infrastructure for ALL sources (local + external) via the ExternalImages
  *   API.
  */
-import { Component, computed, DestroyRef, inject, OnInit, signal } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { FormsModule } from "@angular/forms";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
-import { debounceTime, distinctUntilChanged, Subject } from "rxjs";
-import { LOCAL_REGISTRY_SYSTEM_ID } from "../../../core/constants/registry.constants";
-import { AuthService } from "../../../core/services/auth.service";
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
+import { LOCAL_REGISTRY_SYSTEM_ID } from '../../../core/constants/registry.constants';
+import { AuthService } from '../../../core/services/auth.service';
 import {
   ExternalRegistry,
   ExternalRegistryService,
-} from "../../../core/services/external-registry.service";
-import { FolderService } from "../../../core/services/folder.service";
+} from '../../../core/services/external-registry.service';
+import { FolderService } from '../../../core/services/folder.service';
 import {
   ExternalPaginatedImages,
   ImageInfo,
   PaginatedImages,
   RegistryService,
-} from "../../../core/services/registry.service";
-import { ImageDetailModalComponent } from "../image-detail-modal/image-detail-modal.component";
-import { TransferModalComponent } from "../transfer-modal/transfer-modal.component";
+} from '../../../core/services/registry.service';
+import { ImageDetailModalComponent } from '../image-detail-modal/image-detail-modal.component';
+import { TransferModalComponent } from '../transfer-modal/transfer-modal.component';
 
 /** Available sort fields for the image list. */
-type SortField = "name" | "tag_count";
+type SortField = 'name' | 'tag_count';
 
 /** Sort direction. */
-type SortDir = "asc" | "desc";
+type SortDir = 'asc' | 'desc';
 
 /** Tag count filter presets. */
-type TagFilter = "all" | "single" | "multi";
+type TagFilter = 'all' | 'single' | 'multi';
 
 /** Display mode for the images page. */
-type ViewMode = "flat" | "tree";
+type ViewMode = 'flat' | 'tree';
 
 /** A folder node in the tree view. */
 interface FolderNode {
@@ -67,10 +67,10 @@ interface FolderNode {
 type SourceId = typeof LOCAL_REGISTRY_SYSTEM_ID | string;
 
 @Component({
-  selector: "app-images-list",
+  selector: 'app-images-list',
   imports: [FormsModule, ImageDetailModalComponent, TransferModalComponent, TranslatePipe],
-  templateUrl: "./images-list.component.html",
-  styleUrl: "./images-list.component.css",
+  templateUrl: './images-list.component.html',
+  styleUrl: './images-list.component.css',
 })
 export class ImagesListComponent implements OnInit {
   private registry = inject(RegistryService);
@@ -79,14 +79,14 @@ export class ImagesListComponent implements OnInit {
   private readonly extRegSvc = inject(ExternalRegistryService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly translate = inject(TranslateService);
-  private readonly VIEW_MODE_KEY = "pc_images_view_mode";
+  private readonly VIEW_MODE_KEY = 'pc_images_view_mode';
 
   // ── Remote data ────────────────────────────────────────────────────────────
   data = signal<PaginatedImages | null>(null);
   loading = signal(false);
   currentPage = signal(1);
   pageSize = 20;
-  searchQuery = "";
+  searchQuery = '';
 
   /** Non-null error message returned by the external browse endpoint. */
   browseError = signal<string | null>(null);
@@ -98,7 +98,7 @@ export class ImagesListComponent implements OnInit {
   readonly selectedSource = signal<SourceId>(LOCAL_REGISTRY_SYSTEM_ID);
 
   readonly externalRegistries = computed<ExternalRegistry[]>(() =>
-    this.extRegSvc.browsableRegistries(),
+    this.extRegSvc.browsableRegistries()
   );
 
   readonly checkingCatalog = signal(false);
@@ -110,44 +110,44 @@ export class ImagesListComponent implements OnInit {
   readonly isGithubMode = computed<boolean>(() => {
     const src = this.selectedSource();
     if (src === LOCAL_REGISTRY_SYSTEM_ID) return false;
-    const reg = this.externalRegistries().find((r) => r.id === src);
+    const reg = this.externalRegistries().find(r => r.id === src);
     if (!reg) return false;
-    const host = (reg.host ?? "")
+    const host = (reg.host ?? '')
       .toLowerCase()
-      .replace(/^https?:\/\//, "")
-      .split("/")[0];
-    return host === "ghcr.io";
+      .replace(/^https?:\/\//, '')
+      .split('/')[0];
+    return host === 'ghcr.io';
   });
 
   readonly isDockerHubMode = computed<boolean>(() => {
     const src = this.selectedSource();
     if (src === LOCAL_REGISTRY_SYSTEM_ID) return false;
-    const reg = this.externalRegistries().find((r) => r.id === src);
+    const reg = this.externalRegistries().find(r => r.id === src);
     if (!reg) return false;
-    const host = (reg.host ?? "")
+    const host = (reg.host ?? '')
       .toLowerCase()
-      .replace(/^https?:\/\//, "")
-      .split("/")[0];
-    return host === "docker.io" || host === "index.docker.io" || host === "registry-1.docker.io";
+      .replace(/^https?:\/\//, '')
+      .split('/')[0];
+    return host === 'docker.io' || host === 'index.docker.io' || host === 'registry-1.docker.io';
   });
 
   readonly activeSourceLabel = computed(() => {
     const src = this.selectedSource();
-    if (src === LOCAL_REGISTRY_SYSTEM_ID) return this.translate.instant("IMAGES.LOCAL_REGISTRY");
-    const reg = this.externalRegistries().find((r) => r.id === src);
+    if (src === LOCAL_REGISTRY_SYSTEM_ID) return this.translate.instant('IMAGES.LOCAL_REGISTRY');
+    const reg = this.externalRegistries().find(r => r.id === src);
     return reg ? reg.name : src;
   });
 
   // ── View mode ──────────────────────────────────────────────────────────────
-  viewMode = signal<ViewMode>((localStorage.getItem(this.VIEW_MODE_KEY) as ViewMode) ?? "flat");
+  viewMode = signal<ViewMode>((localStorage.getItem(this.VIEW_MODE_KEY) as ViewMode) ?? 'flat');
   allowedFolders = signal<string[]>([]);
   expandedFolders = signal<Set<string>>(new Set());
   configuredFolderNames = signal<string[]>([]);
 
   // ── Client-side sort & filter state ────────────────────────────────────────
-  sortField = signal<SortField>("name");
-  sortDir = signal<SortDir>("asc");
-  tagFilter = signal<TagFilter>("all");
+  sortField = signal<SortField>('name');
+  sortDir = signal<SortDir>('asc');
+  tagFilter = signal<TagFilter>('all');
 
   // ── Transfer modal state ───────────────────────────────────────────────────
   /** True when the transfer modal is open. */
@@ -175,8 +175,8 @@ export class ImagesListComponent implements OnInit {
     if (this.isExternalSource()) return items;
     if (isAdmin || allowed.length === 0) return items;
 
-    return items.filter((img) => {
-      const folder = img.name.includes("/") ? img.name.split("/")[0] : "(root)";
+    return items.filter(img => {
+      const folder = img.name.includes('/') ? img.name.split('/')[0] : '(root)';
       return allowed.includes(folder);
     });
   });
@@ -186,15 +186,15 @@ export class ImagesListComponent implements OnInit {
     const items = this.accessibleItems();
     const tagF = this.tagFilter();
     const filtered =
-      tagF === "single"
-        ? items.filter((i) => i.tag_count === 1)
-        : tagF === "multi"
-          ? items.filter((i) => i.tag_count >= 2)
+      tagF === 'single'
+        ? items.filter(i => i.tag_count === 1)
+        : tagF === 'multi'
+          ? items.filter(i => i.tag_count >= 2)
           : items;
     const field = this.sortField();
-    const dir = this.sortDir() === "asc" ? 1 : -1;
+    const dir = this.sortDir() === 'asc' ? 1 : -1;
     return [...filtered].sort((a, b) => {
-      if (field === "name") return dir * a.name.localeCompare(b.name);
+      if (field === 'name') return dir * a.name.localeCompare(b.name);
       return dir * (a.tag_count - b.tag_count);
     });
   });
@@ -211,8 +211,8 @@ export class ImagesListComponent implements OnInit {
     }
     return [...map.entries()]
       .sort(([a], [b]) => {
-        if (a === "(root)") return -1;
-        if (b === "(root)") return 1;
+        if (a === '(root)') return -1;
+        if (b === '(root)') return 1;
         return a.localeCompare(b);
       })
       .map(([name, images]) => ({ name, images }));
@@ -259,7 +259,7 @@ export class ImagesListComponent implements OnInit {
     this._loadBrowsableRegistries();
 
     this.folderSvc.getFolderNames().subscribe({
-      next: (names) => {
+      next: names => {
         this.configuredFolderNames.set(names);
         this._loadFoldersAndImages();
       },
@@ -274,7 +274,7 @@ export class ImagesListComponent implements OnInit {
 
     this.checkingCatalog.set(true);
     this.extRegSvc.listRegistries().subscribe({
-      next: (regs) => {
+      next: regs => {
         this.extRegSvc.setRegistriesCache(regs);
         this.checkingCatalog.set(false);
       },
@@ -297,7 +297,7 @@ export class ImagesListComponent implements OnInit {
 
   private _loadFoldersAndImages(): void {
     this.registry.getMyFolders().subscribe({
-      next: (folders) => {
+      next: folders => {
         this.allowedFolders.set(folders);
         this.loadImages();
       },
@@ -305,7 +305,7 @@ export class ImagesListComponent implements OnInit {
     });
 
     this.registry.getPushableFolders().subscribe({
-      next: (folders) => this.pushableFolders.set(folders),
+      next: folders => this.pushableFolders.set(folders),
     });
   }
 
@@ -315,8 +315,8 @@ export class ImagesListComponent implements OnInit {
     if (this.selectedSource() === sourceId) return;
     this.selectedSource.set(sourceId);
     this.currentPage.set(1);
-    this.searchQuery = "";
-    this.searchQuery$.next("");
+    this.searchQuery = '';
+    this.searchQuery$.next('');
     this.browseError.set(null);
     this.data.set(null);
     this.loadImages();
@@ -335,14 +335,14 @@ export class ImagesListComponent implements OnInit {
           this.data.set(data);
 
           if (refreshTargetName) {
-            const refreshed = data.items.find((i) => i.name === refreshTargetName) ?? null;
+            const refreshed = data.items.find(i => i.name === refreshTargetName) ?? null;
             if (refreshed) {
               this.viewTarget.set(refreshed);
             }
           }
 
           this.browseError.set(data.error ?? null);
-          const allFolders = new Set(this.folderTree().map((n) => n.name));
+          const allFolders = new Set(this.folderTree().map(n => n.name));
           this.expandedFolders.set(allFolders);
           this.loading.set(false);
         },
@@ -355,8 +355,8 @@ export class ImagesListComponent implements OnInit {
   }
 
   clearSearch(): void {
-    this.searchQuery = "";
-    this.searchQuery$.next("");
+    this.searchQuery = '';
+    this.searchQuery$.next('');
     this.currentPage.set(1);
     this.loadImages();
   }
@@ -377,21 +377,21 @@ export class ImagesListComponent implements OnInit {
 
   toggleSort(field: SortField): void {
     if (this.sortField() === field) {
-      this.sortDir.set(this.sortDir() === "asc" ? "desc" : "asc");
+      this.sortDir.set(this.sortDir() === 'asc' ? 'desc' : 'asc');
     } else {
       this.sortField.set(field);
-      this.sortDir.set("asc");
+      this.sortDir.set('asc');
     }
   }
 
   sortIcon(field: SortField): string {
-    if (this.sortField() !== field) return "bi-arrow-down-up text-muted";
-    return this.sortDir() === "asc" ? "bi-sort-alpha-down" : "bi-sort-alpha-up";
+    if (this.sortField() !== field) return 'bi-arrow-down-up text-muted';
+    return this.sortDir() === 'asc' ? 'bi-sort-alpha-down' : 'bi-sort-alpha-up';
   }
 
   sortIconNumeric(field: SortField): string {
-    if (this.sortField() !== field) return "bi-arrow-down-up text-muted";
-    return this.sortDir() === "asc" ? "bi-sort-numeric-down" : "bi-sort-numeric-up";
+    if (this.sortField() !== field) return 'bi-arrow-down-up text-muted';
+    return this.sortDir() === 'asc' ? 'bi-sort-numeric-down' : 'bi-sort-numeric-up';
   }
 
   setTagFilter(filter: TagFilter): void {
@@ -423,17 +423,17 @@ export class ImagesListComponent implements OnInit {
 
   canPushOnLocalImage(image: ImageInfo): boolean {
     if (this.isAdmin()) return true;
-    const folder = image.name.includes("/") ? image.name.split("/")[0] : "(root)";
+    const folder = image.name.includes('/') ? image.name.split('/')[0] : '(root)';
     return this.pushableFolders().includes(folder);
   }
 
   goToDetail(name: string): void {
-    const image = this.data()?.items.find((i) => i.name === name) ?? null;
+    const image = this.data()?.items.find(i => i.name === name) ?? null;
     this.viewTarget.set(image);
   }
 
   imageShortName(img: ImageInfo): string {
-    const idx = img.name.indexOf("/");
+    const idx = img.name.indexOf('/');
     if (idx === -1) return img.name;
     const prefix = img.name.substring(0, idx);
     const knownFolders = new Set(this.configuredFolderNames());
@@ -442,10 +442,10 @@ export class ImagesListComponent implements OnInit {
   }
 
   private folderNameForImage(imageName: string): string {
-    const slashIdx = imageName.indexOf("/");
-    if (slashIdx === -1) return "(root)";
+    const slashIdx = imageName.indexOf('/');
+    if (slashIdx === -1) return '(root)';
     const prefix = imageName.substring(0, slashIdx);
-    return this.configuredFolderNames().includes(prefix) ? prefix : "(root)";
+    return this.configuredFolderNames().includes(prefix) ? prefix : '(root)';
   }
 
   canDeleteImage(image: ImageInfo): boolean {

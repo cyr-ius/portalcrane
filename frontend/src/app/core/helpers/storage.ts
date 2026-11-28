@@ -2,12 +2,12 @@
 
 export function readBool(key: string, fallback: boolean): boolean {
   const v = localStorage.getItem(key);
-  return v === null ? fallback : v === "true";
+  return v === null ? fallback : v === 'true';
 }
 
 export function formatBytes(bytes: number): string {
-  if (!bytes) return "0 B";
-  const units = ["B", "KB", "MB", "GB", "TB"];
+  if (!bytes) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
   let size = bytes;
   let i = 0;
   while (size >= 1024 && i < units.length - 1) {

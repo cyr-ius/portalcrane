@@ -15,17 +15,17 @@
  * 403 errors for regular users.
  */
 
-import { HttpClient } from "@angular/common/http";
-import { inject, Injectable } from "@angular/core";
-import { OIDC_STATE_KEY } from "../constants/oidc.constants";
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { OIDC_STATE_KEY } from '../constants/oidc.constants';
 import {
   LoginResponse,
   OidcAdminSettings,
   OidcPublicConfig,
   OidcTestResult,
-} from "../models/auth.models";
+} from '../models/auth.models';
 
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class OidcService {
   private readonly http = inject(HttpClient);
 
@@ -33,7 +33,7 @@ export class OidcService {
 
   /** Fetch the public OIDC configuration used on the login page. */
   getPublicConfig() {
-    return this.http.get<OidcPublicConfig>("/api/oidc/config");
+    return this.http.get<OidcPublicConfig>('/api/oidc/config');
   }
 
   /**
@@ -51,7 +51,7 @@ export class OidcService {
 
     const bytes = new Uint8Array(16);
     globalThis.crypto.getRandomValues(bytes);
-    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
   }
 
   /** Build the authorization URL and redirect the browser to the OIDC provider. */
@@ -87,7 +87,7 @@ export class OidcService {
    * Only call this from admin-gated components (e.g. OidcConfigPanel).
    */
   getAdminSettings() {
-    return this.http.get<OidcAdminSettings>("/api/oidc/settings");
+    return this.http.get<OidcAdminSettings>('/api/oidc/settings');
   }
 
   /**
@@ -96,7 +96,7 @@ export class OidcService {
    * Only call this from admin-gated components (e.g. OidcConfigPanel).
    */
   saveAdminSettings(payload: OidcAdminSettings) {
-    return this.http.put<OidcAdminSettings>("/api/oidc/settings", payload);
+    return this.http.put<OidcAdminSettings>('/api/oidc/settings', payload);
   }
 
   /**
@@ -105,6 +105,6 @@ export class OidcService {
    * require_admin. An empty client_secret falls back to the stored value.
    */
   testConnection(payload: OidcAdminSettings) {
-    return this.http.post<OidcTestResult>("/api/oidc/test", payload);
+    return this.http.post<OidcTestResult>('/api/oidc/test', payload);
   }
 }

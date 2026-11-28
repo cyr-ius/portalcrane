@@ -15,11 +15,11 @@
         <div>
           <h5 class="modal-title fw-semibold">
             <i class="bi bi-arrow-left-right me-2 text-primary"></i
-            >{{ "TRANSFER.TITLE" | translate }}
+            >{{ 'TRANSFER.TITLE' | translate }}
           </h5>
           <p class="text-muted small mb-0">
-            {{ "TRANSFER.SUBTITLE_PRE" | translate }}
-            <strong>{{ "TRANSFER.SUBTITLE_SETTINGS" | translate }}</strong>
+            {{ 'TRANSFER.SUBTITLE_PRE' | translate }}
+            <strong>{{ 'TRANSFER.SUBTITLE_SETTINGS' | translate }}</strong>
           </p>
         </div>
         <button class="btn-close" (click)="close()"></button>
@@ -31,7 +31,7 @@
         @if (activeJobs().length > 0) {
           <div class="mb-3">
             <h6 class="fw-semibold mb-2">
-              <i class="bi bi-list-task me-1"></i>{{ "TRANSFER.JOBS" | translate }}
+              <i class="bi bi-list-task me-1"></i>{{ 'TRANSFER.JOBS' | translate }}
               <span class="badge bg-secondary-subtle text-secondary ms-1">
                 {{ activeJobs().length }}
               </span>
@@ -83,12 +83,12 @@
                   <div class="text-muted small mb-2">{{ job.message }}</div>
 
                   <!-- CVE table shown when the scan blocked the transfer -->
-                  @if (job.status === "scan_vulnerable" && job.vuln_result) {
+                  @if (job.status === 'scan_vulnerable' && job.vuln_result) {
                     <div class="mt-2 pt-2 border-top">
                       <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
                         <span class="small fw-semibold text-danger">
                           <i class="bi bi-shield-x me-1"></i
-                          >{{ "TRANSFER.VULN_BLOCKED" | translate }}
+                          >{{ 'TRANSFER.VULN_BLOCKED' | translate }}
                         </span>
                         @for (sev of SEVERITY_ORDER; track sev) {
                           @if (getCveCount(job, sev) > 0) {
@@ -104,12 +104,12 @@
                           <table class="table table-sm table-hover mb-0" style="font-size: 0.75rem">
                             <thead class="sticky-top table-light">
                               <tr>
-                                <th>{{ "TRANSFER.CVE_ID" | translate }}</th>
-                                <th>{{ "TRANSFER.SEV" | translate }}</th>
-                                <th>{{ "TRANSFER.PACKAGE" | translate }}</th>
-                                <th>{{ "TRANSFER.INSTALLED" | translate }}</th>
-                                <th>{{ "TRANSFER.FIXED" | translate }}</th>
-                                <th>{{ "TRANSFER.CVSS" | translate }}</th>
+                                <th>{{ 'TRANSFER.CVE_ID' | translate }}</th>
+                                <th>{{ 'TRANSFER.SEV' | translate }}</th>
+                                <th>{{ 'TRANSFER.PACKAGE' | translate }}</th>
+                                <th>{{ 'TRANSFER.INSTALLED' | translate }}</th>
+                                <th>{{ 'TRANSFER.FIXED' | translate }}</th>
+                                <th>{{ 'TRANSFER.CVSS' | translate }}</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -136,8 +136,8 @@
                                     {{ vuln.package }}
                                   </td>
                                   <td>{{ vuln.installed_version }}</td>
-                                  <td>{{ vuln.fixed_version ?? "—" }}</td>
-                                  <td>{{ vuln.cvss_score ?? "—" }}</td>
+                                  <td>{{ vuln.fixed_version ?? '—' }}</td>
+                                  <td>{{ vuln.cvss_score ?? '—' }}</td>
                                 </tr>
                               }
                             </tbody>
@@ -163,7 +163,7 @@
             <div class="col-12 col-md-5">
               <div class="d-flex align-items-center justify-content-between mb-2">
                 <h6 class="fw-semibold mb-0">
-                  <i class="bi bi-layers me-1"></i>{{ "TRANSFER.SELECT_IMAGES" | translate }}
+                  <i class="bi bi-layers me-1"></i>{{ 'TRANSFER.SELECT_IMAGES' | translate }}
                 </h6>
                 <div class="d-flex gap-1">
                   <button
@@ -171,14 +171,14 @@
                     (click)="selectAll()"
                     type="button"
                   >
-                    {{ "TRANSFER.ALL" | translate }}
+                    {{ 'TRANSFER.ALL' | translate }}
                   </button>
                   <button
                     class="btn btn-sm btn-outline-secondary"
                     (click)="clearAll()"
                     type="button"
                   >
-                    {{ "TRANSFER.NONE" | translate }}
+                    {{ 'TRANSFER.NONE' | translate }}
                   </button>
                 </div>
               </div>
@@ -236,7 +236,7 @@
                         style="font-size: 0.78rem; cursor: pointer"
                         [htmlFor]="tagCheckboxId(img.name, tag)"
                       >
-                        @if (tag === "latest") {
+                        @if (tag === 'latest') {
                           <i
                             class="bi bi-star-fill text-warning me-1"
                             style="font-size: 0.65rem"
@@ -254,7 +254,7 @@
               <!-- Selection summary -->
               <div class="text-muted small mt-1">
                 <i class="bi bi-check2-square me-1"></i>
-                {{ "TRANSFER.SELECTED_COUNT" | translate: { count: selectedImageRefs().length } }}
+                {{ 'TRANSFER.SELECTED_COUNT' | translate: { count: selectedImageRefs().length } }}
               </div>
             </div>
 
@@ -279,15 +279,15 @@
                     [class.text-warning-emphasis]="scanOverrideActive()"
                     [class.text-muted]="!scanOverrideActive()"
                   >
-                    {{ "TRANSFER.SCAN" | translate }}:
+                    {{ 'TRANSFER.SCAN' | translate }}:
                     {{
-                      (scanEnabled() ? "TRANSFER.SCAN_ENABLED" : "TRANSFER.SCAN_DISABLED")
+                      (scanEnabled() ? 'TRANSFER.SCAN_ENABLED' : 'TRANSFER.SCAN_DISABLED')
                         | translate
                     }}
                   </span>
                   @if (scanEnabled()) {
                     <span class="text-muted ms-1">
-                      — {{ "TRANSFER.BLOCKING" | translate }}:
+                      — {{ 'TRANSFER.BLOCKING' | translate }}:
                       <strong>{{ scanSeverities() }}</strong>
                     </span>
                   }
@@ -300,7 +300,7 @@
                   [class.text-secondary]="!scanOverrideActive()"
                   style="font-size: 0.65rem"
                 >
-                  {{ (scanOverrideActive() ? "TRANSFER.CUSTOM" : "TRANSFER.FROM_ENV") | translate }}
+                  {{ (scanOverrideActive() ? 'TRANSFER.CUSTOM' : 'TRANSFER.FROM_ENV') | translate }}
                 </span>
                 <a
                   routerLink="/settings"
@@ -309,14 +309,14 @@
                   [title]="'TRANSFER.CONFIGURE_TITLE' | translate"
                   (click)="close()"
                 >
-                  <i class="bi bi-gear me-1"></i>{{ "TRANSFER.CONFIGURE" | translate }}
+                  <i class="bi bi-gear me-1"></i>{{ 'TRANSFER.CONFIGURE' | translate }}
                 </a>
               </div>
 
               <!-- Destination registry selector -->
               <div class="mb-3">
                 <label class="form-label small fw-semibold">
-                  {{ "TRANSFER.DEST_REGISTRY" | translate }}
+                  {{ 'TRANSFER.DEST_REGISTRY' | translate }}
                 </label>
                 <select
                   class="form-select form-select-sm"
@@ -324,7 +324,7 @@
                   (ngModelChange)="destRegistryId.set($event)"
                 >
                   <option [value]="null">
-                    {{ "TRANSFER.LOCAL_REGISTRY_EMBEDDED" | translate }}
+                    {{ 'TRANSFER.LOCAL_REGISTRY_EMBEDDED' | translate }}
                   </option>
                   @if (canExternalPush()) {
                     @for (reg of externalRegistries(); track reg.id) {
@@ -337,8 +337,8 @@
               <!-- Destination folder -->
               <div class="mb-3">
                 <label class="form-label small fw-semibold">
-                  {{ "TRANSFER.DEST_FOLDER" | translate }}
-                  <span class="text-muted fw-normal">{{ "TRANSFER.OPTIONAL" | translate }}</span>
+                  {{ 'TRANSFER.DEST_FOLDER' | translate }}
+                  <span class="text-muted fw-normal">{{ 'TRANSFER.OPTIONAL' | translate }}</span>
                 </label>
                 <input
                   type="text"
@@ -359,8 +359,8 @@
               @if (selectedRepositories().length > 0) {
                 <div class="mb-3">
                   <label class="form-label small fw-semibold mb-1">
-                    {{ "TRANSFER.DEST_NAME" | translate }}
-                    <span class="text-muted fw-normal">{{ "TRANSFER.OPTIONAL" | translate }}</span>
+                    {{ 'TRANSFER.DEST_NAME' | translate }}
+                    <span class="text-muted fw-normal">{{ 'TRANSFER.OPTIONAL' | translate }}</span>
                   </label>
                   <div class="border rounded" style="max-height: 240px; overflow-y: auto">
                     @for (repo of selectedRepositories(); track repo) {
@@ -390,7 +390,7 @@
                 <div class="alert alert-info py-2 small mb-3">
                   <div class="fw-semibold mb-1">
                     <i class="bi bi-arrow-right me-1"></i>
-                    {{ "TRANSFER.PREVIEW" | translate }}
+                    {{ 'TRANSFER.PREVIEW' | translate }}
                   </div>
                   <div class="d-flex flex-column gap-1" style="max-height: 160px; overflow-y: auto">
                     @for (p of destPreviews(); track p.source) {
@@ -415,7 +415,7 @@
       <!-- ── Footer ─────────────────────────────────────────────────────── -->
       <div class="modal-footer border-0 pt-0">
         <button class="btn btn-secondary btn-sm" (click)="close()">
-          {{ "COMMON.CLOSE" | translate }}
+          {{ 'COMMON.CLOSE' | translate }}
         </button>
         @if (activeJobs().length === 0) {
           <button
@@ -426,10 +426,10 @@
           >
             @if (transferring()) {
               <span class="spinner-border spinner-border-sm"></span>
-              {{ "TRANSFER.STARTING" | translate }}
+              {{ 'TRANSFER.STARTING' | translate }}
             } @else {
               <i class="bi bi-arrow-left-right me-1"></i>
-              {{ "TRANSFER.TRANSFER" | translate }}
+              {{ 'TRANSFER.TRANSFER' | translate }}
               @if (selectedImageRefs().length > 0) {
                 ({{ selectedImageRefs().length }})
               }

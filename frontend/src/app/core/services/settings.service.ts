@@ -1,4 +1,4 @@
-import { Injectable, signal } from "@angular/core";
+import { Injectable, signal } from '@angular/core';
 
 /**
  * Tabs available in the Settings page.
@@ -6,20 +6,20 @@ import { Injectable, signal } from "@angular/core";
  * by the Transfer modal in the Images section.
  */
 export type SettingsTab =
-  | "vulnerabilities"
-  | "accounts"
-  | "folders"
-  | "registries"
-  | "audit"
-  | "oidc"
-  | "network"
-  | "about";
+  | 'vulnerabilities'
+  | 'accounts'
+  | 'folders'
+  | 'registries'
+  | 'audit'
+  | 'oidc'
+  | 'network'
+  | 'about';
 
 @Injectable({
-  providedIn: "root",
+  providedIn: 'root',
 })
 export class SettingsService {
-  private _activeTab = signal<SettingsTab>("vulnerabilities");
+  private _activeTab = signal<SettingsTab>('vulnerabilities');
   readonly activeTab = this._activeTab.asReadonly();
 
   setTab(tab: SettingsTab): void {

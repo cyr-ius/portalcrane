@@ -1,5 +1,5 @@
 # ─── Pre-commit Configuration ──────────────────────────────────────────────
-# Standards: PEP8 (Ruff + Black), TypeScript (Prettier + ESLint)
+# Standards: Ruff (Python), Prettier (Angular frontend), codespell
 # Install: prek install --install-hooks
 # Run manually: prek run --all-files
 
@@ -8,52 +8,55 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
-      - id: trailing-whitespace
+      - id: check-json
+        # JSONC: comments allowed
+        exclude: ^(.*/)?(tsconfig.*\.json|\.vscode/.*|\.devcontainer/.*)$
+      - id: check-yaml
+        # mkdocs.yml uses `!!python/name` tags: only the syntax is checked
+        args: [--unsafe]
+      - id: check-toml
+      - id: check-added-large-files
       - id: end-of-file-fixer
         exclude: swagger
-      - id: check-yaml
-      - id: check-json
-        exclude: .devcontainer|.vscode|tsconfig.*
+      - id: trailing-whitespace
       - id: check-merge-conflict
       - id: detect-private-key
       - id: mixed-line-ending
         args: [--fix=lf]
         exclude: .devcontainer|.vscode|.agents
 
-  # ── Python: Ruff (formatter + linter + import sort) ──────────────────────────────────
+  # ── Python: Ruff (formatter + linter + import sort) ──────────────────────
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.15.11
     hooks:
-      - id: ruff
+      - id: ruff-check
         args: [--fix]
         exclude: .agents
       - id: ruff-format
         exclude: .agents
 
+  # ── Spelling: options in backend/pyproject.toml ([tool.codespell]) ───────
   - repo: https://github.com/codespell-project/codespell
     rev: v2.4.2
     hooks:
       - id: codespell
-        args:
-          # "te" is the RFC 7230 hop-by-hop HTTP header, not a typo.
-          - --ignore-words-list=Portalcrane,redoc,te
-          - --skip="./.*,*.csv,*.json,*.ambr"
-          - --quiet-level=2
+        args: [--toml=backend/pyproject.toml]
         exclude_types: [csv, json, html]
         # codespell only knows English: the translated READMEs are excluded,
         # otherwise every French/Spanish word is reported as a misspelling.
         # CHANGELOG.md is written by Release Please: its pull request must pass as generated
         exclude: .devcontainer|.agents|swagger|README\.(fr|es)\.md|^CHANGELOG\.md$
 
-  # ── TypeScript / Angular: Prettier ───────────────────────────────────────
+  # ── Angular frontend: Prettier ───────────────────────────────────────────
   # The prettier of frontend/package.json (installed by `npm --prefix frontend ci`), so the
-  # hook, the CI and the editor use the same version. Options: .prettierrc; excluded
-  # files: .prettierignore. The CI skips this hook and runs `prettier --check` in its
-  # frontend job, where node_modules is installed.
+  # hook, the CI and the editor use the same version, with the options of .prettierrc.
+  # It only checks: `npm --prefix frontend run prettier` formats. The CI skips this hook
+  # and runs the same check in its frontend job, where node_modules is installed.
   - repo: local
     hooks:
       - id: prettier
         name: prettier
-        entry: npm --prefix frontend exec --no -- prettier --write --ignore-unknown
+        entry: npm --prefix frontend run prettier:check
         language: system
-        types_or: [ts, javascript, html, css, scss, json, yaml, markdown]
+        pass_filenames: false
+        files: ^frontend/

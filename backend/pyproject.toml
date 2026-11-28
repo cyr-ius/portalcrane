@@ -38,7 +38,7 @@ pythonpath = ["."]
 
 # ── Ruff (linter PEP8) ──────────────────────────────────────────────────────
 [tool.ruff]
-line-length = 88
+line-length = 100
 target-version = "py314"
 
 [tool.ruff.lint]
@@ -46,6 +46,14 @@ select = ["E", "F", "W", "I", "B", "C4", "UP"]
 # E501: line length is handled by the formatter.
 # B008: FastAPI declares its dependencies with `Depends()` in argument defaults.
 ignore = ["E501", "B008"]
+
+# ── Codespell (spelling) ─────────────────────────────────────────────────────
+# Read by the pre-commit hook (--toml=backend/pyproject.toml).
+[tool.codespell]
+skip = "./.git,./.*,*.json,*.csv,*.ambr,*.lock,package-lock.json,.devcontainer,.vscode"
+# "te" is the RFC 7230 hop-by-hop HTTP header, not a typo.
+ignore-words-list = "Portalcrane,redoc,te"
+quiet-level = 2
 
 # ── Mypy (type checking) ─────────────────────────────────────────────────────
 [tool.mypy]

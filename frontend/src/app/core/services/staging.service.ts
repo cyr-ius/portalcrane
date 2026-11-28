@@ -4,10 +4,10 @@
  * Supports: pull pipeline (Docker Hub or any external registry), push
  * (local + external registry), Docker Hub search and tags.
  */
-import { HttpClient } from "@angular/common/http";
-import { inject, Injectable } from "@angular/core";
-import { Observable } from "rxjs";
-import { StagingJob } from "./job.service";
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { StagingJob } from './job.service';
 
 // ── Models ────────────────────────────────────────────────────────────────────
 
@@ -73,10 +73,10 @@ export interface OrphanOCIResult {
 
 // ── Service ───────────────────────────────────────────────────────────────────
 
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class StagingService {
-  private readonly BASE = "/api/staging";
-  private readonly SYS_BASE = "/api/system";
+  private readonly BASE = '/api/staging';
+  private readonly SYS_BASE = '/api/system';
 
   private http = inject(HttpClient);
 
@@ -90,11 +90,11 @@ export class StagingService {
 
   searchDockerHub(
     query: string,
-    page = 1,
+    page = 1
   ): Observable<{ results: DockerHubResult[]; count: number }> {
     return this.http.get<{ results: DockerHubResult[]; count: number }>(
       `${this.BASE}/search/dockerhub`,
-      { params: { q: query, page } },
+      { params: { q: query, page } }
     );
   }
 

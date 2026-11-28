@@ -1,8 +1,8 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AccountsConfigPanel } from "./accounts-config-panel";
+import { AccountsConfigPanel } from './accounts-config-panel';
 
-describe("AccountsConfigPanel", () => {
+describe('AccountsConfigPanel', () => {
   let component: AccountsConfigPanel;
   let fixture: ComponentFixture<AccountsConfigPanel>;
 
@@ -16,7 +16,7 @@ describe("AccountsConfigPanel", () => {
     await fixture.whenStable();
   });
 
-  it("should create", () => {
+  it('should create', () => {
     expect(component).toBeTruthy();
   });
 });

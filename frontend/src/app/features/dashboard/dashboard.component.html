@@ -17,9 +17,9 @@
   <div class="p-4">
     <div class="d-flex align-items-center justify-content-between mb-4">
       <div>
-        <h2 class="fw-bold mb-1">{{ "DASHBOARD.TITLE" | translate }}</h2>
+        <h2 class="fw-bold mb-1">{{ 'DASHBOARD.TITLE' | translate }}</h2>
         <p class="text-muted small mb-0">
-          {{ "DASHBOARD.SUBTITLE" | translate }}
+          {{ 'DASHBOARD.SUBTITLE' | translate }}
         </p>
       </div>
 
@@ -39,14 +39,14 @@
         <div class="stat-card card border-0 h-100">
           <div class="card-body">
             <div class="d-flex align-items-center justify-content-between mb-2">
-              <span class="text-muted small">{{ "DASHBOARD.TOTAL_IMAGES" | translate }}</span>
+              <span class="text-muted small">{{ 'DASHBOARD.TOTAL_IMAGES' | translate }}</span>
               <div class="stat-icon bg-primary-subtle text-primary">
                 <i class="bi bi-layers"></i>
               </div>
             </div>
             <div class="stat-value">{{ s.total_images }}</div>
             <div class="text-muted small">
-              {{ "DASHBOARD.TAGS_TOTAL" | translate: { count: s.total_tags } }}
+              {{ 'DASHBOARD.TAGS_TOTAL' | translate: { count: s.total_tags } }}
             </div>
           </div>
         </div>
@@ -56,14 +56,14 @@
         <div class="stat-card card border-0 h-100">
           <div class="card-body">
             <div class="d-flex align-items-center justify-content-between mb-2">
-              <span class="text-muted small">{{ "DASHBOARD.REGISTRY_SIZE" | translate }}</span>
+              <span class="text-muted small">{{ 'DASHBOARD.REGISTRY_SIZE' | translate }}</span>
               <div class="stat-icon bg-success-subtle text-success">
                 <i class="bi bi-hdd"></i>
               </div>
             </div>
             <div class="stat-value">{{ s.total_size_human }}</div>
             <div class="text-muted small">
-              {{ "DASHBOARD.TOTAL_STORED" | translate }}
+              {{ 'DASHBOARD.TOTAL_STORED' | translate }}
             </div>
           </div>
         </div>
@@ -73,7 +73,7 @@
         <div class="stat-card card border-0 h-100">
           <div class="card-body">
             <div class="d-flex align-items-center justify-content-between mb-2">
-              <span class="text-muted small">{{ "DASHBOARD.DISK_USAGE" | translate }}</span>
+              <span class="text-muted small">{{ 'DASHBOARD.DISK_USAGE' | translate }}</span>
               <div class="stat-icon bg-warning-subtle text-warning">
                 <i class="bi bi-pie-chart"></i>
               </div>
@@ -103,7 +103,7 @@
         <div class="stat-card card border-0 h-100">
           <div class="card-body">
             <div class="d-flex align-items-center justify-content-between mb-2">
-              <span class="text-muted small">{{ "DASHBOARD.LARGEST_IMAGE" | translate }}</span>
+              <span class="text-muted small">{{ 'DASHBOARD.LARGEST_IMAGE' | translate }}</span>
               <div class="stat-icon bg-info-subtle text-info">
                 <i class="bi bi-box-seam"></i>
               </div>
@@ -112,7 +112,7 @@
               {{ s.largest_image.size_human }}
             </div>
             <div class="text-muted small text-truncate" [title]="s.largest_image.name">
-              {{ s.largest_image.name || ("COMMON.NA" | translate) }}
+              {{ s.largest_image.name || ('COMMON.NA' | translate) }}
             </div>
           </div>
         </div>
@@ -125,22 +125,22 @@
         <div class="stat-card card border-0 h-100">
           <div class="card-body">
             <div class="d-flex align-items-center justify-content-between mb-2">
-              <span class="text-muted small">{{ "DASHBOARD.TRIVY_SCANNER" | translate }}</span>
+              <span class="text-muted small">{{ 'DASHBOARD.TRIVY_SCANNER' | translate }}</span>
               <div class="stat-icon bg-primary-subtle text-primary">
                 <i class="bi bi-shield-check"></i>
               </div>
             </div>
             <div class="stat-value">
-              {{ s.trivy_version ? "v" + s.trivy_version : ("COMMON.NA" | translate) }}
+              {{ s.trivy_version ? 'v' + s.trivy_version : ('COMMON.NA' | translate) }}
             </div>
             <div class="text-muted small">
               @if (s.trivy_db_last_update) {
                 {{
-                  "DASHBOARD.DB_UPDATED"
-                    | translate: { date: s.trivy_db_last_update | date: "mediumDate" }
+                  'DASHBOARD.DB_UPDATED'
+                    | translate: { date: s.trivy_db_last_update | date: 'mediumDate' }
                 }}
               } @else {
-                {{ "DASHBOARD.DB_NEVER_UPDATED" | translate }}
+                {{ 'DASHBOARD.DB_NEVER_UPDATED' | translate }}
               }
             </div>
           </div>
@@ -156,7 +156,7 @@
           <div class="stat-card card border-0 h-100">
             <div class="card-body">
               <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="text-muted small">{{ "DASHBOARD.USERS" | translate }}</span>
+                <span class="text-muted small">{{ 'DASHBOARD.USERS' | translate }}</span>
                 <div class="stat-icon bg-info-subtle text-info">
                   <i class="bi bi-people"></i>
                 </div>
@@ -177,7 +177,7 @@
                   [class.text-muted]="s.total_admins <= 5"
                 >
                   {{
-                    (s.total_admins > 1 ? "DASHBOARD.ADMINS" : "DASHBOARD.ADMIN")
+                    (s.total_admins > 1 ? 'DASHBOARD.ADMINS' : 'DASHBOARD.ADMIN')
                       | translate: { count: s.total_admins }
                   }}
                 </span>
@@ -195,7 +195,7 @@
           >
             <div class="card-body">
               <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="text-muted small">{{ "DASHBOARD.GHOST_REPOS" | translate }}</span>
+                <span class="text-muted small">{{ 'DASHBOARD.GHOST_REPOS' | translate }}</span>
                 <!-- Icon color reflects health: grey while loading, green if clean, amber if issues -->
                 <div
                   [class]="
@@ -225,11 +225,11 @@
 
               <div class="text-muted small">
                 @if (!ghostsChecked()) {
-                  {{ "DASHBOARD.CHECKING" | translate }}
+                  {{ 'DASHBOARD.CHECKING' | translate }}
                 } @else if (ghostCount() > 0) {
-                  {{ "DASHBOARD.GHOST_NEEDS_PURGE" | translate }}
+                  {{ 'DASHBOARD.GHOST_NEEDS_PURGE' | translate }}
                 } @else {
-                  {{ "DASHBOARD.ALL_HEALTHY" | translate }}
+                  {{ 'DASHBOARD.ALL_HEALTHY' | translate }}
                 }
               </div>
             </div>
@@ -247,7 +247,7 @@
           >
             <div class="card-body">
               <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="text-muted small">{{ "DASHBOARD.ORPHAN_OCI" | translate }}</span>
+                <span class="text-muted small">{{ 'DASHBOARD.ORPHAN_OCI' | translate }}</span>
                 <div
                   [class]="
                     !orphanOciChecked()
@@ -277,14 +277,14 @@
 
               <div class="text-muted small">
                 @if (!orphanOciChecked()) {
-                  {{ "DASHBOARD.CHECKING" | translate }}
+                  {{ 'DASHBOARD.CHECKING' | translate }}
                 } @else if (orphanOciCount() > 0) {
-                  {{ "DASHBOARD.ORPHAN_LEFTOVER" | translate }}
+                  {{ 'DASHBOARD.ORPHAN_LEFTOVER' | translate }}
                   @if (orphanOciSize()) {
-                    {{ "DASHBOARD.ORPHAN_WASTED" | translate: { size: orphanOciSize() } }}
+                    {{ 'DASHBOARD.ORPHAN_WASTED' | translate: { size: orphanOciSize() } }}
                   }
                 } @else {
-                  {{ "DASHBOARD.STAGING_CLEAN" | translate }}
+                  {{ 'DASHBOARD.STAGING_CLEAN' | translate }}
                 }
               </div>
             </div>
@@ -300,7 +300,7 @@
         <div class="card border-0">
           <div class="card-header border-0 pb-0">
             <h6 class="fw-semibold mb-0">
-              {{ "DASHBOARD.REGISTRY_INFO" | translate }}
+              {{ 'DASHBOARD.REGISTRY_INFO' | translate }}
             </h6>
           </div>
           <div class="card-body">
@@ -308,7 +308,7 @@
               <tbody>
                 <tr>
                   <td class="text-muted small">
-                    {{ "COMMON.STATUS" | translate }}
+                    {{ 'COMMON.STATUS' | translate }}
                   </td>
                   <td>
                     <span
@@ -324,25 +324,25 @@
                 </tr>
                 <tr>
                   <td class="text-muted small">
-                    {{ "DASHBOARD.TOTAL_IMAGES" | translate }}
+                    {{ 'DASHBOARD.TOTAL_IMAGES' | translate }}
                   </td>
                   <td class="fw-semibold">{{ s.total_images }}</td>
                 </tr>
                 <tr>
                   <td class="text-muted small">
-                    {{ "DASHBOARD.TOTAL_TAGS" | translate }}
+                    {{ 'DASHBOARD.TOTAL_TAGS' | translate }}
                   </td>
                   <td class="fw-semibold">{{ s.total_tags }}</td>
                 </tr>
                 <tr>
                   <td class="text-muted small">
-                    {{ "DASHBOARD.REGISTRY_SIZE" | translate }}
+                    {{ 'DASHBOARD.REGISTRY_SIZE' | translate }}
                   </td>
                   <td class="fw-semibold">{{ s.total_size_human }}</td>
                 </tr>
                 <tr>
                   <td class="text-muted small">
-                    {{ "DASHBOARD.DISK_FREE" | translate }}
+                    {{ 'DASHBOARD.DISK_FREE' | translate }}
                   </td>
                   <td class="fw-semibold">{{ (s.disk_free_bytes / 1073741824).toFixed(1) }} GB</td>
                 </tr>
@@ -357,20 +357,20 @@
         <div class="card border-0">
           <div class="card-header border-0 pb-0">
             <h6 class="fw-semibold mb-0">
-              {{ "DASHBOARD.QUICK_ACTIONS" | translate }}
+              {{ 'DASHBOARD.QUICK_ACTIONS' | translate }}
             </h6>
           </div>
           <div class="card-body d-flex flex-column gap-2">
             <a routerLink="/images" class="btn btn-outline-primary btn-sm text-start">
-              <i class="bi bi-layers me-2"></i>{{ "DASHBOARD.BROWSE_IMAGES" | translate }}
+              <i class="bi bi-layers me-2"></i>{{ 'DASHBOARD.BROWSE_IMAGES' | translate }}
             </a>
             <a routerLink="/staging" class="btn btn-outline-secondary btn-sm text-start">
               <i class="bi bi-cloud-download me-2"></i
-              >{{ "DASHBOARD.STAGING_PIPELINE" | translate }}
+              >{{ 'DASHBOARD.STAGING_PIPELINE' | translate }}
             </a>
             @if (authService.currentUser()?.is_admin) {
               <a routerLink="/settings" class="btn btn-outline-secondary btn-sm text-start">
-                <i class="bi bi-gear me-2"></i>{{ "NAV.SETTINGS" | translate }}
+                <i class="bi bi-gear me-2"></i>{{ 'NAV.SETTINGS' | translate }}
               </a>
             }
           </div>
@@ -386,7 +386,7 @@
             <div class="card-header border-0 pb-0">
               <h6 class="fw-semibold mb-0">
                 <i class="bi bi-tools me-2 text-warning"></i
-                >{{ "DASHBOARD.MAINTENANCE" | translate }}
+                >{{ 'DASHBOARD.MAINTENANCE' | translate }}
               </h6>
             </div>
             <div class="card-body d-flex flex-column gap-2">
@@ -396,10 +396,10 @@
                   <div>
                     <div class="fw-semibold small d-flex align-items-center gap-2">
                       <i class="bi bi-trash3-fill text-warning"></i>
-                      {{ "DASHBOARD.GC_TITLE" | translate }}
+                      {{ 'DASHBOARD.GC_TITLE' | translate }}
                     </div>
                     <div class="text-muted" style="font-size: 0.72rem">
-                      {{ "DASHBOARD.GC_DESC" | translate }}
+                      {{ 'DASHBOARD.GC_DESC' | translate }}
                     </div>
                   </div>
 
@@ -408,43 +408,43 @@
                     (click)="startGC(true)"
                     [disabled]="gcStatus()?.status === 'running'"
                   >
-                    @if (gcDryStatus() && gcStatus()?.status === "running") {
+                    @if (gcDryStatus() && gcStatus()?.status === 'running') {
                       <span class="spinner-border spinner-border-sm me-1"></span>
-                      {{ "DASHBOARD.GC_DRY_RUNNING" | translate }}
+                      {{ 'DASHBOARD.GC_DRY_RUNNING' | translate }}
                     } @else {
                       <i class="bi bi-eye me-1"></i>
                     }
-                    {{ "DASHBOARD.GC_DRY_RUN" | translate }}
+                    {{ 'DASHBOARD.GC_DRY_RUN' | translate }}
                   </button>
                   <button
                     class="btn btn-sm btn-warning"
                     (click)="startGC(false)"
                     [disabled]="gcStatus()?.status === 'running'"
                   >
-                    @if (!gcDryStatus() && gcStatus()?.status === "running") {
+                    @if (!gcDryStatus() && gcStatus()?.status === 'running') {
                       <span class="spinner-border spinner-border-sm me-1"></span>
-                      {{ "DASHBOARD.GC_RUNNING" | translate }}
+                      {{ 'DASHBOARD.GC_RUNNING' | translate }}
                     } @else {
                       <i class="bi bi-recycle me-1"></i>
-                      {{ "DASHBOARD.GC_RUN" | translate }}
+                      {{ 'DASHBOARD.GC_RUN' | translate }}
                     }
                   </button>
                 </div>
 
-                @if (gcStatus() && gcStatus()!.status !== "idle") {
+                @if (gcStatus() && gcStatus()!.status !== 'idle') {
                   <!-- GC status badge -->
                   <div class="d-flex align-items-center gap-2 mb-2">
                     <span [class]="getGCBadgeClass(gcStatus()!.status)">
                       {{ gcStatus()!.status }}
                     </span>
-                    @if (gcStatus()!.status === "done" && gcStatus()!.freed_bytes > 0) {
+                    @if (gcStatus()!.status === 'done' && gcStatus()!.freed_bytes > 0) {
                       <span class="text-success small fw-semibold">
                         <i class="bi bi-arrow-down-circle-fill me-1"></i>
-                        {{ "DASHBOARD.GC_FREED" | translate: { size: gcStatus()!.freed_human } }}
+                        {{ 'DASHBOARD.GC_FREED' | translate: { size: gcStatus()!.freed_human } }}
                       </span>
                     }
-                    @if (gcStatus()!.status === "done" && gcStatus()!.freed_bytes === 0) {
-                      <span class="text-muted small">{{ "DASHBOARD.GC_NOTHING" | translate }}</span>
+                    @if (gcStatus()!.status === 'done' && gcStatus()!.freed_bytes === 0) {
+                      <span class="text-muted small">{{ 'DASHBOARD.GC_NOTHING' | translate }}</span>
                     }
                   </div>
 
@@ -460,8 +460,8 @@
                   @if (gcStatus()!.finished_at) {
                     <div class="text-muted mt-1" style="font-size: 0.68rem">
                       {{
-                        "DASHBOARD.FINISHED"
-                          | translate: { date: gcStatus()!.finished_at | date: "medium" }
+                        'DASHBOARD.FINISHED'
+                          | translate: { date: gcStatus()!.finished_at | date: 'medium' }
                       }}
                     </div>
                   }
@@ -474,13 +474,13 @@
                   <div>
                     <div class="fw-semibold small d-flex align-items-center gap-2">
                       <i class="bi bi-shadows text-secondary"></i>
-                      {{ "DASHBOARD.GHOST_REPOS" | translate }}
+                      {{ 'DASHBOARD.GHOST_REPOS' | translate }}
                       @if (ghostCount() > 0) {
                         <span class="badge bg-warning-subtle text-warning">{{ ghostCount() }}</span>
                       }
                     </div>
                     <div class="text-muted" style="font-size: 0.72rem">
-                      {{ "DASHBOARD.GHOST_DESC" | translate }}
+                      {{ 'DASHBOARD.GHOST_DESC' | translate }}
                     </div>
                   </div>
                   <button
@@ -493,7 +493,7 @@
                     } @else {
                       <i class="bi bi-eraser me-1"></i>
                     }
-                    {{ "DASHBOARD.PURGE" | translate }}
+                    {{ 'DASHBOARD.PURGE' | translate }}
                   </button>
                 </div>
                 @if (ghostRepos().length > 0) {
@@ -509,7 +509,7 @@
                   </div>
                 } @else if (ghostsChecked()) {
                   <div class="text-success small mt-1">
-                    <i class="bi bi-check-circle me-1"></i>{{ "DASHBOARD.NO_GHOST" | translate }}
+                    <i class="bi bi-check-circle me-1"></i>{{ 'DASHBOARD.NO_GHOST' | translate }}
                   </div>
                 }
               </div>
@@ -520,7 +520,7 @@
                   <div>
                     <div class="fw-semibold small d-flex align-items-center gap-2">
                       <i class="bi bi-folder-x text-warning"></i>
-                      {{ "DASHBOARD.ORPHAN_OCI_STAGING" | translate }}
+                      {{ 'DASHBOARD.ORPHAN_OCI_STAGING' | translate }}
                       @if (orphanOciCount() > 0) {
                         <span class="badge bg-warning-subtle text-warning">{{
                           orphanOciCount()
@@ -528,7 +528,7 @@
                       }
                     </div>
                     <div class="text-muted" style="font-size: 0.72rem">
-                      {{ "DASHBOARD.ORPHAN_OCI_DESC" | translate }}
+                      {{ 'DASHBOARD.ORPHAN_OCI_DESC' | translate }}
                     </div>
                   </div>
                   <div class="d-flex gap-1">
@@ -550,7 +550,7 @@
                       } @else {
                         <i class="bi bi-eraser me-1" [class.spin]="purgingOrphanOci()"></i>
                       }
-                      {{ "DASHBOARD.PURGE" | translate }}
+                      {{ 'DASHBOARD.PURGE' | translate }}
                     </button>
                   </div>
                 </div>
@@ -562,14 +562,14 @@
                         style="font-size: 0.68rem"
                       >
                         <i class="bi bi-folder-x me-1"></i>{{ f | slice: 0 : 20
-                        }}{{ f.length > 20 ? "…" : "" }}
+                        }}{{ f.length > 20 ? '…' : '' }}
                       </span>
                     }
                   </div>
                 } @else if (orphanOciChecked()) {
                   <div class="text-success small mt-1">
                     <i class="bi bi-check-circle me-1"></i
-                    >{{ "DASHBOARD.NO_ORPHAN_OCI" | translate }}
+                    >{{ 'DASHBOARD.NO_ORPHAN_OCI' | translate }}
                   </div>
                 }
               </div>

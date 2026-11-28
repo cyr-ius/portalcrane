@@ -38,7 +38,7 @@
  *     (tagsChanged)="reloadImages()"
  *   />
  */
-import { DatePipe } from "@angular/common";
+import { DatePipe } from '@angular/common';
 import {
   Component,
   computed,
@@ -48,19 +48,19 @@ import {
   OnInit,
   output,
   signal,
-} from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { FormsModule } from "@angular/forms";
-import { LOCAL_REGISTRY_SYSTEM_ID } from "../../../core/constants/registry.constants";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
-import { formatBytes } from "../../../core/helpers/storage";
-import { ImageDetail, ImageInfo, RegistryService } from "../../../core/services/registry.service";
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { LOCAL_REGISTRY_SYSTEM_ID } from '../../../core/constants/registry.constants';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { formatBytes } from '../../../core/helpers/storage';
+import { ImageDetail, ImageInfo, RegistryService } from '../../../core/services/registry.service';
 
 @Component({
-  selector: "app-image-detail-modal",
+  selector: 'app-image-detail-modal',
   imports: [FormsModule, DatePipe, TranslatePipe],
-  templateUrl: "./image-detail-modal.component.html",
-  styleUrl: "./image-detail-modal.component.css",
+  templateUrl: './image-detail-modal.component.html',
+  styleUrl: './image-detail-modal.component.css',
 })
 export class ImageDetailModalComponent implements OnInit {
   private readonly registrySvc = inject(RegistryService);
@@ -79,7 +79,7 @@ export class ImageDetailModalComponent implements OnInit {
 
   // ── Internal state ─────────────────────────────────────────────────────────
 
-  readonly selectedTag = signal<string>("");
+  readonly selectedTag = signal<string>('');
   readonly tagDetail = signal<ImageDetail | null>(null);
   readonly loadingDetail = signal<boolean>(false);
   readonly detailError = signal<string | null>(null);
@@ -89,8 +89,8 @@ export class ImageDetailModalComponent implements OnInit {
   // ── Add-tag form state ─────────────────────────────────────────────────────
 
   readonly showAddForm = signal(false);
-  readonly addSourceTag = signal("");
-  readonly addNewTag = signal("");
+  readonly addSourceTag = signal('');
+  readonly addNewTag = signal('');
   readonly adding = signal(false);
   readonly addMessage = signal<string | null>(null);
   readonly addSuccess = signal(false);
@@ -104,23 +104,23 @@ export class ImageDetailModalComponent implements OnInit {
 
   // ── Derived ────────────────────────────────────────────────────────────────
 
-  readonly isLocal = computed(() => this.source() === "local");
+  readonly isLocal = computed(() => this.source() === 'local');
   readonly localTags = signal<string[]>([]);
   readonly sortedTags = computed<string[]>(() => {
     const tags = [...this.localTags()];
     return tags.sort((a, b) => {
-      if (a === "latest") return -1;
-      if (b === "latest") return 1;
+      if (a === 'latest') return -1;
+      if (b === 'latest') return 1;
       return a.localeCompare(b);
     });
   });
   readonly sourceLabel = computed(() =>
     this.translate.instant(
-      this.isLocal() ? "IMG_DETAIL.SOURCE_LOCAL" : "IMG_DETAIL.SOURCE_EXTERNAL",
-    ),
+      this.isLocal() ? 'IMG_DETAIL.SOURCE_LOCAL' : 'IMG_DETAIL.SOURCE_EXTERNAL'
+    )
   );
   readonly sourceIcon = computed(() =>
-    this.isLocal() ? "bi bi-hdd-rack me-2 text-primary" : "bi bi-globe me-2 text-info",
+    this.isLocal() ? 'bi bi-hdd-rack me-2 text-primary' : 'bi bi-globe me-2 text-info'
   );
   readonly objectKeys = Object.keys;
 
@@ -130,7 +130,7 @@ export class ImageDetailModalComponent implements OnInit {
     // Initialize local tag list from the image input
     this.localTags.set([...(this.image().tags ?? [])]);
     // Auto-select and load the first available tag
-    const first = this.sortedTags()[0] ?? "";
+    const first = this.sortedTags()[0] ?? '';
     if (first) {
       this.selectTag(first);
     }
@@ -155,13 +155,13 @@ export class ImageDetailModalComponent implements OnInit {
       : this.registrySvc.getExternalTagDetail(this.source(), this.image().name, tag);
 
     fetch$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (detail) => {
+      next: detail => {
         this.tagDetail.set(detail);
         this.loadingDetail.set(false);
       },
-      error: (err) => {
+      error: err => {
         this.detailError.set(
-          err?.error?.detail ?? err?.message ?? this.translate.instant("IMG_DETAIL.ERR_LOAD"),
+          err?.error?.detail ?? err?.message ?? this.translate.instant('IMG_DETAIL.ERR_LOAD')
         );
         this.loadingDetail.set(false);
       },
@@ -174,7 +174,7 @@ export class ImageDetailModalComponent implements OnInit {
   openAddForm(): void {
     this.showAddForm.set(true);
     this.addSourceTag.set(this.selectedTag());
-    this.addNewTag.set("");
+    this.addNewTag.set('');
     this.addMessage.set(null);
     this.addSuccess.set(false);
   }
@@ -192,20 +192,20 @@ export class ImageDetailModalComponent implements OnInit {
       : this.registrySvc.addExternalTag(this.source(), this.image().name, src, newT);
 
     add$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (res) => {
+      next: res => {
         this.adding.set(false);
         this.addSuccess.set(true);
         this.addMessage.set(res.message);
         this.showAddForm.set(false);
-        this.addNewTag.set("");
-        this.localTags.update((tags) => [...tags, newT]);
+        this.addNewTag.set('');
+        this.localTags.update(tags => [...tags, newT]);
         this.tagsChanged.emit();
       },
-      error: (err) => {
+      error: err => {
         this.adding.set(false);
         this.addSuccess.set(false);
         this.addMessage.set(
-          err?.error?.detail ?? err?.message ?? this.translate.instant("IMG_DETAIL.ERR_ADD"),
+          err?.error?.detail ?? err?.message ?? this.translate.instant('IMG_DETAIL.ERR_ADD')
         );
       },
     });
@@ -238,23 +238,23 @@ export class ImageDetailModalComponent implements OnInit {
       : this.registrySvc.deleteExternalTag(this.source(), this.image().name, tag);
 
     del$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (res) => {
+      next: res => {
         this.deleting.set(false);
         this.deleteSuccess.set(true);
         this.deleteMessage.set(res.message);
         this.deleteTarget.set(null);
-        this.localTags.update((tags) => tags.filter((t) => t !== tag));
+        this.localTags.update(tags => tags.filter(t => t !== tag));
         if (this.selectedTag() === tag) {
           this.tagDetail.set(null);
-          this.selectedTag.set("");
+          this.selectedTag.set('');
         }
         this.tagsChanged.emit();
       },
-      error: (err) => {
+      error: err => {
         this.deleting.set(false);
         this.deleteSuccess.set(false);
         this.deleteMessage.set(
-          err?.error?.detail ?? err?.message ?? this.translate.instant("IMG_DETAIL.ERR_DELETE"),
+          err?.error?.detail ?? err?.message ?? this.translate.instant('IMG_DETAIL.ERR_DELETE')
         );
       },
     });

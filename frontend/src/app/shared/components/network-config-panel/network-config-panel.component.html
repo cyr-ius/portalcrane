@@ -6,13 +6,13 @@
 }
 @if (saved()) {
   <div class="alert alert-success py-2 small mb-3">
-    <i class="bi bi-check-circle me-1"></i>{{ "OIDC.SAVED_OK" | translate }}
+    <i class="bi bi-check-circle me-1"></i>{{ 'OIDC.SAVED_OK' | translate }}
   </div>
 }
 
 @if (loading()) {
   <div class="text-center py-5 text-muted">
-    <span class="spinner-border spinner-border-sm me-2"></span>{{ "NETWORK.LOADING" | translate }}
+    <span class="spinner-border spinner-border-sm me-2"></span>{{ 'NETWORK.LOADING' | translate }}
   </div>
 } @else {
   <!-- ══════════════════════════════════════════════════════════════════════ -->
@@ -22,10 +22,10 @@
     <div class="card-header border-0 d-flex align-items-center justify-content-between">
       <div>
         <h6 class="fw-semibold mb-0">
-          <i class="bi bi-hdd-network text-primary me-2"></i>{{ "NETWORK.PROXY_TITLE" | translate }}
+          <i class="bi bi-hdd-network text-primary me-2"></i>{{ 'NETWORK.PROXY_TITLE' | translate }}
         </h6>
         <div class="text-muted small mt-1">
-          {{ "NETWORK.PROXY_DESC" | translate }}
+          {{ 'NETWORK.PROXY_DESC' | translate }}
         </div>
       </div>
 
@@ -33,14 +33,14 @@
       @if (proxyForm().proxy_override) {
         <span class="badge bg-warning-subtle text-warning d-flex align-items-center gap-1 ms-auto">
           <i class="bi bi-pencil-fill" style="font-size: 0.6rem"></i>
-          {{ "TRANSFER.CUSTOM" | translate }}
+          {{ 'TRANSFER.CUSTOM' | translate }}
         </span>
       } @else {
         <span
           class="badge bg-secondary-subtle text-secondary d-flex align-items-center gap-1 ms-auto"
         >
           <i class="bi bi-server" style="font-size: 0.6rem"></i>
-          {{ "TRANSFER.FROM_ENV" | translate }}
+          {{ 'TRANSFER.FROM_ENV' | translate }}
         </span>
       }
 
@@ -64,7 +64,7 @@
             <!-- HTTP Proxy -->
             <div class="col-md-6">
               <label class="form-label small fw-semibold" for="httpProxy">
-                {{ "NETWORK.HTTP_PROXY" | translate }}
+                {{ 'NETWORK.HTTP_PROXY' | translate }}
               </label>
               <input
                 id="httpProxy"
@@ -79,7 +79,7 @@
             <!-- HTTPS Proxy -->
             <div class="col-md-6">
               <label class="form-label small fw-semibold" for="httpsProxy">
-                {{ "NETWORK.HTTPS_PROXY" | translate }}
+                {{ 'NETWORK.HTTPS_PROXY' | translate }}
               </label>
               <input
                 id="httpsProxy"
@@ -94,8 +94,8 @@
             <!-- No Proxy -->
             <div class="col-12">
               <label class="form-label small fw-semibold" for="noProxy">
-                {{ "NETWORK.NO_PROXY" | translate }}
-                <span class="text-muted fw-normal">{{ "NETWORK.COMMA_HOSTS" | translate }}</span>
+                {{ 'NETWORK.NO_PROXY' | translate }}
+                <span class="text-muted fw-normal">{{ 'NETWORK.COMMA_HOSTS' | translate }}</span>
               </label>
               <input
                 id="noProxy"
@@ -111,9 +111,9 @@
             <div class="col-12">
               <div class="border rounded p-3 bg-body-tertiary">
                 <div class="small fw-semibold mb-2">
-                  <i class="bi bi-key me-1"></i>{{ "NETWORK.PROXY_AUTH" | translate }}
+                  <i class="bi bi-key me-1"></i>{{ 'NETWORK.PROXY_AUTH' | translate }}
                   <span class="text-muted fw-normal">
-                    {{ "NETWORK.PROXY_AUTH_HINT" | translate }}
+                    {{ 'NETWORK.PROXY_AUTH_HINT' | translate }}
                   </span>
                 </div>
                 <div class="row g-2">
@@ -178,7 +178,7 @@
             @if (saving()) {
               <span class="spinner-border spinner-border-sm me-1"></span>
             }
-            <i class="bi bi-floppy me-1"></i>{{ "NETWORK.SAVE_PROXY" | translate }}
+            <i class="bi bi-floppy me-1"></i>{{ 'NETWORK.SAVE_PROXY' | translate }}
           </button>
         </div>
       </div>
@@ -192,10 +192,10 @@
     <div class="card-header border-0 d-flex align-items-center justify-content-between">
       <div>
         <h6 class="fw-semibold mb-0">
-          <i class="bi bi-broadcast text-primary me-2"></i>{{ "NETWORK.SYSLOG_TITLE" | translate }}
+          <i class="bi bi-broadcast text-primary me-2"></i>{{ 'NETWORK.SYSLOG_TITLE' | translate }}
         </h6>
         <div class="text-muted small mt-1">
-          {{ "NETWORK.SYSLOG_DESC" | translate }}
+          {{ 'NETWORK.SYSLOG_DESC' | translate }}
         </div>
       </div>
 
@@ -203,14 +203,14 @@
       @if (syslogForm().enabled) {
         <span class="badge bg-warning-subtle text-warning d-flex align-items-center gap-1 ms-auto">
           <i class="bi bi-pencil-fill" style="font-size: 0.6rem"></i>
-          {{ "TRANSFER.CUSTOM" | translate }}
+          {{ 'TRANSFER.CUSTOM' | translate }}
         </span>
       } @else {
         <span
           class="badge bg-secondary-subtle text-secondary d-flex align-items-center gap-1 ms-auto"
         >
           <i class="bi bi-server" style="font-size: 0.6rem"></i>
-          {{ "TRANSFER.FROM_ENV" | translate }}
+          {{ 'TRANSFER.FROM_ENV' | translate }}
         </span>
       }
 
@@ -234,7 +234,7 @@
             <!-- Server host -->
             <div class="col-md-8">
               <label class="form-label small fw-semibold" for="syslogHost">
-                {{ "NETWORK.SYSLOG_HOST" | translate }}
+                {{ 'NETWORK.SYSLOG_HOST' | translate }}
               </label>
               <input
                 id="syslogHost"
@@ -249,7 +249,7 @@
             <!-- Port -->
             <div class="col-md-4">
               <label class="form-label small fw-semibold" for="syslogPort">
-                {{ "NETWORK.PORT" | translate }}
+                {{ 'NETWORK.PORT' | translate }}
               </label>
               <input
                 id="syslogPort"
@@ -265,7 +265,7 @@
             <!-- Protocol -->
             <div class="col-md-6">
               <label class="form-label small fw-semibold" for="syslogProtocol">
-                {{ "NETWORK.TRANSPORT" | translate }}
+                {{ 'NETWORK.TRANSPORT' | translate }}
               </label>
               <select
                 id="syslogProtocol"
@@ -274,13 +274,13 @@
                 (change)="updateSyslog({ protocol: $any($event.target).value })"
               >
                 <option value="udp">
-                  {{ "NETWORK.PROTO_UDP" | translate }}
+                  {{ 'NETWORK.PROTO_UDP' | translate }}
                 </option>
                 <option value="tcp">
-                  {{ "NETWORK.PROTO_TCP" | translate }}
+                  {{ 'NETWORK.PROTO_TCP' | translate }}
                 </option>
                 <option value="tcp+tls">
-                  {{ "NETWORK.PROTO_TCP_TLS" | translate }}
+                  {{ 'NETWORK.PROTO_TCP_TLS' | translate }}
                 </option>
               </select>
             </div>
@@ -288,7 +288,7 @@
             <!-- RFC variant -->
             <div class="col-md-6">
               <label class="form-label small fw-semibold" for="syslogRfc">
-                {{ "NETWORK.MSG_FORMAT" | translate }}
+                {{ 'NETWORK.MSG_FORMAT' | translate }}
               </label>
               <select
                 id="syslogRfc"
@@ -297,10 +297,10 @@
                 (change)="updateSyslog({ rfc: $any($event.target).value })"
               >
                 <option value="rfc5424">
-                  {{ "NETWORK.RFC5424" | translate }}
+                  {{ 'NETWORK.RFC5424' | translate }}
                 </option>
                 <option value="rfc3164">
-                  {{ "NETWORK.RFC3164" | translate }}
+                  {{ 'NETWORK.RFC3164' | translate }}
                 </option>
               </select>
             </div>
@@ -308,7 +308,7 @@
             <!-- Log channels -->
             <div class="col-12">
               <div class="small fw-semibold mb-2">
-                {{ "NETWORK.LOG_CHANNELS" | translate }}
+                {{ 'NETWORK.LOG_CHANNELS' | translate }}
               </div>
               <div class="d-flex gap-4">
                 <div class="form-check">
@@ -324,7 +324,7 @@
                     "
                   />
                   <label class="form-check-label small" for="forwardAudit">
-                    <i class="bi bi-journal-text me-1"></i>{{ "NETWORK.AUDIT_LOGS" | translate }}
+                    <i class="bi bi-journal-text me-1"></i>{{ 'NETWORK.AUDIT_LOGS' | translate }}
                   </label>
                 </div>
                 <div class="form-check">
@@ -340,7 +340,7 @@
                     "
                   />
                   <label class="form-check-label small" for="forwardUvicorn">
-                    <i class="bi bi-terminal me-1"></i>{{ "NETWORK.UVICORN_LOGS" | translate }}
+                    <i class="bi bi-terminal me-1"></i>{{ 'NETWORK.UVICORN_LOGS' | translate }}
                   </label>
                 </div>
               </div>
@@ -351,7 +351,7 @@
               <div class="col-12">
                 <div class="border rounded p-3 bg-body-tertiary">
                   <div class="small fw-semibold mb-2">
-                    <i class="bi bi-shield-lock me-1"></i>{{ "NETWORK.TLS_OPTIONS" | translate }}
+                    <i class="bi bi-shield-lock me-1"></i>{{ 'NETWORK.TLS_OPTIONS' | translate }}
                     <span class="badge bg-info-subtle text-info ms-1">RFC 5425</span>
                   </div>
                   <div class="row g-2">
@@ -369,14 +369,14 @@
                           "
                         />
                         <label class="form-check-label small" for="tlsVerify">
-                          {{ "NETWORK.VERIFY_CERT" | translate }}
+                          {{ 'NETWORK.VERIFY_CERT' | translate }}
                         </label>
                       </div>
                     </div>
                     <div class="col-12">
                       <label class="form-label small" for="tlsCaCert">
-                        {{ "NETWORK.CA_CERT_PATH" | translate }}
-                        <span class="text-muted">{{ "NETWORK.CA_CERT_HINT" | translate }}</span>
+                        {{ 'NETWORK.CA_CERT_PATH' | translate }}
+                        <span class="text-muted">{{ 'NETWORK.CA_CERT_HINT' | translate }}</span>
                       </label>
                       <input
                         id="tlsCaCert"
@@ -402,7 +402,7 @@
                 <div class="border rounded p-3 bg-body-tertiary">
                   <div class="d-flex align-items-center justify-content-between mb-2">
                     <div class="small fw-semibold">
-                      <i class="bi bi-key me-1"></i>{{ "NETWORK.AUTHENTICATION" | translate }}
+                      <i class="bi bi-key me-1"></i>{{ 'NETWORK.AUTHENTICATION' | translate }}
                       <span class="badge bg-secondary-subtle text-secondary ms-1"
                         >RFC 6587 / RELP</span
                       >
@@ -420,7 +420,7 @@
                         "
                       />
                       <label class="form-check-label small" for="authEnabled">{{
-                        "NETWORK.ENABLE" | translate
+                        'NETWORK.ENABLE' | translate
                       }}</label>
                     </div>
                   </div>
@@ -508,7 +508,7 @@
             @if (saving()) {
               <span class="spinner-border spinner-border-sm me-1"></span>
             }
-            <i class="bi bi-floppy me-1"></i>{{ "NETWORK.SAVE_SYSLOG" | translate }}
+            <i class="bi bi-floppy me-1"></i>{{ 'NETWORK.SAVE_SYSLOG' | translate }}
           </button>
 
           <button
@@ -516,7 +516,7 @@
             (click)="testSyslog()"
             [disabled]="saving() || !syslogForm().host"
           >
-            <i class="bi bi-send me-1"></i>{{ "NETWORK.SEND_TEST" | translate }}
+            <i class="bi bi-send me-1"></i>{{ 'NETWORK.SEND_TEST' | translate }}
           </button>
         </div>
       </div>
@@ -530,10 +530,10 @@
     <div class="card-header border-0 d-flex align-items-center justify-content-between">
       <div>
         <h6 class="fw-semibold mb-0">
-          <i class="bi bi-envelope-at text-primary me-2"></i>{{ "NETWORK.EMAIL_TITLE" | translate }}
+          <i class="bi bi-envelope-at text-primary me-2"></i>{{ 'NETWORK.EMAIL_TITLE' | translate }}
         </h6>
         <div class="text-muted small mt-1">
-          {{ "NETWORK.EMAIL_DESC" | translate }}
+          {{ 'NETWORK.EMAIL_DESC' | translate }}
         </div>
       </div>
 
@@ -541,14 +541,14 @@
       @if (emailForm().enabled) {
         <span class="badge bg-warning-subtle text-warning d-flex align-items-center gap-1 ms-auto">
           <i class="bi bi-pencil-fill" style="font-size: 0.6rem"></i>
-          {{ "TRANSFER.CUSTOM" | translate }}
+          {{ 'TRANSFER.CUSTOM' | translate }}
         </span>
       } @else {
         <span
           class="badge bg-secondary-subtle text-secondary d-flex align-items-center gap-1 ms-auto"
         >
           <i class="bi bi-server" style="font-size: 0.6rem"></i>
-          {{ "TRANSFER.FROM_ENV" | translate }}
+          {{ 'TRANSFER.FROM_ENV' | translate }}
         </span>
       }
 
@@ -572,7 +572,7 @@
             <!-- SMTP host -->
             <div class="col-md-8">
               <label class="form-label small fw-semibold" for="emailHost">
-                {{ "NETWORK.SMTP_HOST" | translate }}
+                {{ 'NETWORK.SMTP_HOST' | translate }}
               </label>
               <input
                 id="emailHost"
@@ -587,7 +587,7 @@
             <!-- Port -->
             <div class="col-md-4">
               <label class="form-label small fw-semibold" for="emailPort">
-                {{ "NETWORK.PORT" | translate }}
+                {{ 'NETWORK.PORT' | translate }}
               </label>
               <input
                 id="emailPort"
@@ -603,7 +603,7 @@
             <!-- Security -->
             <div class="col-md-6">
               <label class="form-label small fw-semibold" for="emailSecurity">
-                {{ "NETWORK.SECURITY" | translate }}
+                {{ 'NETWORK.SECURITY' | translate }}
               </label>
               <select
                 id="emailSecurity"
@@ -612,11 +612,11 @@
                 (change)="updateEmail({ security: $any($event.target).value })"
               >
                 <option value="starttls">
-                  {{ "NETWORK.SEC_STARTTLS" | translate }}
+                  {{ 'NETWORK.SEC_STARTTLS' | translate }}
                 </option>
-                <option value="ssl">{{ "NETWORK.SEC_SSL" | translate }}</option>
+                <option value="ssl">{{ 'NETWORK.SEC_SSL' | translate }}</option>
                 <option value="none">
-                  {{ "NETWORK.SEC_NONE" | translate }}
+                  {{ 'NETWORK.SEC_NONE' | translate }}
                 </option>
               </select>
             </div>
@@ -624,7 +624,7 @@
             <!-- Subject -->
             <div class="col-md-6">
               <label class="form-label small fw-semibold" for="emailSubject">
-                {{ "NETWORK.SUBJECT" | translate }}
+                {{ 'NETWORK.SUBJECT' | translate }}
               </label>
               <input
                 id="emailSubject"
@@ -638,7 +638,7 @@
             <!-- From address -->
             <div class="col-md-6">
               <label class="form-label small fw-semibold" for="emailFrom">
-                {{ "NETWORK.FROM_ADDRESS" | translate }}
+                {{ 'NETWORK.FROM_ADDRESS' | translate }}
               </label>
               <input
                 id="emailFrom"
@@ -653,8 +653,8 @@
             <!-- Recipients -->
             <div class="col-md-6">
               <label class="form-label small fw-semibold" for="emailTo">
-                {{ "NETWORK.TO_ADDRESSES" | translate }}
-                <span class="text-muted fw-normal">{{ "NETWORK.COMMA_HOSTS" | translate }}</span>
+                {{ 'NETWORK.TO_ADDRESSES' | translate }}
+                <span class="text-muted fw-normal">{{ 'NETWORK.COMMA_HOSTS' | translate }}</span>
               </label>
               <input
                 id="emailTo"
@@ -670,9 +670,9 @@
             <div class="col-12">
               <div class="border rounded p-3 bg-body-tertiary">
                 <div class="small fw-semibold mb-2">
-                  <i class="bi bi-bell me-1"></i>{{ "NETWORK.EMAIL_NOTIFY" | translate }}
+                  <i class="bi bi-bell me-1"></i>{{ 'NETWORK.EMAIL_NOTIFY' | translate }}
                   <span class="text-muted fw-normal">
-                    {{ "NETWORK.EMAIL_NOTIFY_HINT" | translate }}
+                    {{ 'NETWORK.EMAIL_NOTIFY_HINT' | translate }}
                   </span>
                 </div>
                 <div class="form-check">
@@ -684,7 +684,7 @@
                     (change)="updateEmail({ notify_login: $any($event.target).checked })"
                   />
                   <label class="form-check-label small" for="emailNotifyLogin">
-                    {{ "NETWORK.EMAIL_NOTIFY_LOGIN" | translate }}
+                    {{ 'NETWORK.EMAIL_NOTIFY_LOGIN' | translate }}
                   </label>
                 </div>
                 <div class="form-check">
@@ -696,7 +696,7 @@
                     (change)="updateEmail({ notify_audit: $any($event.target).checked })"
                   />
                   <label class="form-check-label small" for="emailNotifyAudit">
-                    {{ "NETWORK.EMAIL_NOTIFY_AUDIT" | translate }}
+                    {{ 'NETWORK.EMAIL_NOTIFY_AUDIT' | translate }}
                   </label>
                 </div>
               </div>
@@ -706,9 +706,9 @@
             <div class="col-12">
               <div class="border rounded p-3 bg-body-tertiary">
                 <div class="small fw-semibold mb-2">
-                  <i class="bi bi-key me-1"></i>{{ "NETWORK.SMTP_AUTH" | translate }}
+                  <i class="bi bi-key me-1"></i>{{ 'NETWORK.SMTP_AUTH' | translate }}
                   <span class="text-muted fw-normal">
-                    {{ "NETWORK.SMTP_AUTH_HINT" | translate }}
+                    {{ 'NETWORK.SMTP_AUTH_HINT' | translate }}
                   </span>
                 </div>
                 <div class="row g-2">
@@ -781,7 +781,7 @@
             @if (saving()) {
               <span class="spinner-border spinner-border-sm me-1"></span>
             }
-            <i class="bi bi-floppy me-1"></i>{{ "NETWORK.SAVE_EMAIL" | translate }}
+            <i class="bi bi-floppy me-1"></i>{{ 'NETWORK.SAVE_EMAIL' | translate }}
           </button>
 
           <button
@@ -789,7 +789,7 @@
             (click)="testEmail()"
             [disabled]="saving() || !emailForm().host"
           >
-            <i class="bi bi-send me-1"></i>{{ "NETWORK.SEND_TEST" | translate }}
+            <i class="bi bi-send me-1"></i>{{ 'NETWORK.SEND_TEST' | translate }}
           </button>
 
           <button
@@ -797,7 +797,7 @@
             (click)="sendAuditLogEmail()"
             [disabled]="saving() || !emailForm().host"
           >
-            <i class="bi bi-envelope-arrow-up me-1"></i>{{ "NETWORK.SEND_AUDIT_LOG" | translate }}
+            <i class="bi bi-envelope-arrow-up me-1"></i>{{ 'NETWORK.SEND_AUDIT_LOG' | translate }}
           </button>
         </div>
       </div>

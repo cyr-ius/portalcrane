@@ -14,19 +14,19 @@
  * so create/update/delete propagate to every other consumer (images-list,
  * staging, sync panel) without extra HTTP calls.
  */
-import { Component, computed, inject, input, OnInit, signal } from "@angular/core";
-import { form, FormField, required, submit } from "@angular/forms/signals";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
-import { firstValueFrom } from "rxjs";
+import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import { form, FormField, required, submit } from '@angular/forms/signals';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
 import {
   KNOWN_REGISTRY_PRESETS,
   RegistryPreset,
-} from "../../../core/constants/registry-presets.constants";
-import { AuthService } from "../../../core/services/auth.service";
+} from '../../../core/constants/registry-presets.constants';
+import { AuthService } from '../../../core/services/auth.service';
 import {
   ExternalRegistry,
   ExternalRegistryService,
-} from "../../../core/services/external-registry.service";
+} from '../../../core/services/external-registry.service';
 
 /** Internal shape of the registry form model. */
 interface RegistryFormModel {
@@ -34,7 +34,7 @@ interface RegistryFormModel {
   host: string;
   username: string;
   password: string;
-  owner: "global" | "personal";
+  owner: 'global' | 'personal';
   /** When false, plain HTTP is used (registries running without TLS). */
   use_tls: boolean;
   /** Only relevant when use_tls is true; false allows self-signed certs. */
@@ -42,15 +42,15 @@ interface RegistryFormModel {
 }
 
 @Component({
-  selector: "app-registry-form-panel",
+  selector: 'app-registry-form-panel',
   imports: [FormField, TranslatePipe],
-  templateUrl: "./registry-form-panel.component.html",
-  styleUrl: "./registry-form-panel.component.css",
+  templateUrl: './registry-form-panel.component.html',
+  styleUrl: './registry-form-panel.component.css',
 })
 export class RegistryFormPanelComponent implements OnInit {
   // ── Presentation / behaviour inputs ────────────────────────────────────────
-  readonly titleKey = input("EXTREG.TITLE");
-  readonly descriptionKey = input("EXTREG.DESC");
+  readonly titleKey = input('EXTREG.TITLE');
+  readonly descriptionKey = input('EXTREG.DESC');
   readonly allowGlobalScope = input(false);
   readonly allowCustomHost = input(false);
   readonly compact = input(false);
@@ -66,7 +66,7 @@ export class RegistryFormPanelComponent implements OnInit {
 
   /** Owner selector is only offered to admins when the parent allows it. */
   readonly canChooseScope = computed(
-    () => this.allowGlobalScope() && !!this.authService.currentUser()?.is_admin,
+    () => this.allowGlobalScope() && !!this.authService.currentUser()?.is_admin
   );
 
   // ── Registry list (derived from the shared service cache) ──────────────────
@@ -74,7 +74,7 @@ export class RegistryFormPanelComponent implements OnInit {
   // Personal-only panels additionally hide global registries.
   readonly registries = computed<ExternalRegistry[]>(() => {
     const list = this.extRegSvc.userRegistries();
-    return this.allowGlobalScope() ? list : list.filter((r) => r.owner !== "global");
+    return this.allowGlobalScope() ? list : list.filter(r => r.owner !== 'global');
   });
 
   readonly showAddForm = signal(false);
@@ -82,7 +82,7 @@ export class RegistryFormPanelComponent implements OnInit {
   readonly registryPresets = signal<RegistryPreset[]>([...KNOWN_REGISTRY_PRESETS]);
 
   // Custom host input for the preset adder (not part of the main form).
-  readonly customHost = signal("");
+  readonly customHost = signal('');
 
   readonly savingRegistry = signal(false);
   readonly testingNew = signal(false);
@@ -96,11 +96,11 @@ export class RegistryFormPanelComponent implements OnInit {
 
   /** Blank defaults; spread on every form open to avoid shared-reference bugs. */
   private readonly registryInit: RegistryFormModel = {
-    name: "",
-    host: "",
-    username: "",
-    password: "",
-    owner: "personal",
+    name: '',
+    host: '',
+    username: '',
+    password: '',
+    owner: 'personal',
     use_tls: true,
     tls_verify: true,
   };
@@ -108,7 +108,7 @@ export class RegistryFormPanelComponent implements OnInit {
   readonly registryModel = signal<RegistryFormModel>({ ...this.registryInit });
 
   /** name and host are required; credentials and flags are optional. */
-  readonly registryForm = form(this.registryModel, (p) => {
+  readonly registryForm = form(this.registryModel, p => {
     required(p.name);
     required(p.host);
   });
@@ -118,7 +118,7 @@ export class RegistryFormPanelComponent implements OnInit {
   ngOnInit(): void {
     this.loading.set(true);
     this.extRegSvc.listRegistries().subscribe({
-      next: (regs) => {
+      next: regs => {
         this.extRegSvc.setRegistriesCache(regs);
         this.loading.set(false);
       },
@@ -129,7 +129,7 @@ export class RegistryFormPanelComponent implements OnInit {
   /** Re-fetch the list and propagate it to the shared service cache. */
   private refreshAndSync(): void {
     this.extRegSvc.listRegistries().subscribe({
-      next: (regs) => this.extRegSvc.setRegistriesCache(regs),
+      next: regs => this.extRegSvc.setRegistriesCache(regs),
     });
   }
 
@@ -138,7 +138,7 @@ export class RegistryFormPanelComponent implements OnInit {
   openAddForm(): void {
     this.editingId.set(null);
     this.registryModel.set({ ...this.registryInit });
-    this.customHost.set("");
+    this.customHost.set('');
     this.testResult.set(null);
     this.showAddForm.set(true);
   }
@@ -148,21 +148,21 @@ export class RegistryFormPanelComponent implements OnInit {
     this.registryModel.set({
       name: reg.name,
       host: reg.host,
-      username: reg.username ?? "",
+      username: reg.username ?? '',
       // Password left blank — backend keeps the current value when empty.
-      password: "",
-      owner: reg.owner === "global" ? "global" : "personal",
+      password: '',
+      owner: reg.owner === 'global' ? 'global' : 'personal',
       use_tls: reg.use_tls ?? true,
       tls_verify: reg.tls_verify ?? true,
     });
-    this.customHost.set("");
+    this.customHost.set('');
     this.testResult.set(null);
     this.showAddForm.set(true);
   }
 
   cancelForm(): void {
     this.showAddForm.set(false);
-    this.customHost.set("");
+    this.customHost.set('');
     this.testResult.set(null);
   }
 
@@ -170,7 +170,7 @@ export class RegistryFormPanelComponent implements OnInit {
 
   selectPreset(preset: RegistryPreset): void {
     const host = this.normalizeHost(preset.host);
-    this.registryModel.update((m) => ({
+    this.registryModel.update(m => ({
       ...m,
       host,
       name: m.name.trim() ? m.name : preset.name,
@@ -181,26 +181,26 @@ export class RegistryFormPanelComponent implements OnInit {
     const host = this.normalizeHost(this.customHost());
     if (!host) return;
 
-    const exists = this.registryPresets().some((p) => this.normalizeHost(p.host) === host);
+    const exists = this.registryPresets().some(p => this.normalizeHost(p.host) === host);
     if (!exists) {
       this.registryPresets.set([
-        { id: `custom-${host}`, name: host, host, logo: "🏢" },
+        { id: `custom-${host}`, name: host, host, logo: '🏢' },
         ...this.registryPresets(),
       ]);
     }
 
-    this.registryModel.update((m) => ({
+    this.registryModel.update(m => ({
       ...m,
       host,
       name: m.name.trim() ? m.name : host,
     }));
-    this.customHost.set("");
+    this.customHost.set('');
   }
 
   // ── Form actions ───────────────────────────────────────────────────────────
 
   saveRegistry(): void {
-    submit(this.registryForm, async (f) => {
+    submit(this.registryForm, async f => {
       const { name, host, username, password, owner, use_tls, tls_verify } = f().value();
       this.savingRegistry.set(true);
       this.testResult.set(null);
@@ -212,7 +212,7 @@ export class RegistryFormPanelComponent implements OnInit {
         username,
         password,
         // Force personal scope when global registries are not allowed here.
-        owner: this.allowGlobalScope() && owner === "global" ? "global" : "personal",
+        owner: this.allowGlobalScope() && owner === 'global' ? 'global' : 'personal',
         use_tls: useTls,
         // tls_verify is only meaningful when use_tls is true.
         tls_verify: useTls ? (tls_verify ?? true) : true,
@@ -233,7 +233,7 @@ export class RegistryFormPanelComponent implements OnInit {
         this.testResult.set({
           reachable: false,
           auth_ok: false,
-          message: httpErr?.error?.detail ?? "Failed to save.",
+          message: httpErr?.error?.detail ?? 'Failed to save.',
         });
       } finally {
         this.savingRegistry.set(false);
@@ -255,7 +255,7 @@ export class RegistryFormPanelComponent implements OnInit {
         tls_verify: effectiveTlsVerify,
       })
       .subscribe({
-        next: (res) => {
+        next: res => {
           this.testResult.set(res);
           this.testingNew.set(false);
         },
@@ -263,7 +263,7 @@ export class RegistryFormPanelComponent implements OnInit {
           this.testResult.set({
             reachable: false,
             auth_ok: false,
-            message: this.translate.instant("ACCOUNT.TEST_FAILED"),
+            message: this.translate.instant('ACCOUNT.TEST_FAILED'),
           });
           this.testingNew.set(false);
         },
@@ -283,8 +283,8 @@ export class RegistryFormPanelComponent implements OnInit {
     return host
       .trim()
       .toLowerCase()
-      .replace(/^https?:\/\//, "")
-      .split("/")[0]
+      .replace(/^https?:\/\//, '')
+      .split('/')[0]
       .trim();
   }
 }

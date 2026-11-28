@@ -5,4 +5,4 @@
  */
 
 /** sessionStorage key used to store the CSRF state parameter during the OIDC flow. */
-export const OIDC_STATE_KEY = "pc_oidc_state";
+export const OIDC_STATE_KEY = 'pc_oidc_state';

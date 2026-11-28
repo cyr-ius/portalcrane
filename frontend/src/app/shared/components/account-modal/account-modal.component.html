@@ -17,11 +17,11 @@
       <div class="small text-muted d-flex align-items-center gap-1 flex-wrap mt-1">
         @if (currentUser()?.is_admin) {
           <span class="badge bg-warning-subtle text-warning">
-            <i class="bi bi-shield-fill me-1"></i>{{ "NAV.ROLE_ADMIN" | translate }}
+            <i class="bi bi-shield-fill me-1"></i>{{ 'NAV.ROLE_ADMIN' | translate }}
           </span>
         } @else {
           <span class="badge bg-body-secondary text-muted">
-            <i class="bi bi-person me-1"></i>{{ "NAV.ROLE_USER" | translate }}
+            <i class="bi bi-person me-1"></i>{{ 'NAV.ROLE_USER' | translate }}
           </span>
         }
       </div>
@@ -43,10 +43,10 @@
         <div class="card-header border-0 pb-0">
           <h6 class="fw-semibold mb-0">
             <i class="bi bi-key-fill me-2 text-primary"></i
-            >{{ "ACCOUNT.CHANGE_PASSWORD" | translate }}
+            >{{ 'ACCOUNT.CHANGE_PASSWORD' | translate }}
           </h6>
           <p class="text-muted small mt-1 mb-0">
-            {{ "ACCOUNT.CHANGE_PASSWORD_DESC" | translate }}
+            {{ 'ACCOUNT.CHANGE_PASSWORD_DESC' | translate }}
           </p>
         </div>
         <div class="card-body">
@@ -57,13 +57,13 @@
           }
           @if (passwordSuccess()) {
             <div class="alert alert-success py-2 small mb-3">
-              <i class="bi bi-check-circle me-1"></i>{{ "ACCOUNT.PASSWORD_CHANGED" | translate }}
+              <i class="bi bi-check-circle me-1"></i>{{ 'ACCOUNT.PASSWORD_CHANGED' | translate }}
             </div>
           }
           <div class="row g-2">
             <div class="col-12">
               <label class="form-label small fw-semibold">{{
-                "ACCOUNT.CURRENT_PASSWORD" | translate
+                'ACCOUNT.CURRENT_PASSWORD' | translate
               }}</label>
               <input
                 type="password"
@@ -74,7 +74,7 @@
             </div>
             <div class="col-12 col-sm-6">
               <label class="form-label small fw-semibold">{{
-                "ACCOUNT.NEW_PASSWORD" | translate
+                'ACCOUNT.NEW_PASSWORD' | translate
               }}</label>
               <input
                 type="password"
@@ -85,7 +85,7 @@
             </div>
             <div class="col-12 col-sm-6">
               <label class="form-label small fw-semibold">{{
-                "ACCOUNT.CONFIRM_PASSWORD" | translate
+                'ACCOUNT.CONFIRM_PASSWORD' | translate
               }}</label>
               <input
                 type="password"
@@ -103,10 +103,10 @@
             >
               @if (changingPassword()) {
                 <span class="spinner-border spinner-border-sm"></span>
-                {{ "COMMON.SAVING" | translate }}
+                {{ 'COMMON.SAVING' | translate }}
               } @else {
                 <i class="bi bi-check-lg"></i>
-                {{ "ACCOUNT.CHANGE_PASSWORD" | translate }}
+                {{ 'ACCOUNT.CHANGE_PASSWORD' | translate }}
               }
             </button>
           </div>
@@ -126,10 +126,10 @@
         <div class="card section-card h-100">
           <div class="card-header border-0 pb-0">
             <h6 class="fw-semibold mb-0">
-              <i class="bi bi-translate me-2 text-primary"></i>{{ "ACCOUNT.LANGUAGE" | translate }}
+              <i class="bi bi-translate me-2 text-primary"></i>{{ 'ACCOUNT.LANGUAGE' | translate }}
             </h6>
             <p class="text-muted small mt-1 mb-0">
-              {{ "ACCOUNT.LANGUAGE_DESC" | translate }}
+              {{ 'ACCOUNT.LANGUAGE_DESC' | translate }}
             </p>
           </div>
           <div class="card-body">
@@ -155,10 +155,10 @@
         <div class="card section-card h-100">
           <div class="card-header border-0 pb-0">
             <h6 class="fw-semibold mb-0">
-              <i class="bi bi-palette me-2 text-primary"></i>{{ "ACCOUNT.THEME" | translate }}
+              <i class="bi bi-palette me-2 text-primary"></i>{{ 'ACCOUNT.THEME' | translate }}
             </h6>
             <p class="text-muted small mt-1 mb-0">
-              {{ "ACCOUNT.THEME_DESC" | translate }}
+              {{ 'ACCOUNT.THEME_DESC' | translate }}
             </p>
           </div>
           <div class="card-body">

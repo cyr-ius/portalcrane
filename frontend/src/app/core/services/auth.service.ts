@@ -19,17 +19,17 @@
  *   polling cycle fires).
  */
 
-import { HttpClient } from "@angular/common/http";
-import { computed, inject, Injectable, signal } from "@angular/core";
-import { Router } from "@angular/router";
-import { firstValueFrom } from "rxjs";
+import { HttpClient } from '@angular/common/http';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
-import { UserInfo } from "../models/auth.models";
-import { JobService } from "./job.service";
-import { OidcService } from "./oidc.service";
-import { TransferService } from "./transfer.service";
+import { UserInfo } from '../models/auth.models';
+import { JobService } from './job.service';
+import { OidcService } from './oidc.service';
+import { TransferService } from './transfer.service';
 
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
@@ -58,7 +58,7 @@ export class AuthService {
    */
   async bootstrap(): Promise<void> {
     try {
-      this._user.set(await firstValueFrom(this.http.get<UserInfo>("/api/auth/me")));
+      this._user.set(await firstValueFrom(this.http.get<UserInfo>('/api/auth/me')));
     } catch {
       this._user.set(null);
     }
@@ -68,23 +68,23 @@ export class AuthService {
 
   /** Authenticate with username and password (backend sets the auth cookie). */
   async login(username: string, password: string): Promise<void> {
-    await firstValueFrom(this.http.post("/api/auth/login", { username, password }));
+    await firstValueFrom(this.http.post('/api/auth/login', { username, password }));
     await this.loadUserInfo();
   }
 
   /** Change the current user's own password (local accounts only). */
   async changePassword(currentPassword: string, newPassword: string): Promise<void> {
     await firstValueFrom(
-      this.http.post("/api/auth/me/password", {
+      this.http.post('/api/auth/me/password', {
         current_password: currentPassword,
         new_password: newPassword,
-      }),
+      })
     );
   }
 
   /** Fetch /api/auth/me and refresh the user signal. */
   async loadUserInfo(): Promise<void> {
-    this._user.set(await firstValueFrom(this.http.get<UserInfo>("/api/auth/me")));
+    this._user.set(await firstValueFrom(this.http.get<UserInfo>('/api/auth/me')));
   }
 
   /**
@@ -96,25 +96,25 @@ export class AuthService {
     // Clear the HttpOnly cookie server-side; ignore network errors since
     // wiping local state is enough to log the user out of the UI.
     try {
-      await firstValueFrom(this.http.post("/api/auth/logout", {}));
+      await firstValueFrom(this.http.post('/api/auth/logout', {}));
     } catch {
       // Ignore — local cleanup below is sufficient.
     }
     this.clearSession();
 
     this.oidcService.getPublicConfig().subscribe({
-      next: (config) => {
+      next: config => {
         if (config.enabled && config.end_session_endpoint) {
           const url = new URL(config.end_session_endpoint);
           if (config.post_logout_redirect_uri) {
-            url.searchParams.set("post_logout_redirect_uri", config.post_logout_redirect_uri);
+            url.searchParams.set('post_logout_redirect_uri', config.post_logout_redirect_uri);
           }
           window.location.href = url.toString();
           return;
         }
-        this.router.navigate(["/auth"]);
+        this.router.navigate(['/auth']);
       },
-      error: () => this.router.navigate(["/auth"]),
+      error: () => this.router.navigate(['/auth']),
     });
   }
 

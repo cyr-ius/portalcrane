@@ -25,9 +25,9 @@
  *   - Navigation only happens when _backendUnavailable is actually true.
  */
 
-import { HttpClient } from "@angular/common/http";
-import { Injectable, inject, signal } from "@angular/core";
-import { Router } from "@angular/router";
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import {
   Subscription,
   catchError,
@@ -38,10 +38,10 @@ import {
   switchMap,
   take,
   timer,
-} from "rxjs";
+} from 'rxjs';
 
 /** Routes that should never be saved as the restore URL after recovery. */
-const EXCLUDED_RESTORE_ROUTES = new Set(["/auth/callback"]);
+const EXCLUDED_RESTORE_ROUTES = new Set(['/auth/callback']);
 
 /** Polling interval while the backend is healthy (normal mode). */
 const HEALTHY_POLL_INTERVAL_MS = 10_000;
@@ -55,7 +55,7 @@ const BOOTSTRAP_RETRY_INTERVAL_MS = 1_000;
 /** Number of bootstrap probes before declaring the backend unavailable. */
 const BOOTSTRAP_MAX_ATTEMPTS = 3;
 
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class BackendAvailabilityService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
@@ -67,7 +67,7 @@ export class BackendAvailabilityService {
    * URL to restore after the backend comes back online.
    * "/auth" is a valid restore target so the user lands on the login page.
    */
-  private restoreUrl = "/";
+  private restoreUrl = '/';
 
   /** True while the backend is considered unreachable. */
   private readonly _backendUnavailable = signal(false);
@@ -114,9 +114,9 @@ export class BackendAvailabilityService {
 
   /** Probe the health endpoint and emit true only for an explicit healthy reply. */
   private checkBackendHealth() {
-    return this.http.get<{ status: string }>("/api/health").pipe(
-      map((response) => response.status === "healthy"),
-      catchError(() => of(false)),
+    return this.http.get<{ status: string }>('/api/health').pipe(
+      map(response => response.status === 'healthy'),
+      catchError(() => of(false))
     );
   }
 
@@ -133,9 +133,9 @@ export class BackendAvailabilityService {
     this.pollSubscription = timer(0, BOOTSTRAP_RETRY_INTERVAL_MS)
       .pipe(
         take(BOOTSTRAP_MAX_ATTEMPTS),
-        switchMap(() => this.checkBackendHealth()),
+        switchMap(() => this.checkBackendHealth())
       )
-      .subscribe((isHealthy) => {
+      .subscribe(isHealthy => {
         if (isHealthy) {
           this.bootstrapPending = false;
           this.startNormalPolling();
@@ -168,9 +168,9 @@ export class BackendAvailabilityService {
     this.pollSubscription = interval(HEALTHY_POLL_INTERVAL_MS)
       .pipe(
         startWith(0),
-        switchMap(() => this.checkBackendHealth()),
+        switchMap(() => this.checkBackendHealth())
       )
-      .subscribe((isHealthy) => {
+      .subscribe(isHealthy => {
         if (!isHealthy) {
           // Guard: only act if not already in unavailable state
           if (!this._backendUnavailable()) {
@@ -199,9 +199,9 @@ export class BackendAvailabilityService {
     this.pollSubscription = interval(RECOVERY_POLL_INTERVAL_MS)
       .pipe(
         // No startWith(0) here — intentional, see JSDoc above
-        switchMap(() => this.checkBackendHealth()),
+        switchMap(() => this.checkBackendHealth())
       )
-      .subscribe((isHealthy) => {
+      .subscribe(isHealthy => {
         if (!isHealthy) return;
 
         // Guard: only navigate if we were actually in unavailable state
@@ -215,7 +215,7 @@ export class BackendAvailabilityService {
         this.startNormalPolling();
 
         // Restore the previous URL
-        this.router.navigateByUrl(this.restoreUrl || "/");
+        this.router.navigateByUrl(this.restoreUrl || '/');
       });
   }
 }

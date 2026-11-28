@@ -8,30 +8,30 @@
  *
  * This service replaces the Sync import/export feature.
  */
-import { HttpClient } from "@angular/common/http";
-import { inject, Injectable, signal } from "@angular/core";
-import { Observable, Subscription, switchMap, timer } from "rxjs";
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable, signal } from '@angular/core';
+import { Observable, Subscription, switchMap, timer } from 'rxjs';
 
 // ── Transfer status type ──────────────────────────────────────────────────────
 
 export type TransferStatus =
-  | "pending"
-  | "pulling"
-  | "scanning"
-  | "scan_clean"
-  | "scan_vulnerable"
-  | "scan_skipped"
-  | "pushing"
-  | "done"
-  | "failed";
+  | 'pending'
+  | 'pulling'
+  | 'scanning'
+  | 'scan_clean'
+  | 'scan_vulnerable'
+  | 'scan_skipped'
+  | 'pushing'
+  | 'done'
+  | 'failed';
 
 // ── Active statuses (job is still running) ────────────────────────────────────
 
 export const TRANSFER_ACTIVE_STATUSES = new Set<TransferStatus>([
-  "pending",
-  "pulling",
-  "scanning",
-  "pushing",
+  'pending',
+  'pulling',
+  'scanning',
+  'pushing',
 ]);
 
 // ── Interfaces ────────────────────────────────────────────────────────────────
@@ -95,9 +95,9 @@ export interface TransferRequest {
 /** Polling interval in milliseconds. */
 const POLL_INTERVAL_MS = 2500;
 
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class TransferService {
-  private readonly BASE = "/api/transfer";
+  private readonly BASE = '/api/transfer';
   private readonly http = inject(HttpClient);
 
   // ── Reactive state ─────────────────────────────────────────────────────────
@@ -114,7 +114,7 @@ export class TransferService {
     if (this._pollSub) return;
     this._pollSub = timer(0, POLL_INTERVAL_MS)
       .pipe(switchMap(() => this.listJobs()))
-      .subscribe((jobs) => this._jobs.set(jobs));
+      .subscribe(jobs => this._jobs.set(jobs));
   }
 
   /** Stop polling. */
@@ -148,6 +148,6 @@ export class TransferService {
 
   /** Load jobs once without starting the polling loop. */
   loadJobs(): void {
-    this.listJobs().subscribe({ next: (jobs) => this._jobs.set(jobs) });
+    this.listJobs().subscribe({ next: jobs => this._jobs.set(jobs) });
   }
 }

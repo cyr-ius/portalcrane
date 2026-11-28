@@ -2,15 +2,15 @@
   <div class="card-header border-0 d-flex align-items-center justify-content-between">
     <div>
       <h6 class="fw-semibold mb-0">
-        <i class="bi bi-folder2-open text-primary me-2"></i>{{ "FOLDERS.TITLE" | translate }}
+        <i class="bi bi-folder2-open text-primary me-2"></i>{{ 'FOLDERS.TITLE' | translate }}
       </h6>
       <div class="text-muted small mt-1">
-        {{ "FOLDERS.DESC" | translate }}
+        {{ 'FOLDERS.DESC' | translate }}
       </div>
     </div>
     @if (!showCreateForm()) {
       <button class="btn btn-sm btn-outline-primary" (click)="openCreateForm()">
-        <i class="bi bi-plus-lg me-1"></i>{{ "FOLDERS.NEW_FOLDER" | translate }}
+        <i class="bi bi-plus-lg me-1"></i>{{ 'FOLDERS.NEW_FOLDER' | translate }}
       </button>
     }
   </div>
@@ -20,7 +20,7 @@
     @if (showCreateForm()) {
       <div class="border border-primary-subtle rounded p-3 mb-3 bg-primary-subtle bg-opacity-10">
         <h6 class="fw-semibold mb-3 text-primary">
-          {{ "FOLDERS.NEW_FOLDER" | translate }}
+          {{ 'FOLDERS.NEW_FOLDER' | translate }}
         </h6>
 
         @if (createError()) {
@@ -30,7 +30,7 @@
         <div class="row g-2 mb-2">
           <!-- Name (required) -->
           <div class="col-md-4">
-            <label class="form-label small fw-semibold">{{ "COMMON.NAME" | translate }}</label>
+            <label class="form-label small fw-semibold">{{ 'COMMON.NAME' | translate }}</label>
             <input
               type="text"
               class="form-control form-control-sm font-monospace"
@@ -42,7 +42,7 @@
           <!-- Description (optional) -->
           <div class="col-md-8">
             <label class="form-label small fw-semibold">{{
-              "COMMON.DESCRIPTION" | translate
+              'COMMON.DESCRIPTION' | translate
             }}</label>
             <input
               type="text"
@@ -62,10 +62,10 @@
             @if (creating()) {
               <span class="spinner-border spinner-border-sm me-1"></span>
             }
-            {{ "COMMON.CREATE" | translate }}
+            {{ 'COMMON.CREATE' | translate }}
           </button>
           <button class="btn btn-sm btn-link text-muted" (click)="cancelCreate()">
-            {{ "COMMON.CANCEL" | translate }}
+            {{ 'COMMON.CANCEL' | translate }}
           </button>
         </div>
       </div>
@@ -81,7 +81,7 @@
     } @else if (folders().length === 0) {
       <div class="text-center py-5 text-muted">
         <i class="bi bi-folder display-4 d-block mb-3 opacity-25"></i>
-        {{ "FOLDERS.EMPTY" | translate }}
+        {{ 'FOLDERS.EMPTY' | translate }}
       </div>
     }
 
@@ -103,17 +103,17 @@
             ></i>
             <!-- House icon to distinguish __root__ visually -->
             <i class="bi bi-house-door-fill text-warning"></i>
-            <span class="fw-semibold">{{ "FOLDERS.ROOT_NAMESPACE" | translate }}</span>
+            <span class="fw-semibold">{{ 'FOLDERS.ROOT_NAMESPACE' | translate }}</span>
             <span
               class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"
             >
-              {{ "FOLDERS.SYSTEM" | translate }}
+              {{ 'FOLDERS.SYSTEM' | translate }}
             </span>
             @if (folder.description) {
               <span class="text-muted small">{{ folder.description }}</span>
             }
             <span class="badge bg-secondary-subtle text-secondary ms-auto">
-              {{ "FOLDERS.GROUP_COUNT" | translate: { count: folder.permissions.length } }}
+              {{ 'FOLDERS.GROUP_COUNT' | translate: { count: folder.permissions.length } }}
             </span>
             <span class="text-muted small">{{ formatDate(folder.created_at) }}</span>
           </div>
@@ -122,7 +122,7 @@
           <div class="px-3 pt-2">
             <div class="alert alert-warning py-2 small mb-2 d-flex align-items-start gap-2">
               <i class="bi bi-info-circle-fill mt-1 flex-shrink-0"></i>
-              <span>{{ "FOLDERS.ROOT_INFO" | translate }}</span>
+              <span>{{ 'FOLDERS.ROOT_INFO' | translate }}</span>
             </div>
           </div>
 
@@ -146,18 +146,18 @@
                     @if (savingDesc()) {
                       <span class="spinner-border spinner-border-sm"></span>
                     } @else {
-                      {{ "COMMON.SAVE" | translate }}
+                      {{ 'COMMON.SAVE' | translate }}
                     }
                   </button>
                   <button class="btn btn-sm btn-outline-secondary" (click)="cancelEditDesc()">
-                    {{ "COMMON.CANCEL" | translate }}
+                    {{ 'COMMON.CANCEL' | translate }}
                   </button>
                 </div>
               } @else {
                 <!-- No delete button for __root__ -->
                 <div class="d-flex gap-2 mb-3">
                   <button class="btn btn-sm btn-outline-secondary" (click)="startEditDesc(folder)">
-                    <i class="bi bi-pencil me-1"></i>{{ "FOLDERS.EDIT_DESC" | translate }}
+                    <i class="bi bi-pencil me-1"></i>{{ 'FOLDERS.EDIT_DESC' | translate }}
                   </button>
                 </div>
               }
@@ -165,11 +165,11 @@
               <!-- Permissions header -->
               <div class="d-flex align-items-center justify-content-between mb-2">
                 <span class="fw-semibold small">
-                  <i class="bi bi-key me-1"></i>{{ "FOLDERS.GROUP_PERMS" | translate }}
+                  <i class="bi bi-key me-1"></i>{{ 'FOLDERS.GROUP_PERMS' | translate }}
                 </span>
                 @if (addPermFolderId() !== folder.id) {
                   <button class="btn btn-outline-primary btn-sm" (click)="openAddPerm(folder.id)">
-                    <i class="bi bi-people me-1"></i>{{ "FOLDERS.ADD_GROUP" | translate }}
+                    <i class="bi bi-people me-1"></i>{{ 'FOLDERS.ADD_GROUP' | translate }}
                   </button>
                 }
               </div>
@@ -186,11 +186,11 @@
                   <div class="row g-2 align-items-end">
                     <div class="col-md-4">
                       <label class="form-label small fw-semibold mb-1">{{
-                        "GROUPS.GROUP" | translate
+                        'GROUPS.GROUP' | translate
                       }}</label>
                       <select class="form-select form-select-sm" [formField]="permForm.groupId">
                         <option value="" disabled>
-                          {{ "FOLDERS.SELECT_GROUP" | translate }}
+                          {{ 'FOLDERS.SELECT_GROUP' | translate }}
                         </option>
                         @for (g of groups(); track g.id) {
                           <option [value]="g.id">{{ g.name }}</option>
@@ -209,7 +209,7 @@
                           class="form-check-label small"
                           [htmlFor]="'perm-pull-root-' + folder.id"
                         >
-                          <i class="bi bi-download me-1"></i>{{ "STAGING.PULL" | translate }}
+                          <i class="bi bi-download me-1"></i>{{ 'STAGING.PULL' | translate }}
                         </label>
                       </div>
                     </div>
@@ -226,7 +226,7 @@
                           [htmlFor]="'perm-pullext-root-' + folder.id"
                         >
                           <i class="bi bi-cloud-download me-1"></i
-                          >{{ "STAGING.EXTERNAL_PULL" | translate }}
+                          >{{ 'STAGING.EXTERNAL_PULL' | translate }}
                         </label>
                       </div>
                     </div>
@@ -242,7 +242,7 @@
                           class="form-check-label small"
                           [htmlFor]="'perm-push-root-' + folder.id"
                         >
-                          <i class="bi bi-upload me-1"></i>{{ "STAGING.PUSH" | translate }}
+                          <i class="bi bi-upload me-1"></i>{{ 'STAGING.PUSH' | translate }}
                         </label>
                       </div>
                     </div>
@@ -259,7 +259,7 @@
                           [htmlFor]="'perm-pushext-root-' + folder.id"
                         >
                           <i class="bi bi-cloud-upload me-1"></i
-                          >{{ "STAGING.EXTERNAL_PUSH" | translate }}
+                          >{{ 'STAGING.EXTERNAL_PUSH' | translate }}
                         </label>
                       </div>
                     </div>
@@ -272,11 +272,11 @@
                         @if (savingPerm()) {
                           <span class="spinner-border spinner-border-sm"></span>
                         } @else {
-                          {{ "COMMON.ADD" | translate }}
+                          {{ 'COMMON.ADD' | translate }}
                         }
                       </button>
                       <button class="btn btn-outline-secondary btn-sm" (click)="cancelAddPerm()">
-                        {{ "COMMON.CANCEL" | translate }}
+                        {{ 'COMMON.CANCEL' | translate }}
                       </button>
                     </div>
                   </div>
@@ -286,27 +286,27 @@
               <!-- Permissions list -->
               @if (folder.permissions.length === 0) {
                 <div class="text-muted small py-2">
-                  <i class="bi bi-people me-1"></i>{{ "FOLDERS.NO_GROUPS" | translate }}
+                  <i class="bi bi-people me-1"></i>{{ 'FOLDERS.NO_GROUPS' | translate }}
                 </div>
               } @else {
                 <table class="table table-sm align-middle mb-0">
                   <thead>
                     <tr class="text-muted" style="font-size: 0.78rem">
-                      <th>{{ "FOLDERS.COL_GROUP" | translate }}</th>
+                      <th>{{ 'FOLDERS.COL_GROUP' | translate }}</th>
                       <th class="text-center">
-                        {{ "STAGING.PULL" | translate }}
+                        {{ 'STAGING.PULL' | translate }}
                       </th>
                       <th class="text-center">
-                        {{ "STAGING.EXTERNAL_PULL" | translate }}
+                        {{ 'STAGING.EXTERNAL_PULL' | translate }}
                       </th>
                       <th class="text-center">
-                        {{ "STAGING.PUSH" | translate }}
+                        {{ 'STAGING.PUSH' | translate }}
                       </th>
                       <th class="text-center">
-                        {{ "STAGING.EXTERNAL_PUSH" | translate }}
+                        {{ 'STAGING.EXTERNAL_PUSH' | translate }}
                       </th>
                       <th class="text-end">
-                        {{ "COMMON.ACTIONS" | translate }}
+                        {{ 'COMMON.ACTIONS' | translate }}
                       </th>
                     </tr>
                   </thead>
@@ -423,7 +423,7 @@
               <span class="text-muted small">{{ folder.description }}</span>
             }
             <span class="badge bg-secondary-subtle text-secondary ms-auto">
-              {{ "FOLDERS.GROUP_COUNT" | translate: { count: folder.permissions.length } }}
+              {{ 'FOLDERS.GROUP_COUNT' | translate: { count: folder.permissions.length } }}
             </span>
             <span class="text-muted small">{{ formatDate(folder.created_at) }}</span>
           </div>
@@ -448,17 +448,17 @@
                     @if (savingDesc()) {
                       <span class="spinner-border spinner-border-sm"></span>
                     } @else {
-                      {{ "COMMON.SAVE" | translate }}
+                      {{ 'COMMON.SAVE' | translate }}
                     }
                   </button>
                   <button class="btn btn-sm btn-outline-secondary" (click)="cancelEditDesc()">
-                    {{ "COMMON.CANCEL" | translate }}
+                    {{ 'COMMON.CANCEL' | translate }}
                   </button>
                 </div>
               } @else {
                 <div class="d-flex gap-2 mb-3">
                   <button class="btn btn-sm btn-outline-secondary" (click)="startEditDesc(folder)">
-                    <i class="bi bi-pencil me-1"></i>{{ "FOLDERS.EDIT_DESC" | translate }}
+                    <i class="bi bi-pencil me-1"></i>{{ 'FOLDERS.EDIT_DESC' | translate }}
                   </button>
                   <button
                     class="btn btn-sm btn-outline-danger ms-auto"
@@ -468,7 +468,7 @@
                     @if (deletingId() === folder.id) {
                       <span class="spinner-border spinner-border-sm"></span>
                     } @else {
-                      <i class="bi bi-trash me-1"></i>{{ "FOLDERS.DELETE_FOLDER" | translate }}
+                      <i class="bi bi-trash me-1"></i>{{ 'FOLDERS.DELETE_FOLDER' | translate }}
                     }
                   </button>
                 </div>
@@ -477,11 +477,11 @@
               <!-- Permissions header -->
               <div class="d-flex align-items-center justify-content-between mb-2">
                 <span class="fw-semibold small">
-                  <i class="bi bi-key me-1"></i>{{ "FOLDERS.GROUP_PERMS" | translate }}
+                  <i class="bi bi-key me-1"></i>{{ 'FOLDERS.GROUP_PERMS' | translate }}
                 </span>
                 @if (addPermFolderId() !== folder.id) {
                   <button class="btn btn-outline-primary btn-sm" (click)="openAddPerm(folder.id)">
-                    <i class="bi bi-people me-1"></i>{{ "FOLDERS.ADD_GROUP" | translate }}
+                    <i class="bi bi-people me-1"></i>{{ 'FOLDERS.ADD_GROUP' | translate }}
                   </button>
                 }
               </div>
@@ -499,11 +499,11 @@
                     <!-- Group selector (formField) -->
                     <div class="col-md-4">
                       <label class="form-label small fw-semibold mb-1">{{
-                        "GROUPS.GROUP" | translate
+                        'GROUPS.GROUP' | translate
                       }}</label>
                       <select class="form-select form-select-sm" [formField]="permForm.groupId">
                         <option value="" disabled>
-                          {{ "FOLDERS.SELECT_GROUP" | translate }}
+                          {{ 'FOLDERS.SELECT_GROUP' | translate }}
                         </option>
                         @for (g of groups(); track g.id) {
                           <option [value]="g.id">{{ g.name }}</option>
@@ -521,7 +521,7 @@
                           [formField]="permForm.canPull"
                         />
                         <label class="form-check-label small" [htmlFor]="'perm-pull-' + folder.id">
-                          <i class="bi bi-download me-1"></i>{{ "STAGING.PULL" | translate }}
+                          <i class="bi bi-download me-1"></i>{{ 'STAGING.PULL' | translate }}
                         </label>
                       </div>
                     </div>
@@ -540,7 +540,7 @@
                           [htmlFor]="'perm-pullext-' + folder.id"
                         >
                           <i class="bi bi-cloud-download me-1"></i
-                          >{{ "STAGING.EXTERNAL_PULL" | translate }}
+                          >{{ 'STAGING.EXTERNAL_PULL' | translate }}
                         </label>
                       </div>
                     </div>
@@ -555,7 +555,7 @@
                           [formField]="permForm.canPush"
                         />
                         <label class="form-check-label small" [htmlFor]="'perm-push-' + folder.id">
-                          <i class="bi bi-upload me-1"></i>{{ "STAGING.PUSH" | translate }}
+                          <i class="bi bi-upload me-1"></i>{{ 'STAGING.PUSH' | translate }}
                         </label>
                       </div>
                     </div>
@@ -574,7 +574,7 @@
                           [htmlFor]="'perm-pushext-' + folder.id"
                         >
                           <i class="bi bi-cloud-upload me-1"></i
-                          >{{ "STAGING.EXTERNAL_PUSH" | translate }}
+                          >{{ 'STAGING.EXTERNAL_PUSH' | translate }}
                         </label>
                       </div>
                     </div>
@@ -589,11 +589,11 @@
                         @if (savingPerm()) {
                           <span class="spinner-border spinner-border-sm"></span>
                         } @else {
-                          {{ "COMMON.ADD" | translate }}
+                          {{ 'COMMON.ADD' | translate }}
                         }
                       </button>
                       <button class="btn btn-outline-secondary btn-sm" (click)="cancelAddPerm()">
-                        {{ "COMMON.CANCEL" | translate }}
+                        {{ 'COMMON.CANCEL' | translate }}
                       </button>
                     </div>
                   </div>
@@ -603,27 +603,27 @@
               <!-- Permissions list -->
               @if (folder.permissions.length === 0) {
                 <div class="text-muted small py-2">
-                  <i class="bi bi-people me-1"></i>{{ "FOLDERS.NO_GROUPS" | translate }}
+                  <i class="bi bi-people me-1"></i>{{ 'FOLDERS.NO_GROUPS' | translate }}
                 </div>
               } @else {
                 <table class="table table-sm align-middle mb-0">
                   <thead>
                     <tr class="text-muted" style="font-size: 0.78rem">
-                      <th>{{ "FOLDERS.COL_GROUP" | translate }}</th>
+                      <th>{{ 'FOLDERS.COL_GROUP' | translate }}</th>
                       <th class="text-center">
-                        {{ "STAGING.PULL" | translate }}
+                        {{ 'STAGING.PULL' | translate }}
                       </th>
                       <th class="text-center">
-                        {{ "STAGING.EXTERNAL_PULL" | translate }}
+                        {{ 'STAGING.EXTERNAL_PULL' | translate }}
                       </th>
                       <th class="text-center">
-                        {{ "STAGING.PUSH" | translate }}
+                        {{ 'STAGING.PUSH' | translate }}
                       </th>
                       <th class="text-center">
-                        {{ "STAGING.EXTERNAL_PUSH" | translate }}
+                        {{ 'STAGING.EXTERNAL_PUSH' | translate }}
                       </th>
                       <th class="text-end">
-                        {{ "COMMON.ACTIONS" | translate }}
+                        {{ 'COMMON.ACTIONS' | translate }}
                       </th>
                     </tr>
                   </thead>

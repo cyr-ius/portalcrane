@@ -1,13 +1,13 @@
-import { Component, effect, inject, OnDestroy, OnInit } from "@angular/core";
-import { Router } from "@angular/router";
-import { TranslatePipe } from "@ngx-translate/core";
-import { Modal } from "bootstrap";
-import { SessionExpiredService } from "../../../core/services/session-expired.service";
+import { Component, effect, inject, OnDestroy, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { Modal } from 'bootstrap';
+import { SessionExpiredService } from '../../../core/services/session-expired.service';
 
 @Component({
-  selector: "app-session-expired-modal",
+  selector: 'app-session-expired-modal',
   imports: [TranslatePipe],
-  templateUrl: "./session-expired-modal.component.html",
+  templateUrl: './session-expired-modal.component.html',
 })
 export class SessionExpiredModalComponent implements OnInit, OnDestroy {
   private sessionExpired = inject(SessionExpiredService);
@@ -25,14 +25,14 @@ export class SessionExpiredModalComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    const el = document.getElementById("sessionExpiredModal");
+    const el = document.getElementById('sessionExpiredModal');
     if (el) {
-      this.modal = new Modal(el, { backdrop: "static", keyboard: false });
+      this.modal = new Modal(el, { backdrop: 'static', keyboard: false });
 
       // Close event: navigate to login
-      el.addEventListener("hidden.bs.modal", () => {
+      el.addEventListener('hidden.bs.modal', () => {
         this.sessionExpired.hide();
-        this.router.navigate(["/auth"]);
+        this.router.navigate(['/auth']);
       });
     }
   }

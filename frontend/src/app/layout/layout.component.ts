@@ -14,21 +14,21 @@
  * SessionExpiredModalComponent is kept here because it must only appear
  * when the user is in an authenticated session (inside the layout).
  */
-import { Component, inject, OnDestroy, OnInit, signal } from "@angular/core";
-import { RouterLink, RouterLinkActive, RouterOutlet } from "@angular/router";
-import { TranslatePipe } from "@ngx-translate/core";
-import { readBool } from "../core/helpers/storage";
-import { AuthService } from "../core/services/auth.service";
-import { ThemeService } from "../core/services/theme.service";
-import { AccountModalComponent } from "../shared/components/account-modal/account-modal.component";
-import { AppLogo } from "../shared/components/app-logo/app-logo";
-import { SessionExpiredModalComponent } from "../shared/components/session-expired-modal/session-expired-modal.component";
+import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { readBool } from '../core/helpers/storage';
+import { AuthService } from '../core/services/auth.service';
+import { ThemeService } from '../core/services/theme.service';
+import { AccountModalComponent } from '../shared/components/account-modal/account-modal.component';
+import { AppLogo } from '../shared/components/app-logo/app-logo';
+import { SessionExpiredModalComponent } from '../shared/components/session-expired-modal/session-expired-modal.component';
 
 // Breakpoint below which the sidebar auto-collapses (matches Bootstrap 'lg')
 const COLLAPSE_BREAKPOINT = 992;
 
 @Component({
-  selector: "app-layout",
+  selector: 'app-layout',
   imports: [
     RouterOutlet,
     RouterLink,
@@ -38,14 +38,14 @@ const COLLAPSE_BREAKPOINT = 992;
     AppLogo,
     TranslatePipe,
   ],
-  templateUrl: "./layout.component.html",
-  styleUrl: "./layout.component.css",
+  templateUrl: './layout.component.html',
+  styleUrl: './layout.component.css',
 })
 export class LayoutComponent implements OnInit, OnDestroy {
   auth = inject(AuthService);
   themeService = inject(ThemeService);
 
-  private readonly SIDEBAR_KEY = "pc_sidebar_collapsed";
+  private readonly SIDEBAR_KEY = 'pc_sidebar_collapsed';
 
   sidebarCollapsed = signal<boolean>(readBool(this.SIDEBAR_KEY, false));
   themePickerOpen = signal(false);
@@ -60,7 +60,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
     this.applyBreakpoint(window.innerWidth);
 
     // Watch for window width changes using ResizeObserver on <body>
-    this.resizeObserver = new ResizeObserver((entries) => {
+    this.resizeObserver = new ResizeObserver(entries => {
       const width = entries[0]?.contentRect.width ?? window.innerWidth;
       this.applyBreakpoint(width);
     });
@@ -84,7 +84,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
     } else if (!this.userHasToggled()) {
       // Wide screen and user hasn't toggled: expand automatically
       const saved = localStorage.getItem(this.SIDEBAR_KEY);
-      this.sidebarCollapsed.set(saved === "true");
+      this.sidebarCollapsed.set(saved === 'true');
     }
   }
 
