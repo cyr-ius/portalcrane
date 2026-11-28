@@ -15,32 +15,32 @@ dependencies = [
     "python-multipart==0.0.33",
 ]
 
-[tool.setuptools]
-packages = ["backend"]
+[project.urls]
+Homepage = "https://github.com/cyr-ius/portalcrane"
+Documentation = "https://cyr-ius.github.io/portalcrane/"
+Repository = "https://github.com/cyr-ius/portalcrane"
+Issues = "https://github.com/cyr-ius/portalcrane/issues"
 
 [dependency-groups]
-dev = [
-    "mypy>=2.3.0",
-    "prek>=0.4.13",
-    "ruff>=0.16.2",
-]
+dev = ["mypy>=2.3.0", "prek>=0.4.13", "ruff>=0.16.2"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
 
 # ── Ruff (linter PEP8) ──────────────────────────────────────────────────────
 [tool.ruff]
 line-length = 88
+target-version = "py314"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "N", "W", "UP"]
-ignore = ["E501"]
-
-[tool.ruff.lint.isort]
-known-first-party = ["app"]
-
-# ── Ruff — format ────────────────────────────────────────────────────────────
-[tool.ruff.format]
-quote-style = "double"
-indent-style = "space"
-line-ending = "lf"
+select = ["E", "F", "W", "I", "B", "C4", "UP"]
+# E501: line length is handled by the formatter.
+# B008: FastAPI declares its dependencies with `Depends()` in argument defaults.
+ignore = ["E501", "B008"]
 
 # ── Mypy (type checking) ─────────────────────────────────────────────────────
 [tool.mypy]

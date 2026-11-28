@@ -274,7 +274,9 @@ class V2Provider(BaseRegistryProvider):
             )
             return repositories
 
-        return [repo for repo, tags in zip(repositories, tags_results) if tags]
+        return [
+            repo for repo, tags in zip(repositories, tags_results, strict=True) if tags
+        ]
 
     async def browse_tags(self, repository: str) -> list[str]:
         """List all tags for a repository via /v2/{repository}/tags/list."""

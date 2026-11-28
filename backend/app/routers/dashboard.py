@@ -78,7 +78,7 @@ async def _get_repo_stats(provider: V2Provider, repo: str) -> dict[str, Any]:
     total_size = sum(sizes)
     largest_size = 0
     largest_name = ""
-    for tag, size in zip(tags, sizes):
+    for tag, size in zip(tags, sizes, strict=True):
         if size > largest_size:
             largest_size = size
             largest_name = f"{repo}:{tag}"
