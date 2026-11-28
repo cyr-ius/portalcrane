@@ -63,19 +63,18 @@ def _write_secret_file(path: Path, content: str) -> bool:
 
 def _log_generated_password(username: str, password: str) -> None:
     """Print the one-time admin password as a prominent, hard-to-miss banner."""
+    # One log record per line: the log formatter escapes line breaks inside a
+    # message (SafeFormatter), which would print the banner on a single line.
     banner = "=" * 72
-    logger.warning(
-        "\n%s\n"
-        " Portalcrane — initial admin account created (first launch)\n"
-        "   username : %s\n"
-        "   password : %s\n"
-        " This password is shown only once. Store it now.\n"
-        "%s",
+    for line in (
         banner,
-        username,
-        password,
+        " Portalcrane — initial admin account created (first launch)",
+        f"   username : {username}",
+        f"   password : {password}",
+        " This password is shown only once. Store it now.",
         banner,
-    )
+    ):
+        logger.warning("%s", line)
 
 
 def ensure_secret_key(settings: Settings) -> None:
