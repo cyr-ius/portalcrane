@@ -6,8 +6,9 @@
     "ghcr.io/devcontainers-extra/features/uv:1": {},
     "ghcr.io/devcontainers/features/node:2.1.2": {},
     // Docker daemon inside the devcontainer (build and run the image), isolated
-    // from the host: the host's Docker socket is not mounted
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+    // from the host: the host's Docker socket is not mounted.
+    // "moby": false installs Docker CE: moby packages are not available on Debian trixie
+    "ghcr.io/devcontainers/features/docker-in-docker:4": { "moby": false }
   },
   "mounts": ["target=${containerWorkspaceFolder}/.data_env,type=volume,consistency=cached"],
   "onCreateCommand": "bash .devcontainer/scripts/install-trivy-registry.sh ${containerWorkspaceFolder}",
