@@ -34,6 +34,9 @@ TRIVY_SERVER_LOCAL: bool = urlparse(TRIVY_SERVER_URL).hostname in (
 REGISTRY_URL: str = "http://localhost:5000"
 REGISTRY_HOST: str = urlparse(REGISTRY_URL).netloc
 DEFAULT_TIMEOUT: float = 10.0
+# supervisord control socket (see docker/supervisord.conf.tpl): a unix socket
+# reachable by the portalcrane user only, instead of an unauthenticated TCP port.
+SUPERVISOR_SOCKET: str = "/run/supervisor/supervisor.sock"
 
 
 # ── Settings ─────────────────────────────────────────────────────────────────

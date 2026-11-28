@@ -132,6 +132,11 @@ if ! /usr/local/bin/registry serve /etc/registry/config.yml --help > /dev/null 2
     /usr/local/bin/registry --version || true
 fi
 
+# ── supervisord control socket directory (root-owned; supervisord gives the
+#    socket itself to APP_USER, see supervisord.conf.tpl) ─────────────────────
+mkdir -p /run/supervisor
+chmod 755 /run/supervisor
+
 # ── Start supervisord ─────────────────────────────────────────────────────────
 echo "[entrypoint] Starting supervisord..."
 exec /usr/bin/supervisord -c /etc/supervisor/supervisord.conf

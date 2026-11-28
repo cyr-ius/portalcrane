@@ -1,18 +1,58 @@
+"""Access to supervisord through its XML-RPC API on a unix socket."""
+
+import http.client
+import socket
 import xmlrpc.client
 from typing import Any, cast
 
-SUPERVISOR_RPC_URL = "http://127.0.0.1:9001/RPC2"
+from ..config import DEFAULT_TIMEOUT, SUPERVISOR_SOCKET
+
 MONITORED_PROCESSES = ["registry", "trivy-db-updater", "portalcrane"]
 
 
-def _get_proxy() -> xmlrpc.client.ServerProxy:
-    """Returns a synchronous XML-RPC proxy to supervisord."""
-    return xmlrpc.client.ServerProxy(SUPERVISOR_RPC_URL)
+class _UnixHTTPConnection(http.client.HTTPConnection):
+    """HTTP connection over a unix domain socket."""
+
+    def __init__(self, socket_path: str, timeout: float) -> None:
+        """Remember the socket path; the host name is only used in headers."""
+        super().__init__("localhost", timeout=timeout)
+        self.socket_path = socket_path
+
+    def connect(self) -> None:
+        """Connect to the unix socket instead of a TCP address."""
+        sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        sock.settimeout(self.timeout)
+        sock.connect(self.socket_path)
+        self.sock = sock
+
+
+class _UnixSocketTransport(xmlrpc.client.Transport):
+    """XML-RPC transport that talks to a unix socket."""
+
+    def __init__(self, socket_path: str, timeout: float) -> None:
+        """Store the socket path and the timeout of each call."""
+        super().__init__()
+        self.socket_path = socket_path
+        self.timeout = timeout
+
+    def make_connection(self, host: Any) -> http.client.HTTPConnection:
+        """Return a connection to the unix socket, whatever *host* is."""
+        return _UnixHTTPConnection(self.socket_path, self.timeout)
+
+
+def get_supervisor_proxy(
+    socket_path: str = SUPERVISOR_SOCKET,
+) -> xmlrpc.client.ServerProxy:
+    """Return a synchronous XML-RPC proxy to supervisord on its unix socket."""
+    return xmlrpc.client.ServerProxy(
+        "http://localhost/RPC2",
+        transport=_UnixSocketTransport(socket_path, DEFAULT_TIMEOUT),
+    )
 
 
 async def get_all_process_statuses() -> list[dict[str, Any]]:
     """Returns the status of all monitored supervised processes."""
-    proxy = _get_proxy()
+    proxy = get_supervisor_proxy()
     statuses: list[dict[str, Any]] = []
     for name in MONITORED_PROCESSES:
         try:

@@ -30,7 +30,10 @@ from ..core.jwt import UserInfo, require_admin
 from ..helpers import bytes_to_human
 from ..services.audit_service import get_recent_audit_events
 from ..services.job_service import jobs_list
-from ..services.process_manager import get_all_process_statuses
+from ..services.process_manager import (
+    get_all_process_statuses,
+    get_supervisor_proxy,
+)
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -41,7 +44,6 @@ logger = logging.getLogger(__name__)
 REGISTRY_BINARY = "/usr/local/bin/registry"
 REGISTRY_CONFIG = "/etc/registry/config.yml"
 REGISTRY_DATA_DIR = f"{DATA_DIR}/registry"
-SUPERVISORD_RPC_URL = "http://127.0.0.1:9001/RPC2"
 
 
 # ── Pydantic models ───────────────────────────────────────────────────────────
@@ -149,8 +151,6 @@ async def purge_orphan_oci(_: UserInfo = Depends(require_admin)) -> dict[str, An
 
 async def _run_gc(dry_run: bool) -> None:
     """Run registry garbage-collect inside the container via supervisord."""
-    import xmlrpc.client
-
     global _gc_state
     _gc_state = GCStatus(
         status="running",
@@ -170,7 +170,7 @@ async def _run_gc(dry_run: bool) -> None:
         except Exception:
             size_before = 0
 
-        proxy = xmlrpc.client.ServerProxy(SUPERVISORD_RPC_URL)
+        proxy = get_supervisor_proxy()
         output_lines.append("Stopping registry process via supervisord...")
         try:
             proxy.supervisor.stopProcess("registry")

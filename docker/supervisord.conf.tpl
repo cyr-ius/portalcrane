@@ -3,14 +3,18 @@ nodaemon=true
 logfile=/dev/null
 loglevel=info
 
-[inet_http_server]
-port=127.0.0.1:9001
+; Control API on a unix socket owned by the portalcrane user (the backend
+; stops the registry for garbage collection and reads process states)
+[unix_http_server]
+file=/run/supervisor/supervisor.sock
+chmod=0700
+chown=portalcrane:portalcrane
 
 [rpcinterface:supervisor]
 supervisor.rpcinterface_factory = supervisor.rpcinterface:make_main_rpcinterface
 
 [supervisorctl]
-serverurl=http://127.0.0.1:9001
+serverurl=unix:///run/supervisor/supervisor.sock
 
 ; Registry — permanent background service
 [program:registry]
