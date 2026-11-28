@@ -21,7 +21,7 @@ Before making any change, AI agents must:
 1. Read and understand the relevant source files.
 2. Identify existing architectural patterns and conventions.
 3. Get the development standards of the technologies you touch from the `security-review`
-   MCP server (see [Coding conventions](#coding-conventions)) and apply them.
+   MCP server (see [Before writing code](#before-writing-code)) and apply them.
 4. Make the smallest possible change required.
 5. Run the appropriate verification commands.
 6. Clearly report performed changes and validation results.
@@ -64,7 +64,15 @@ AI agents must not:
    as `fixed`.
 6. Never change a status. Use `propose_finding_status` with a reason.
 
+This review is mandatory, whatever the size of the change, when the `security-review`
+MCP server is connected (its prompts and tools appear in your session).
+
 If the `security-review` server does not answer, say so. Never claim the review was done.
+At a minimum, run the scan with the CLI on the repository
+(`security-review-ci scan-code . --project portalcrane --exclude node_modules/ --exclude frontend/node_modules/`,
+with `SECREVIEW_CONTROLLER_URL` and a `ci` token in `SECREVIEW_CI_TOKEN`) and report the results;
+if no Controller can be reached, say so too. You may download `security-review-ci` from the
+Controller server.
 
 ## Specific to this repository
 
@@ -73,79 +81,53 @@ If the `security-review` server does not answer, say so. Never claim the review 
 
 ## Deployment
 
-## Branches and Versions
+### Branches and versions
 
 | Branch           | Role                                                                                                                                                             |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `dev`            | Development branch: **the default branch for coding**                                                                                                            |
 | `feat/<subject>` | Reserved for **major breaking changes** (refactoring, API or schema changes, work spanning several days); created from `dev` and merged back into `dev` via a PR |
-| `master`         | Production branch: only receives merges from `dev`; direct commits are never permitted                                                                           |
+| `main`           | Production branch: only receives merges from `dev`; direct commits are never permitted                                                                           |
 
-- Perform your work on `dev`, unless it involves a major breaking change. In that case, create a `feat/<subject>` branch from `dev`.
-  If in doubt, ask.
-- Never commit directly to `master`.
-- **A version = a `vX.Y.Z` tag on `master`, created by Release Please**
-  (`release-please.yml`, `release-please-config.json`). Do not update the version manually
-  (e.g., via `uv version`); Release Please calculates it automatically. Procedure:
+- Perform your work on `dev`, unless it involves a major breaking change. In that case, create a
+  `feat/<subject>` branch from `dev`. If in doubt, ask.
+- Never commit directly to `main`.
+- **A version = an `X.Y.Z` tag on `main` (no `v` prefix), created by Release Please**
+  (`release-please.yml`, `release-please-config.json`). Do not update the version manually;
+  Release Please calculates it automatically. Procedure:
 
-1. Merge `dev` into `master`.
-2. Release Please opens (or updates) the release PR, which includes the `CHANGELOG.md` and the version number in
-   `pyproject.toml`, `uv.lock`, `frontend/package.json`, and `frontend/package-lock.json`.
-3. Merging this PR creates the tag and a draft GitHub release, then triggers
-   `publish.yml` for that tag (`workflow_dispatch`—note that a tag created using the workflow token does not
-   automatically trigger workflows). This process includes: linting and testing; verifying that the tag matches the `version`
-   defined in `pyproject.toml`; publishing to PyPI (both `security-review` and the client-only `security-review-ci`);
-   building and pushing Docker images (to GHCR and Docker Hub, via `docker.yml`); and finally, attaching the
-   distributions to the GitHub release, which is then officially published. After a release, `release-please.yml` merges `master` into `dev`; be sure to pull the latest `dev` branch (`git pull`) before working on it. Manually pushing a tag will always trigger `publish.yml`.
+1. Merge `dev` into `main`.
+2. Release Please opens (or updates) the release PR, which includes `CHANGELOG.md` and the
+   version number in `version.txt`, `backend/pyproject.toml`, `backend/uv.lock`,
+   `frontend/package.json` and `frontend/package-lock.json`.
+3. Merging this PR creates the tag and a draft GitHub release, then triggers `publish.yml` for
+   that tag (`workflow_dispatch`: a tag created with the workflow token does not trigger
+   workflows by itself). `publish.yml` runs the checks (`ci.yml`), verifies that the tag matches
+   the version of `backend/pyproject.toml` and `frontend/package.json`, builds and pushes the
+   Docker image (GHCR and Docker Hub, via `docker.yml`), then publishes the GitHub release.
+   After a release, `release-please.yml` merges `main` into `dev`: pull the latest `dev`
+   (`git pull`) before working on it. Pushing a tag by hand also triggers `publish.yml`.
 
-- Semantic versioning is derived from Conventional Commits: `X` for a breaking change (e.g., removing or renaming a tool, prompt, CLI option, or parameter)—indicated by a `!` (e.g., `feat!:`) or a `BREAKING CHANGE:` footer; `Y` for a new feature (`feat:`); and `Z` for a fix (`fix:`). Choosing the wrong type will result in an incorrect version number.
-- **An agent will never create or push a tag, merge into `master`, or merge a "Release Please" pull request without an explicit request**—publishing a version is irreversible (PyPI does not allow a version to be republished).
+- Semantic versioning is derived from Conventional Commits: `X` for a breaking change
+  (e.g. removing or renaming an API endpoint, a setting or an environment variable), marked by a
+  `!` (e.g. `feat!:`) or a `BREAKING CHANGE:` footer; `Y` for a new feature (`feat:`); `Z` for a
+  fix (`fix:`). The wrong type gives a wrong version number.
+- **An agent never creates or pushes a tag, merges into `main`, or merges a Release Please pull
+  request without an explicit request**: publishing a version is irreversible.
 
-### GitHub Operations
+### GitHub operations
 
-The `gh` CLI is **not installed** in the development environment; do not attempt to
-use it.
+The `gh` CLI is **not installed** in the development environment; do not try to use it.
 
-- **git (push, fetch, pull)**: Use **SSH**. The `origin` remote is currently set to HTTPS
-  without credentials; please use the SSH URL instead—for example:
-  `git push git@github.com:cyr-ius/security-review.git dev`
-  (or `git remote set-url --push origin git@github.com:cyr-ius/security-review.git`).
-- **GitHub API (pull requests, issues, reviews, comments, releases)**: Use the
+- **git (push, fetch, pull)**: use **SSH**. The `origin` remote is set to HTTPS without
+  credentials; use the SSH URL instead, for example
+  `git push git@github.com:cyr-ius/portalcrane.git dev`
+  (or `git remote set-url --push origin git@github.com:cyr-ius/portalcrane.git`).
+- **GitHub API (pull requests, issues, reviews, comments, releases)**: use the
   **GitHub MCP connector**.
-- If SSH is unavailable, the connector can also push files (`push_files`). This creates
-  a separate commit; verify that the content is identical using `git fetch` followed by
-  `git diff HEAD origin/<branch>`, then realign your local branch with `origin/<branch>`.
-- If no git identity is configured, use the identity from previous commits for this
-  specific commit only (`git -c user.name=... -c user.email=... commit`), without
-  modifying your global or local configuration.
-
-## Security Review
-
-This project uses its own MCP server to perform self-reviews. **If the `security-review` MCP server
-is connected and responsive** (i.e., its prompts and tools appear in your session), a security
-review of the changes is **mandatory** before marking a task as complete or opening a PR,
-regardless of the size of the change:
-
-1. Call `scan_code` on every modified file. Investigate each finding within the code.
-2. Call `list_checklists`, followed by `get_review_checklist` for:
-
-- the programming language of each modified file, as well as `*` (general checks);
-- `api`, if any routes or endpoints are modified;
-- `config`, if any Dockerfile, YAML file, or configuration file is modified;
-- `cicd`, if any CI/CD pipeline is modified.
-
-3. If a manifest, lockfile, or SBOM is modified, call `scan_dependencies` for each one
-   and go through the `dependencies` checklist.
-4. Call `save_security_report` exactly once, including the project name,
-   `review_type` set to `security-review`, the current branch and commit, and the
-   populated `checklist_results` and `scan_rules`.
-5. Address any findings identified by `get_review_checklist` or `scan_code` (based on the
-   `fix_min_severity` threshold) and propose them as `fixed`.
-6. Never manually change a status; instead, use `propose_finding_status` and provide a rationale.
-
-If the server is not connected or is unresponsive, state this explicitly—do not claim
-to have performed the review. At a minimum, run the scan via the CLI against the repository. (`uv run security-review-ci scan-code . --project security-review-mcp --exclude tests/
---exclude src/security_review/rules/opengrep/ --exclude src/security_review/rules/default_rules.toml`,
-using `SECREVIEW_CONTROLLER_URL` and a `ci` token provided via `SECREVIEW_CI_TOKEN`) and report the
-results; if no controller can be reached, state that as well.
-You are authorized to download `security-review-ci` from the Controller server.
+- If SSH is unavailable, the connector can also push files (`push_files`). This creates a
+  separate commit; check that the content is identical with `git fetch` then
+  `git diff HEAD origin/<branch>`, then realign your local branch on `origin/<branch>`.
+- If no git identity is configured, use the identity of previous commits for this commit only
+  (`git -c user.name=... -c user.email=... commit`), without changing your global or local
+  configuration.
