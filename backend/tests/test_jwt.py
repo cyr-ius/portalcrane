@@ -38,9 +38,7 @@ def test_session_token_is_accepted() -> None:
     "token",
     [
         pytest.param(
-            jwt.encode(
-                {"sub": "admin"}, "another-secret-key-0123456789abcdef", ALGORITHM
-            ),
+            jwt.encode({"sub": "admin"}, "another-secret-key-0123456789abcdef", ALGORITHM),
             id="wrong-key",
         ),
         pytest.param(

@@ -131,9 +131,7 @@ def _redact(r: dict[str, Any]) -> dict[str, Any]:
 # ── Registry store public API ─────────────────────────────────────────────────
 
 
-def get_registries(
-    owner: str | None = None, include_system: bool = True
-) -> list[dict[str, Any]]:
+def get_registries(owner: str | None = None, include_system: bool = True) -> list[dict[str, Any]]:
     """Return saved external registries (passwords redacted).
 
     When *owner* is provided only global + owner registries are returned.
@@ -147,9 +145,7 @@ def get_registries(
         include_system: When True (default), prepend the local system registry.
     """
     registries = _load_registries()
-    logger.debug(
-        "External registry list requested (owner=%s, total=%d)", owner, len(registries)
-    )
+    logger.debug("External registry list requested (owner=%s, total=%d)", owner, len(registries))
 
     result: list[dict[str, Any]] = []
 
@@ -160,11 +156,7 @@ def get_registries(
     if owner is None:
         result += [_redact(r) for r in registries]
     else:
-        result += [
-            _redact(r)
-            for r in registries
-            if r.get("owner", "global") in ("global", owner)
-        ]
+        result += [_redact(r) for r in registries if r.get("owner", "global") in ("global", owner)]
 
     return result
 

@@ -171,9 +171,7 @@ class Settings(BaseSettings):
         path is returned so httpx trusts a private CA chain (intermediate +
         root). Otherwise returns True to keep the default certifi verification.
         """
-        candidate = os.environ.get("SSL_CERT_FILE", "") or os.environ.get(
-            "REQUESTS_CA_BUNDLE", ""
-        )
+        candidate = os.environ.get("SSL_CERT_FILE", "") or os.environ.get("REQUESTS_CA_BUNDLE", "")
         if candidate and Path(candidate).is_file():
             return candidate
         return True
@@ -201,9 +199,7 @@ class Settings(BaseSettings):
     @property
     def vuln_severities(self) -> list[str]:
         """Normalized vulnerability severities list."""
-        return [
-            s.strip().upper() for s in self.vuln_scan_severities.split(",") if s.strip()
-        ]
+        return [s.strip().upper() for s in self.vuln_scan_severities.split(",") if s.strip()]
 
 
 @lru_cache

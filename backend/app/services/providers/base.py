@@ -415,9 +415,7 @@ class BaseRegistryProvider(ABC):
             "message": "Tag deletion is not supported for this registry type",
         }
 
-    async def add_tag(
-        self, repository: str, source_tag: str, new_tag: str
-    ) -> dict[str, Any]:
+    async def add_tag(self, repository: str, source_tag: str, new_tag: str) -> dict[str, Any]:
         """Create a new tag by copying an existing manifest (client-side retag).
 
         Default implementation returns an unsupported error.  V2 providers that

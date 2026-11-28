@@ -184,8 +184,7 @@ async def set_vuln_override(
         raise HTTPException(
             status_code=400,
             detail=(
-                "The embedded Trivy server is not running: TRIVY_SERVER_URL "
-                "targets a remote server"
+                "The embedded Trivy server is not running: TRIVY_SERVER_URL targets a remote server"
             ),
         )
     save_vuln_override(

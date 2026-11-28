@@ -95,9 +95,7 @@ def _provision_oidc_user(identity: OidcIdentity, settings: Settings) -> None:
     if is_oidc_revoked(username):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=(
-                "Your account has been revoked. Please contact your administrator."
-            ),
+            detail=("Your account has been revoked. Please contact your administrator."),
         )
 
     # Anti-usurpation: never let an OIDC identity resolve to the env-admin.
@@ -127,9 +125,7 @@ def _provision_oidc_user(identity: OidcIdentity, settings: Settings) -> None:
     if existing is not None and existing.get("disabled"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=(
-                "Your account has been disabled. Please contact your administrator."
-            ),
+            detail=("Your account has been disabled. Please contact your administrator."),
         )
 
     merged = resolve_oidc_settings(settings)
@@ -138,11 +134,7 @@ def _provision_oidc_user(identity: OidcIdentity, settings: Settings) -> None:
 
     # Access allowlist: when restrict_to_groups is enabled, only admins or users
     # matching the regular-user mapping may log in.
-    if (
-        not is_admin
-        and has_user_restriction(merged)
-        and not is_oidc_user_allowed(identity, merged)
-    ):
+    if not is_admin and has_user_restriction(merged) and not is_oidc_user_allowed(identity, merged):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=(
@@ -267,9 +259,7 @@ async def update_oidc_settings(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="OIDC-only mode requires OIDC to be enabled.",
             )
-        has_admin_group = bool(
-            payload.admin_group_claim.strip() and payload.admin_group.strip()
-        )
+        has_admin_group = bool(payload.admin_group_claim.strip() and payload.admin_group.strip())
         has_oidc_admin = any(
             u.get("auth_source") == AUTH_SOURCE_OIDC and u.get("is_admin", False)
             for u in _load_users()

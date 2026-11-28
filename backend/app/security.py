@@ -145,9 +145,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     ]
     _CSP: str = "; ".join(_CSP_DIRECTIVES) + ";"
 
-    async def dispatch(
-        self, request: Request, call_next: RequestResponseEndpoint
-    ) -> Response:
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
@@ -156,9 +154,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["Permissions-Policy"] = (
             "camera=(), microphone=(), geolocation=(), payment=()"
         )
-        response.headers["Strict-Transport-Security"] = (
-            "max-age=31536000; includeSubDomains"
-        )
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         response.headers["Content-Security-Policy"] = self._CSP
         return response
 
@@ -217,9 +213,7 @@ class _SlidingWindowLimiter:
             return
         self._last_cleanup = now
         boundary = now - window_s
-        stale = [
-            key for key, hits in self._hits.items() if not hits or hits[-1] <= boundary
-        ]
+        stale = [key for key, hits in self._hits.items() if not hits or hits[-1] <= boundary]
         for key in stale:
             del self._hits[key]
 
@@ -240,9 +234,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         super().__init__(app)
         self._limiter = _SlidingWindowLimiter()
 
-    async def dispatch(
-        self, request: Request, call_next: RequestResponseEndpoint
-    ) -> Response:
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         settings = app_settings
         path = request.url.path
         if (
@@ -291,9 +283,7 @@ class AuditMiddleware(BaseHTTPMiddleware):
     who can flood the buffer with noise.
     """
 
-    async def dispatch(
-        self, request: Request, call_next: RequestResponseEndpoint
-    ) -> Response:
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         start = perf_counter()
         response = await call_next(request)
         elapsed = perf_counter() - start

@@ -197,9 +197,7 @@ async def _run_gc(dry_run: bool) -> None:
                 output_lines.append(gc_err.decode())
 
             if proc.returncode != 0:
-                raise RuntimeError(
-                    f"garbage-collect exited with code {proc.returncode}"
-                )
+                raise RuntimeError(f"garbage-collect exited with code {proc.returncode}")
             output_lines.append("Garbage collection completed.")
 
         finally:

@@ -45,9 +45,7 @@ def _send(cfg: EmailSettings, message: EmailMessage) -> None:
 
     if cfg.security == "ssl":
         context = ssl.create_default_context()
-        with smtplib.SMTP_SSL(
-            cfg.host, cfg.port, timeout=timeout, context=context
-        ) as smtp:
+        with smtplib.SMTP_SSL(cfg.host, cfg.port, timeout=timeout, context=context) as smtp:
             if cfg.username:
                 smtp.login(cfg.username, cfg.password)
             smtp.send_message(message)
@@ -83,8 +81,7 @@ def send_test_email(cfg: EmailSettings) -> tuple[bool, str]:
     message["From"] = cfg.from_address
     message["To"] = ", ".join(_recipients(cfg))
     message.set_content(
-        "This is a Portalcrane email connectivity test.\n"
-        f"Sent at {datetime.now(UTC).isoformat()}."
+        f"This is a Portalcrane email connectivity test.\nSent at {datetime.now(UTC).isoformat()}."
     )
 
     try:

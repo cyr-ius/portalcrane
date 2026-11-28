@@ -196,17 +196,11 @@ def resolve_oidc_settings(settings: Settings) -> OidcAdminSettings:
         response_type=persisted.get("response_type", settings.oidc_response_type),
         scope=persisted.get("scope", settings.oidc_scope),
         oidc_only=persisted.get("oidc_only", settings.oidc_only),
-        admin_group_claim=persisted.get(
-            "admin_group_claim", settings.oidc_admin_group_claim
-        ),
+        admin_group_claim=persisted.get("admin_group_claim", settings.oidc_admin_group_claim),
         admin_group=persisted.get("admin_group", settings.oidc_admin_group),
-        user_group_claim=persisted.get(
-            "user_group_claim", settings.oidc_user_group_claim
-        ),
+        user_group_claim=persisted.get("user_group_claim", settings.oidc_user_group_claim),
         user_group=persisted.get("user_group", settings.oidc_user_group),
-        restrict_to_groups=persisted.get(
-            "restrict_to_groups", settings.oidc_restrict_to_groups
-        ),
+        restrict_to_groups=persisted.get("restrict_to_groups", settings.oidc_restrict_to_groups),
     )
 
 
@@ -280,9 +274,7 @@ async def build_public_config(settings: Settings) -> OidcPublicConfig:
 # ─── Connectivity test ────────────────────────────────────────────────────────
 
 
-async def test_oidc_connection(
-    config: OidcAdminSettings, settings: Settings
-) -> OidcTestResult:
+async def test_oidc_connection(config: OidcAdminSettings, settings: Settings) -> OidcTestResult:
     """Run a live connectivity check against the configured OIDC provider.
 
     Validates, in order:
@@ -319,9 +311,7 @@ async def test_oidc_connection(
         )
 
     # Fall back to the stored secret when the form left it empty.
-    client_secret = (
-        config.client_secret or resolve_oidc_settings(settings).client_secret
-    )
+    client_secret = config.client_secret or resolve_oidc_settings(settings).client_secret
 
     critical_ok = True
     discovery: dict[str, Any] = {}
@@ -373,10 +363,7 @@ async def test_oidc_connection(
                 OidcTestStep(
                     name="Required endpoints",
                     ok=True,
-                    detail=(
-                        "authorization, token, userinfo and jwks endpoints are "
-                        "published."
-                    ),
+                    detail=("authorization, token, userinfo and jwks endpoints are published."),
                 )
             )
 
@@ -389,8 +376,7 @@ async def test_oidc_connection(
                     name="Issuer match",
                     ok=False,
                     detail=(
-                        f"Discovery issuer '{disc_issuer}' differs from the "
-                        f"configured '{issuer}'."
+                        f"Discovery issuer '{disc_issuer}' differs from the configured '{issuer}'."
                     ),
                 )
             )
@@ -507,12 +493,7 @@ async def test_oidc_connection(
 
 def _extract_username(source: dict[str, Any]) -> str:
     """Pick the best username candidate from a userinfo/claims mapping."""
-    return (
-        source.get("preferred_username")
-        or source.get("name")
-        or source.get("email")
-        or ""
-    )
+    return source.get("preferred_username") or source.get("name") or source.get("email") or ""
 
 
 def _extract_groups(source: dict[str, Any], claim: str) -> list[str]:
@@ -611,9 +592,7 @@ async def _verify_id_token(
     elif len(key_set.keys) == 1:
         signing_key = key_set.keys[0]
     else:
-        raise jwt.InvalidTokenError(
-            "The id_token has no kid and the JWKS has many keys"
-        )
+        raise jwt.InvalidTokenError("The id_token has no kid and the JWKS has many keys")
 
     issuer = str(discovery.get("issuer", "")).rstrip("/") or configured_issuer
     claims: dict[str, Any] = jwt.decode(
@@ -696,9 +675,7 @@ async def exchange_code_for_identity(
 
         # Step 4 — fall back to id_token claims (for username and/or groups)
         if id_token and (not username or not groups):
-            claims = await _verify_id_token(
-                client, id_token, discovery, merged, normalized_issuer
-            )
+            claims = await _verify_id_token(client, id_token, discovery, merged, normalized_issuer)
             if not username:
                 username = _extract_username(claims) or claims.get("sub", "oidc-user")
             if not groups:

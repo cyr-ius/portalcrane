@@ -136,18 +136,14 @@ def resolve_vuln_config(settings: Settings) -> dict[str, Any]:
         return {
             "trivy_enabled": True,
             "vuln_scan_override": True,
-            "vuln_scan_enabled": override.get(
-                "vuln_scan_enabled", settings.vuln_scan_enabled
-            ),
+            "vuln_scan_enabled": override.get("vuln_scan_enabled", settings.vuln_scan_enabled),
             "vuln_scan_severities": override.get(
                 "vuln_scan_severities", settings.vuln_scan_severities
             ),
             "vuln_ignore_unfixed": override.get(
                 "vuln_ignore_unfixed", settings.vuln_ignore_unfixed
             ),
-            "vuln_scan_timeout": override.get(
-                "vuln_scan_timeout", settings.vuln_scan_timeout
-            ),
+            "vuln_scan_timeout": override.get("vuln_scan_timeout", settings.vuln_scan_timeout),
             "trivy_url": trivy_url,
         }
     return {
@@ -209,9 +205,7 @@ async def get_trivy_db_info() -> dict[str, Any]:
                 last_dt = datetime.fromisoformat(last.replace("Z", "+00:00"))
                 next_dt = last_dt + timedelta(hours=24)
                 info["next_update"] = next_dt.isoformat()
-                info["up_to_date"] = (
-                    datetime.now(UTC) - last_dt
-                ).total_seconds() < 86400
+                info["up_to_date"] = (datetime.now(UTC) - last_dt).total_seconds() < 86400
     except Exception as exc:
         info["error"] = str(exc)
     return info
@@ -384,9 +378,7 @@ async def trivy_raw_scan(
         if ":" in stripped:
             stripped = stripped.rsplit(":", 1)[0]
         path_candidate = Path(stripped)
-        is_oci_dir = (
-            path_candidate.is_dir() and (path_candidate / "index.json").exists()
-        )
+        is_oci_dir = path_candidate.is_dir() and (path_candidate / "index.json").exists()
         if is_oci_dir:
             image = stripped  # use the plain path for --input
 

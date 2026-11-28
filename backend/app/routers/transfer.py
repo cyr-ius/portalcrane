@@ -41,9 +41,7 @@ router = APIRouter()
 logger = logging.getLogger(__name__)
 
 
-def _resolves_to_local_registry(
-    registry_id: str | None, current_user: UserInfo
-) -> bool:
+def _resolves_to_local_registry(registry_id: str | None, current_user: UserInfo) -> bool:
     """Return True when a transfer end resolves to the embedded local registry.
 
     ``registry_id is None`` is the explicit local-registry selector. A non-None
@@ -55,9 +53,7 @@ def _resolves_to_local_registry(
     """
     if registry_id is None:
         return True
-    registry = get_registry_for_user(
-        registry_id, current_user.username, current_user.is_admin
-    )
+    registry = get_registry_for_user(registry_id, current_user.username, current_user.is_admin)
     if not registry:
         return False
     provider = resolve_provider_from_registry(registry)
@@ -111,12 +107,8 @@ async def start_transfer(
     # foreign repository path does not map to a Portalcrane folder, so scoping
     # the right to the resolved folder would collapse onto __root__.
     if not current_user.is_admin:
-        source_is_local = _resolves_to_local_registry(
-            request.source_registry_id, current_user
-        )
-        dest_is_local = _resolves_to_local_registry(
-            request.dest_registry_id, current_user
-        )
+        source_is_local = _resolves_to_local_registry(request.source_registry_id, current_user)
+        dest_is_local = _resolves_to_local_registry(request.dest_registry_id, current_user)
 
         if source_is_local:
             for img_ref in request.images:
@@ -127,9 +119,7 @@ async def start_transfer(
                 if access is not True:
                     raise HTTPException(
                         status_code=status.HTTP_403_FORBIDDEN,
-                        detail=(
-                            f"Pull permission denied for source '{img_ref.repository}'"
-                        ),
+                        detail=(f"Pull permission denied for source '{img_ref.repository}'"),
                     )
         elif not has_external_pull_access(current_user.username):
             raise HTTPException(
@@ -149,9 +139,7 @@ async def start_transfer(
                 )
                 dest_name = (override or img_ref.repository).split("/")[-1]
                 dest_path = f"{folder}/{dest_name}" if folder else dest_name
-                access = check_folder_access(
-                    current_user.username, dest_path, is_pull=False
-                )
+                access = check_folder_access(current_user.username, dest_path, is_pull=False)
                 if access is not True:
                     raise HTTPException(
                         status_code=status.HTTP_403_FORBIDDEN,

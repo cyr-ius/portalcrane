@@ -278,9 +278,7 @@ def check_folder_access(username: str, image_path: str, is_pull: bool) -> bool |
     # Effective access is the union over every group the user belongs to.
     for perm in folder.get("permissions", []):
         if perm.get("group_id") in group_ids:
-            granted = (
-                perm.get("can_pull", False) if is_pull else perm.get("can_push", False)
-            )
+            granted = perm.get("can_pull", False) if is_pull else perm.get("can_push", False)
             if granted:
                 return True
 
@@ -310,9 +308,7 @@ def has_external_pull_access(username: str) -> bool:
     group_ids = get_group_ids_for_user(username)
     for folder in _load_folders():
         for perm in folder.get("permissions", []):
-            if perm.get("group_id") in group_ids and perm.get(
-                "can_pull_external", False
-            ):
+            if perm.get("group_id") in group_ids and perm.get("can_pull_external", False):
                 return True
     return False
 
@@ -334,9 +330,7 @@ def has_external_push_access(username: str) -> bool:
     group_ids = get_group_ids_for_user(username)
     for folder in _load_folders():
         for perm in folder.get("permissions", []):
-            if perm.get("group_id") in group_ids and perm.get(
-                "can_push_external", False
-            ):
+            if perm.get("group_id") in group_ids and perm.get("can_push_external", False):
                 return True
     return False
 
@@ -393,9 +387,7 @@ async def update_folder(
             f["description"] = payload.description
             _save_folders(folders)
             return _dict_to_folder(f)
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND, detail="Folder not found"
-    )
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Folder not found")
 
 
 @router.delete("/{folder_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -413,9 +405,7 @@ async def delete_folder(
     # Locate the target folder first to check if it is __root__
     target = next((f for f in folders if f["id"] == folder_id), None)
     if target is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Folder not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Folder not found")
 
     # Guard: __root__ cannot be deleted — it is a system folder
     if target["name"] == ROOT_FOLDER_NAME:
@@ -460,9 +450,7 @@ async def set_permission(
             )
             _save_folders(folders)
             return _dict_to_folder(f)
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND, detail="Folder not found"
-    )
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Folder not found")
 
 
 @router.delete(
@@ -489,9 +477,7 @@ async def remove_permission(
                 )
             _save_folders(folders)
             return
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND, detail="Folder not found"
-    )
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Folder not found")
 
 
 @router.get("/mine", response_model=list[str])

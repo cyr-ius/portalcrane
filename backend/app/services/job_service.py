@@ -235,9 +235,7 @@ async def run_pull_pipeline(
 
             if vuln_result["blocked"]:
                 jobs_list[job_id]["status"] = JobStatus.SCAN_VULNERABLE
-                jobs_list[job_id]["message"] = (
-                    "⚠️ Vulnerabilities detected — review before pushing."
-                )
+                jobs_list[job_id]["message"] = "⚠️ Vulnerabilities detected — review before pushing."
             else:
                 jobs_list[job_id]["status"] = JobStatus.SCAN_CLEAN
                 jobs_list[job_id]["message"] = "✅ Scan clean. Ready to push."
@@ -284,14 +282,10 @@ async def run_push_pipeline(
     # could hypothetically be modified afterwards.
     if not is_admin_user(jobs_list[job_id].get("owner", ""), settings):
         full_path = f"{folder}/{target_image}" if folder else target_image
-        access = check_folder_access(
-            jobs_list[job_id].get("owner", ""), full_path, is_pull=False
-        )
+        access = check_folder_access(jobs_list[job_id].get("owner", ""), full_path, is_pull=False)
         if access is not True:
             jobs_list[job_id]["status"] = JobStatus.FAILED
-            jobs_list[job_id]["message"] = (
-                "Push denied: insufficient folder permissions"
-            )
+            jobs_list[job_id]["message"] = "Push denied: insufficient folder permissions"
             jobs_list[job_id]["error"] = "authorization"
             jobs_list[job_id]["progress"] = 100
             return
@@ -329,9 +323,7 @@ async def run_push_pipeline(
 
     skopeo_env = {**os.environ, **settings.env_proxy}
 
-    dest_tls_flag = (
-        ["--dest-tls-verify=false"] if REGISTRY_URL.startswith("http://") else []
-    )
+    dest_tls_flag = ["--dest-tls-verify=false"] if REGISTRY_URL.startswith("http://") else []
 
     try:
         skopeo_push_cmd = [

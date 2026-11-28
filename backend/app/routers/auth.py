@@ -161,9 +161,7 @@ def _load_revoked() -> set[str]:
 def _save_revoked(usernames: set[str]) -> None:
     """Persist the revoked OIDC usernames set to disk."""
     _REVOKED_OIDC_FILE.parent.mkdir(parents=True, exist_ok=True)
-    _REVOKED_OIDC_FILE.write_text(
-        json.dumps({"usernames": sorted(usernames)}, indent=2)
-    )
+    _REVOKED_OIDC_FILE.write_text(json.dumps({"usernames": sorted(usernames)}, indent=2))
 
 
 def revoke_oidc_username(username: str) -> None:
@@ -393,9 +391,7 @@ async def list_local_users(
     return result
 
 
-@router.post(
-    "/users", response_model=LocalUserPublic, status_code=status.HTTP_201_CREATED
-)
+@router.post("/users", response_model=LocalUserPublic, status_code=status.HTTP_201_CREATED)
 async def create_local_user(
     payload: CreateUserRequest,
     settings: Settings = Depends(get_settings),
@@ -529,9 +525,7 @@ async def delete_local_user(
     target = next((u for u in users if u["id"] == user_id), None)
 
     if target is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
     username = target["username"]
 

@@ -105,9 +105,7 @@ def ensure_secret_key(settings: Settings) -> None:
     key = secrets.token_hex(32)
     settings.secret_key = key
     if _write_secret_file(_SECRET_KEY_FILE, key):
-        logger.warning(
-            "Generated a new SECRET_KEY and stored it in %s.", _SECRET_KEY_FILE
-        )
+        logger.warning("Generated a new SECRET_KEY and stored it in %s.", _SECRET_KEY_FILE)
     else:
         logger.error(
             "Generated a transient SECRET_KEY — it could not be persisted, so "

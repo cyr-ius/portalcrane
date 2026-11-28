@@ -99,9 +99,7 @@ class V2Provider(BaseRegistryProvider):
     def _client(self, timeout: float | None = None) -> httpx.AsyncClient:
         """Create an authenticated async HTTP client for registry calls."""
         headers = {
-            "Accept": (
-                "application/vnd.docker.distribution.manifest.v2+json,application/json"
-            )
+            "Accept": ("application/vnd.docker.distribution.manifest.v2+json,application/json")
         }
         return httpx.AsyncClient(
             auth=self._auth,
@@ -165,8 +163,7 @@ class V2Provider(BaseRegistryProvider):
                         "reachable": True,
                         "auth_ok": True,
                         "message": (
-                            "Registry reachable — credentials accepted"
-                            " (catalog access restricted)"
+                            "Registry reachable — credentials accepted (catalog access restricted)"
                         ),
                     }
                 if cred_resp.status_code == 401:
@@ -211,9 +208,7 @@ class V2Provider(BaseRegistryProvider):
             async with httpx.AsyncClient(
                 timeout=self.probe_timeout, verify=self.verify, follow_redirects=True
             ) as client:
-                resp = await client.get(
-                    f"{self.base_url}/v2/_catalog?n=1", auth=self._auth
-                )
+                resp = await client.get(f"{self.base_url}/v2/_catalog?n=1", auth=self._auth)
             browsable = resp.status_code in (200, 401)
             logger.debug(
                 "check_catalog host=%s status=%s browsable=%s",
@@ -249,9 +244,7 @@ class V2Provider(BaseRegistryProvider):
                 resp.raise_for_status()
                 repositories: list[str] = resp.json().get("repositories", [])
         except _REGISTRY_CONNECT_ERRORS as exc:
-            logger.warning(
-                "list_repositories: registry unreachable host=%s: %s", self.host, exc
-            )
+            logger.warning("list_repositories: registry unreachable host=%s: %s", self.host, exc)
             return []
         except Exception as exc:
             logger.warning("list_repositories: error host=%s: %s", self.host, exc)
@@ -274,9 +267,7 @@ class V2Provider(BaseRegistryProvider):
             )
             return repositories
 
-        return [
-            repo for repo, tags in zip(repositories, tags_results, strict=True) if tags
-        ]
+        return [repo for repo, tags in zip(repositories, tags_results, strict=True) if tags]
 
     async def browse_tags(self, repository: str) -> list[str]:
         """List all tags for a repository via /v2/{repository}/tags/list."""
@@ -296,9 +287,7 @@ class V2Provider(BaseRegistryProvider):
             )
             return []
         except Exception as exc:
-            logger.warning(
-                "browse_tags error host=%s repo=%s: %s", self.host, repository, exc
-            )
+            logger.warning("browse_tags error host=%s repo=%s: %s", self.host, repository, exc)
             return []
 
     async def get_manifest(self, repository: str, reference: str) -> dict[str, Any]:
@@ -343,9 +332,7 @@ class V2Provider(BaseRegistryProvider):
         """Delete an image manifest by digest."""
         try:
             async with self._client(timeout=self.manifest_timeout) as client:
-                resp = await client.delete(
-                    f"{self.base_url}/v2/{repository}/manifests/{digest}"
-                )
+                resp = await client.delete(f"{self.base_url}/v2/{repository}/manifests/{digest}")
                 return resp.status_code in (200, 202)
         except Exception as exc:
             logger.warning(
@@ -388,9 +375,7 @@ class V2Provider(BaseRegistryProvider):
         """Fetch an image configuration blob."""
         try:
             async with self._client(timeout=self.timeout) as client:
-                resp = await client.get(
-                    f"{self.base_url}/v2/{repository}/blobs/{digest}"
-                )
+                resp = await client.get(f"{self.base_url}/v2/{repository}/blobs/{digest}")
                 if resp.status_code == 404:
                     return {}
                 resp.raise_for_status()
@@ -426,9 +411,7 @@ class V2Provider(BaseRegistryProvider):
         if media_type in _MANIFEST_LIST_TYPES:
             sub_manifests = manifest.get("manifests", [])
             if sub_manifests:
-                sub_manifest = await self.get_manifest(
-                    repository, sub_manifests[0]["digest"]
-                )
+                sub_manifest = await self.get_manifest(repository, sub_manifests[0]["digest"])
                 if sub_manifest:
                     manifest = sub_manifest
 
@@ -440,9 +423,7 @@ class V2Provider(BaseRegistryProvider):
         if config_digest:
             config = await self.get_image_config(repository, config_digest)
 
-        container_config: dict[str, Any] = config.get(
-            "config", config.get("container_config", {})
-        )
+        container_config: dict[str, Any] = config.get("config", config.get("container_config", {}))
 
         return {
             "name": repository,
@@ -460,9 +441,7 @@ class V2Provider(BaseRegistryProvider):
             "exposed_ports": container_config.get("ExposedPorts", {}) or {},
         }
 
-    async def add_tag(
-        self, repository: str, source_tag: str, new_tag: str
-    ) -> dict[str, Any]:
+    async def add_tag(self, repository: str, source_tag: str, new_tag: str) -> dict[str, Any]:
         """Create a new tag by copying the raw manifest of an existing tag."""
         try:
             async with self._client(timeout=self.manifest_timeout) as client:
@@ -586,9 +565,7 @@ class V2Provider(BaseRegistryProvider):
         if manifest.get("mediaType") in _MANIFEST_LIST_TYPES:
             manifests = manifest.get("manifests", [])
             if manifests:
-                sub_manifest = await self.get_manifest(
-                    repository, manifests[0]["digest"]
-                )
+                sub_manifest = await self.get_manifest(repository, manifests[0]["digest"])
                 layers = sub_manifest.get("layers", []) if sub_manifest else []
             else:
                 layers = []

@@ -164,9 +164,7 @@ def apply_proxy_to_os_environ(proxy: ProxySettings) -> None:
         return
 
     # Build effective URLs, embedding credentials when provided
-    http_url = _embed_credentials(
-        proxy.http_proxy, proxy.proxy_username, proxy.proxy_password
-    )
+    http_url = _embed_credentials(proxy.http_proxy, proxy.proxy_username, proxy.proxy_password)
     https_url = _embed_credentials(
         proxy.https_proxy or proxy.http_proxy,
         proxy.proxy_username,
@@ -355,9 +353,7 @@ class _TlsSysLogHandler(logging.handlers.SysLogHandler):
         # Use the strongly-typed (_tls_host, _tls_port) stored in __init__
         # instead of self.address whose type includes `str` (Unix path),
         # which is incompatible with socket.create_connection().
-        plain_sock = _socket.create_connection(
-            (self._tls_host, self._tls_port), timeout=timeout
-        )
+        plain_sock = _socket.create_connection((self._tls_host, self._tls_port), timeout=timeout)
         return self._ssl_context.wrap_socket(plain_sock, server_hostname=self._tls_host)
 
 

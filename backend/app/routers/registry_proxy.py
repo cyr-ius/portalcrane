@@ -63,9 +63,7 @@ def _filter_headers(headers: dict[str, str]) -> dict[str, str]:
     return {k: v for k, v in headers.items() if k.lower() not in _HOP_BY_HOP}
 
 
-def _ensure_oci_accept_for_manifests(
-    v2_path: str, method: str, headers: dict[str, str]
-) -> None:
+def _ensure_oci_accept_for_manifests(v2_path: str, method: str, headers: dict[str, str]) -> None:
     """Ensure manifest requests advertise OCI media types to the upstream registry."""
     if method not in _PULL_METHODS or "/manifests/" not in v2_path:
         return
@@ -251,9 +249,7 @@ async def _authorize_registry_proxy(
 
     if folder_result is False:
         action = "pull" if is_pull else "push"
-        return await _forbidden_response(
-            f"Folder access denied: {action} permission required"
-        )
+        return await _forbidden_response(f"Folder access denied: {action} permission required")
 
     # folder_result is None → __root__ not configured → fail-secure
     action = "pull" if is_pull else "push"
@@ -285,17 +281,13 @@ async def _proxy(request: Request, v2_path: str) -> Response:
 
     req_headers = _filter_headers(dict(request.headers))
     req_headers.pop("host", None)
-    _ensure_oci_accept_for_manifests(
-        v2_path=v2_path, method=method, headers=req_headers
-    )
+    _ensure_oci_accept_for_manifests(v2_path=v2_path, method=method, headers=req_headers)
 
     body = await request.body()
     t0 = time.monotonic()
 
     try:
-        async with httpx.AsyncClient(
-            timeout=_PROXY_TIMEOUT, follow_redirects=False
-        ) as client:
+        async with httpx.AsyncClient(timeout=_PROXY_TIMEOUT, follow_redirects=False) as client:
             upstream = await client.request(
                 method=method,
                 url=upstream_url,
