@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any, cast
 
 import httpx
-from jose import jwt as jose_jwt
+import jwt
 from pydantic import BaseModel
 
 from ..config import DATA_DIR, DEFAULT_TIMEOUT, Settings
@@ -622,7 +622,7 @@ async def exchange_code_for_identity(
 
         # Step 4 — fall back to id_token claims (for username and/or groups)
         if id_token and (not username or not groups):
-            claims = jose_jwt.get_unverified_claims(id_token)
+            claims = jwt.decode(id_token, options={"verify_signature": False})
             if not username:
                 username = _extract_username(claims) or claims.get("sub", "oidc-user")
             if not groups:

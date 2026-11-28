@@ -11,7 +11,7 @@ dependencies = [
     "packaging>=26.3",
     "passlib[bcrypt]==1.7.4",
     "pydantic-settings==2.16.2",
-    "python-jose[cryptography]==3.5.0",
+    "pyjwt>=2.15.1",
     "python-multipart==0.0.33",
 ]
 
@@ -22,7 +22,12 @@ Repository = "https://github.com/cyr-ius/portalcrane"
 Issues = "https://github.com/cyr-ius/portalcrane/issues"
 
 [dependency-groups]
-dev = ["mypy>=2.3.0", "prek>=0.4.13", "ruff>=0.16.2"]
+dev = [
+    "mypy>=2.3.0",
+    "prek>=0.4.13",
+    "pytest>=9.2.0",
+    "ruff>=0.16.2",
+]
 
 [tool.setuptools.packages.find]
 include = ["app*"]

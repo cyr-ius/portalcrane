@@ -16,8 +16,9 @@ import logging
 import time
 
 import httpx
+import jwt
 from fastapi import APIRouter, Request, Response, status
-from jose import JWTError, jwt
+from jwt import PyJWTError
 
 from ..config import REGISTRY_URL, get_settings
 from ..core.jwt import ALGORITHM, is_admin_user, is_user_disabled
@@ -117,7 +118,7 @@ def _decode_bearer_username(auth_header: str) -> str | None:
         payload = jwt.decode(token, settings.secret_key, algorithms=[ALGORITHM])
         sub = payload.get("sub")
         return str(sub) if sub is not None else None
-    except JWTError:
+    except PyJWTError:
         return None
 
 
