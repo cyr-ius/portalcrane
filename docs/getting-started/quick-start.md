@@ -6,16 +6,17 @@ dashboard, and using the registry from the Docker CLI.
 
 ## 1. Log in
 
-Retrieve the auto-generated admin password from the container logs:
+Generate the admin password with the CLI (it is printed once, on the command's
+output — never in the logs):
 
 ```bash
-docker logs portalcrane | grep -A5 "initial admin account"
+docker exec -u portalcrane portalcrane portalcrane-admin reset-password
 ```
 
 Open `http://<host>:8000` in a browser and sign in with:
 
 - **Username:** `admin`
-- **Password:** the value printed in the logs
+- **Password:** the value printed by the command
 
 You land on the [Dashboard](../features/dashboard.md), which shows image
 count, registry disk usage, and user counts at a glance.

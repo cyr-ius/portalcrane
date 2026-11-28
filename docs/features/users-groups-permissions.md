@@ -18,8 +18,9 @@ graph LR
 
 Two kinds of accounts exist:
 
-- **Built-in admin** — the `admin` account (`ADMIN_USERNAME`). Its password
-  is auto-generated and printed in the logs on first launch. It **cannot**
+- **Built-in admin** — the `admin` account (`ADMIN_USERNAME`). It has no
+  password until one is generated with `portalcrane-admin reset-password`
+  (printed once on the command's output, never in the logs). It **cannot**
   be deleted, renamed, or demoted through the UI — only its password can be
   changed.
 - **Local users** — created via **Settings → Accounts**

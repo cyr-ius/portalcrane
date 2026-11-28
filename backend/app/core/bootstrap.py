@@ -3,11 +3,12 @@ Portalcrane - Startup bootstrap
 First-launch initialization of the built-in admin credentials and the JWT
 signing secret.
 
-Admin password: a secure one-time password is generated on first launch, its
-bcrypt hash is persisted under DATA_DIR, and the plain-text password is printed
-once in the logs so the operator can perform the initial login. On every
-subsequent start the persisted hash is reused — the password is therefore *not*
-rotated across restarts and is no longer configurable through the environment.
+Admin password: it is never generated at startup nor written to the logs. The
+operator sets it with the CLI (``portalcrane-admin reset-password``, see
+app/cli.py), which generates a secure password, persists its bcrypt hash under
+DATA_DIR and prints the password on its own output. Until then the built-in
+admin account cannot log in. The password is not configurable through the
+environment.
 
 Secret key: when SECRET_KEY is left empty, a random value is generated
 and persisted under DATA_DIR so JWTs survive restarts. In the container the
@@ -20,17 +21,16 @@ ADMIN_PASSWORD or SECRET_KEY.
 """
 
 import logging
+import os
 import secrets
 import string
 from pathlib import Path
 
 from ..config import DATA_DIR, Settings
-from .security import hash_password, set_admin_password_hash
+from .security import ADMIN_HASH_FILE, hash_password, set_admin_password_hash
 
 logger = logging.getLogger(__name__)
 
-# Persisted bcrypt hash of the auto-generated admin password.
-_ADMIN_HASH_FILE = Path(f"{DATA_DIR}/admin_password.hash")
 
 # Persisted JWT signing secret (shared with the container entrypoint).
 _SECRET_KEY_FILE = Path(f"{DATA_DIR}/secret_key")
@@ -51,30 +51,21 @@ def _write_secret_file(path: Path, content: str) -> bool:
     Returns True on success, False when the filesystem rejects the write
     (e.g. a read-only volume) — the caller decides how to degrade.
     """
+    tmp = path.with_name(f".{path.name}.{secrets.token_hex(4)}.tmp")
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content)
-        path.chmod(0o600)
+        # Created with mode 0600 (never readable by others, even briefly), then
+        # renamed over *path*: a concurrent reader (a login in another worker)
+        # sees the old or the new content, never a partial file.
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w") as handle:
+            handle.write(content)
+        os.replace(tmp, path)
         return True
     except OSError as exc:
+        tmp.unlink(missing_ok=True)
         logger.error("Could not persist %s: %s", path, exc)
         return False
-
-
-def _log_generated_password(username: str, password: str) -> None:
-    """Print the one-time admin password as a prominent, hard-to-miss banner."""
-    # One log record per line: the log formatter escapes line breaks inside a
-    # message (SafeFormatter), which would print the banner on a single line.
-    banner = "=" * 72
-    for line in (
-        banner,
-        " Portalcrane — initial admin account created (first launch)",
-        f"   username : {username}",
-        f"   password : {password}",
-        " This password is shown only once. Store it now.",
-        banner,
-    ):
-        logger.warning("%s", line)
 
 
 def ensure_secret_key(settings: Settings) -> None:
@@ -113,46 +104,46 @@ def ensure_secret_key(settings: Settings) -> None:
 
 
 def ensure_admin_credentials(settings: Settings) -> None:
-    """Resolve the admin password hash, bootstrapping it on first launch.
+    """Check at startup that the built-in admin account has a password.
 
-    Precedence:
-      1. A persisted hash exists under DATA_DIR → reused as-is.
-      2. None                                  → generate, persist, log once.
-
-    The resulting bcrypt hash is handed to core/security.py so that
-    ``verify_user`` can authenticate the built-in admin. The password is never
-    read from the environment.
+    The hash itself is read from ADMIN_HASH_FILE at each login (see
+    core/security.py). When it is missing, log how to set the password with
+    the CLI: no password is generated here, so none is ever written to the
+    logs.
     """
-    # 1. Reuse a previously persisted hash (stable across restarts).
     try:
-        if _ADMIN_HASH_FILE.exists():
-            stored = _ADMIN_HASH_FILE.read_text().strip()
-            if stored:
-                set_admin_password_hash(stored)
-                logger.info("Admin password loaded from %s.", _ADMIN_HASH_FILE)
-                return
-    except OSError as exc:
-        logger.warning("Could not read persisted admin hash: %s", exc)
+        if ADMIN_HASH_FILE.read_text().strip():
+            logger.info("Admin password hash found in %s.", ADMIN_HASH_FILE)
+            return
+    except OSError:
+        pass
+    logger.warning(
+        "No password is set for the built-in admin account %r: it cannot log in. "
+        "Set one with `portalcrane-admin reset-password` "
+        "(in the container: docker exec -u portalcrane <container> portalcrane-admin "
+        "reset-password).",
+        settings.admin_username,
+    )
 
-    # 2. First launch — generate a one-time password, persist its hash, log it.
+
+def reset_admin_password() -> str | None:
+    """Generate a new password for the built-in admin account and persist it.
+
+    Returns the plain-text password, to be shown once to the operator by the
+    CLI, or None when its hash could not be written under DATA_DIR.
+    """
     password = _generate_password()
-    hashed = hash_password(password)
-    set_admin_password_hash(hashed)
-
-    if not _write_secret_file(_ADMIN_HASH_FILE, hashed):
-        logger.error(
-            "Could not persist the admin password hash — the generated password "
-            "will change on the next restart."
-        )
-
-    _log_generated_password(settings.admin_username, password)
+    if not set_admin_password(password):
+        return None
+    return password
 
 
 def set_admin_password(password: str) -> bool:
-    """Change the built-in admin password from an authenticated request.
+    """Change the built-in admin password (password change endpoint and CLI).
 
-    Hashes *password*, updates the in-memory hash so the new credential takes
-    effect immediately, and persists it under DATA_DIR so it survives restarts.
+    Hashes *password* and persists it under DATA_DIR: every worker reads it at
+    the next login, and it survives restarts. The in-memory copy only serves
+    this process when the file cannot be read.
 
     Returns True on success, False when the hash could not be persisted (e.g. a
     read-only volume) — the caller should surface this as an error rather than
@@ -160,4 +151,4 @@ def set_admin_password(password: str) -> bool:
     """
     hashed = hash_password(password)
     set_admin_password_hash(hashed)
-    return _write_secret_file(_ADMIN_HASH_FILE, hashed)
+    return _write_secret_file(ADMIN_HASH_FILE, hashed)

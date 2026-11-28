@@ -101,7 +101,7 @@ Everything persistent lives under a single directory (`DATA_DIR`, default
 
 ```text
 /var/lib/portalcrane/
-├── admin_password.hash       # bcrypt hash of the auto-generated admin password
+├── admin_password.hash       # bcrypt hash of the admin password (set by portalcrane-admin)
 ├── secret_key                # JWT signing secret (also feeds the registry's HTTP secret)
 ├── local_users.json          # local + OIDC-provisioned user accounts
 ├── groups.json               # permission groups

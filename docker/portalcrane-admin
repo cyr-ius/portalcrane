@@ -1,0 +1,4 @@
+#!/bin/sh
+# Portalcrane administration CLI (backend/app/cli.py).
+# Run it as the unprivileged user: docker exec -u portalcrane <container> portalcrane-admin --help
+cd /app && exec python -m backend.app.cli "$@"

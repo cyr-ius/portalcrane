@@ -96,6 +96,9 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
 COPY ./docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
+# Administration CLI (e.g. docker exec -u portalcrane <container> portalcrane-admin reset-password)
+COPY --chmod=755 ./docker/portalcrane-admin /usr/local/bin/portalcrane-admin
+
 # For staging pipeline (if needed)
 EXPOSE 8000
 

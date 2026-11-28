@@ -25,6 +25,14 @@ uv sync
 uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
+Set the password of the built-in `admin` account with the administration CLI
+(printed once on the command's output, applied without a restart):
+
+```bash
+cd backend
+uv run python -m app.cli reset-password
+```
+
 `uv sync` installs from `pyproject.toml` + `uv.lock` into an isolated
 virtualenv — don't use `pip install -r requirements.txt`, there is no such
 file. The backend expects the embedded registry to be reachable at

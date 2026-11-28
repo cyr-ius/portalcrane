@@ -65,18 +65,18 @@ docker run -d \
 ```
 
 No es necesario proporcionar credenciales. En el primer arranque se genera
-automáticamente una contraseña de admin segura, que se **muestra una sola vez
-en los logs del contenedor** — el usuario por defecto es `admin`:
+una contraseña de admin segura solo bajo demanda, con la CLI, y se **muestra una sola
+vez en la salida del comando** (nunca en los logs) — el usuario por defecto es `admin`:
 
 ```bash
-docker logs portalcrane | grep -A5 "initial admin account"
+docker exec -u portalcrane portalcrane portalcrane-admin reset-password
 ```
 
 Abra **http://localhost:8000** e inicie sesión con `admin` y esa contraseña.
 
 > **Nota:** montar un volumen persistente en `/var/lib/portalcrane` es obligatorio —
-> la contraseña generada y la clave secreta JWT se almacenan allí. Sin él, ambas se
-> regeneran en cada reinicio.
+> el hash de la contraseña de admin y la clave secreta JWT se almacenan allí. Sin él,
+> ambos se pierden en cada reinicio.
 
 O con Docker Compose:
 

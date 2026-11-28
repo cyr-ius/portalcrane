@@ -15,8 +15,13 @@ from ..config import DATA_DIR, Settings
 
 _USERS_FILE = Path(f"{DATA_DIR}/local_users.json")
 
-# Bcrypt hash of the built-in admin password, resolved at startup by
-# core/bootstrap.py. Never read from the environment.
+# Bcrypt hash of the built-in admin password, written by the CLI
+# (``portalcrane-admin reset-password``) and by the password change endpoint.
+# Never read from the environment.
+ADMIN_HASH_FILE = Path(f"{DATA_DIR}/admin_password.hash")
+
+# Last hash set in this process: used only when the file cannot be read
+# (e.g. a read-only volume), so that a change made here still applies.
 _admin_password_hash: str = ""
 
 
@@ -43,8 +48,17 @@ def set_admin_password_hash(hashed: str) -> None:
 
 
 def get_admin_password_hash() -> str:
-    """Return the bcrypt hash of the built-in admin password."""
-    return _admin_password_hash
+    """Return the bcrypt hash of the built-in admin password.
+
+    The hash is read from ADMIN_HASH_FILE on every call, so a password set by
+    the CLI or by another worker applies without a restart. An empty string
+    means that no admin password is set: the admin account cannot log in.
+    """
+    try:
+        stored = ADMIN_HASH_FILE.read_text().strip()
+    except OSError:
+        stored = ""
+    return stored or _admin_password_hash
 
 
 def hash_password(password: str) -> str:
@@ -81,8 +95,8 @@ def verify_user(username: str, password: str, settings: Settings) -> bool:
 
     Used by both the login endpoint and the registry proxy Basic Auth handler.
     """
-    # Primary: built-in admin — verified against the bootstrapped bcrypt hash
-    # of the auto-generated first-launch password (see core/bootstrap.py).
+    # Primary: built-in admin — verified against the bcrypt hash set by the
+    # CLI or the password change endpoint (see core/bootstrap.py).
     if username == settings.admin_username:
         return verify_password(password, get_admin_password_hash())
     # Secondary: local users stored as bcrypt hashes
