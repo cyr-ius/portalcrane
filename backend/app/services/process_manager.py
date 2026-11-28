@@ -7,7 +7,8 @@ from typing import Any, cast
 
 from ..config import DEFAULT_TIMEOUT, SUPERVISOR_SOCKET
 
-MONITORED_PROCESSES = ["registry", "trivy-db-updater", "portalcrane"]
+# Names of the programs in docker/supervisord.conf.tpl
+MONITORED_PROCESSES = ["registry", "trivy-server", "portalcrane"]
 
 
 class _UnixHTTPConnection(http.client.HTTPConnection):
