@@ -61,7 +61,9 @@
               } @else if (reg.host === "ghcr.io" || reg.host.includes("ghcr.io")) {
                 <i class="bi bi-github me-1"></i>
               } @else if (
-                reg.host === "docker.io" || reg.host === "index.docker.io" || reg.host === "registry-1.docker.io"
+                reg.host === "docker.io" ||
+                reg.host === "index.docker.io" ||
+                reg.host === "registry-1.docker.io"
               ) {
                 <span class="me-1">🐳</span>
               } @else {
@@ -176,7 +178,11 @@
 
         <!-- Page size -->
         <div class="col-auto">
-          <select class="form-select form-select-sm" [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()">
+          <select
+            class="form-select form-select-sm"
+            [(ngModel)]="pageSize"
+            (ngModelChange)="onPageSizeChange()"
+          >
             <option [value]="10">
               {{ "IMAGES.PER_PAGE" | translate: { count: 10 } }}
             </option>
@@ -321,7 +327,10 @@
                         style="font-size: 0.875rem"
                         (click)="goToDetail(image.name)"
                         [title]="
-                          (isExternalSource() ? 'IMAGES.VIEW_EXTERNAL_DETAILS' : 'IMAGES.VIEW_DETAILS') | translate
+                          (isExternalSource()
+                            ? 'IMAGES.VIEW_EXTERNAL_DETAILS'
+                            : 'IMAGES.VIEW_DETAILS'
+                          ) | translate
                         "
                       >
                         {{ image.name }}
@@ -467,7 +476,11 @@
                 style="transition: transform 0.15s"
               ></i>
               <i
-                [class]="isFolderExpanded(folder.name) ? 'bi bi-folder2-open text-primary' : 'bi bi-folder2 text-muted'"
+                [class]="
+                  isFolderExpanded(folder.name)
+                    ? 'bi bi-folder2-open text-primary'
+                    : 'bi bi-folder2 text-muted'
+                "
               ></i>
               <span class="fw-semibold small font-monospace">
                 {{ folder.name }}
@@ -507,7 +520,10 @@
                         </span>
                       }
                       @if (image.tags.length > 5) {
-                        <span class="badge bg-secondary-subtle text-muted" style="font-size: 0.65rem">
+                        <span
+                          class="badge bg-secondary-subtle text-muted"
+                          style="font-size: 0.65rem"
+                        >
                           {{ "IMAGES.MORE" | translate: { count: image.tags.length - 5 } }}
                         </span>
                       }
@@ -521,7 +537,10 @@
                       class="btn btn-sm btn-outline-primary"
                       (click)="goToDetail(image.name)"
                       [title]="
-                        (isExternalSource() ? 'IMAGES.VIEW_EXTERNAL_DETAILS' : 'IMAGES.VIEW_DETAILS') | translate
+                        (isExternalSource()
+                          ? 'IMAGES.VIEW_EXTERNAL_DETAILS'
+                          : 'IMAGES.VIEW_DETAILS'
+                        ) | translate
                       "
                     >
                       <i class="bi bi-eye"></i>
@@ -636,21 +655,30 @@
         <div class="modal-content">
           <div class="modal-header">
             @if (isExternalSource() && isGithubMode()) {
-              <h5 class="modal-title"><i class="bi bi-github me-2"></i>{{ "IMAGES.GH_PKG_DETAILS" | translate }}</h5>
+              <h5 class="modal-title">
+                <i class="bi bi-github me-2"></i>{{ "IMAGES.GH_PKG_DETAILS" | translate }}
+              </h5>
             } @else {
-              <h5 class="modal-title"><i class="bi bi-eye me-2"></i>{{ "IMAGES.IMAGE_DETAILS" | translate }}</h5>
+              <h5 class="modal-title">
+                <i class="bi bi-eye me-2"></i>{{ "IMAGES.IMAGE_DETAILS" | translate }}
+              </h5>
             }
             <button class="btn-close" (click)="viewTarget.set(null)"></button>
           </div>
           <div class="modal-body">
             <div class="mb-2 d-flex align-items-center gap-2">
               <span class="text-muted small fw-semibold">
-                {{ (isExternalSource() && isGithubMode() ? "IMAGES.PACKAGE" : "IMAGES.REPOSITORY") | translate }}:
+                {{
+                  (isExternalSource() && isGithubMode() ? "IMAGES.PACKAGE" : "IMAGES.REPOSITORY")
+                    | translate
+                }}:
               </span>
               <code class="small">{{ viewTarget()?.name }}</code>
             </div>
             <div class="mb-3">
-              <span class="text-muted small fw-semibold">{{ "IMAGES.TAGS_LABEL" | translate }} </span>
+              <span class="text-muted small fw-semibold"
+                >{{ "IMAGES.TAGS_LABEL" | translate }}
+              </span>
               <strong>{{ viewTarget()?.tag_count }}</strong>
             </div>
             <div class="d-flex flex-wrap gap-1">

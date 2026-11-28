@@ -5,12 +5,7 @@
  * is now handled by the Transfer modal in the Images section, which provides
  * a unified copy/sync experience with integrated Trivy CVE scanning.
  */
-import {
-  Component,
-  computed,
-  inject,
-  OnInit,
-} from "@angular/core";
+import { Component, computed, inject, OnInit } from "@angular/core";
 import { Router } from "@angular/router";
 import { TranslatePipe } from "@ngx-translate/core";
 import { AuthService } from "../../core/services/auth.service";

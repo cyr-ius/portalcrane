@@ -36,7 +36,9 @@
           {{ "TRANSFER.CUSTOM" | translate }}
         </span>
       } @else {
-        <span class="badge bg-secondary-subtle text-secondary d-flex align-items-center gap-1 ms-auto">
+        <span
+          class="badge bg-secondary-subtle text-secondary d-flex align-items-center gap-1 ms-auto"
+        >
           <i class="bi bi-server" style="font-size: 0.6rem"></i>
           {{ "TRANSFER.FROM_ENV" | translate }}
         </span>
@@ -147,7 +149,10 @@
                         class="btn btn-outline-secondary btn-sm"
                         type="button"
                         (click)="showProxyPassword.set(!showProxyPassword())"
-                        [title]="(showProxyPassword() ? 'NETWORK.HIDE_PASSWORD' : 'NETWORK.SHOW_PASSWORD') | translate"
+                        [title]="
+                          (showProxyPassword() ? 'NETWORK.HIDE_PASSWORD' : 'NETWORK.SHOW_PASSWORD')
+                            | translate
+                        "
                       >
                         <i
                           class="bi"
@@ -201,7 +206,9 @@
           {{ "TRANSFER.CUSTOM" | translate }}
         </span>
       } @else {
-        <span class="badge bg-secondary-subtle text-secondary d-flex align-items-center gap-1 ms-auto">
+        <span
+          class="badge bg-secondary-subtle text-secondary d-flex align-items-center gap-1 ms-auto"
+        >
           <i class="bi bi-server" style="font-size: 0.6rem"></i>
           {{ "TRANSFER.FROM_ENV" | translate }}
         </span>
@@ -396,7 +403,9 @@
                   <div class="d-flex align-items-center justify-content-between mb-2">
                     <div class="small fw-semibold">
                       <i class="bi bi-key me-1"></i>{{ "NETWORK.AUTHENTICATION" | translate }}
-                      <span class="badge bg-secondary-subtle text-secondary ms-1">RFC 6587 / RELP</span>
+                      <span class="badge bg-secondary-subtle text-secondary ms-1"
+                        >RFC 6587 / RELP</span
+                      >
                     </div>
                     <div class="form-check form-switch mb-0">
                       <input
@@ -410,7 +419,9 @@
                           })
                         "
                       />
-                      <label class="form-check-label small" for="authEnabled">{{ "NETWORK.ENABLE" | translate }}</label>
+                      <label class="form-check-label small" for="authEnabled">{{
+                        "NETWORK.ENABLE" | translate
+                      }}</label>
                     </div>
                   </div>
 
@@ -449,7 +460,10 @@
                             type="button"
                             (click)="showSyslogPassword.set(!showSyslogPassword())"
                             [title]="
-                              (showSyslogPassword() ? 'NETWORK.HIDE_PASSWORD' : 'NETWORK.SHOW_PASSWORD') | translate
+                              (showSyslogPassword()
+                                ? 'NETWORK.HIDE_PASSWORD'
+                                : 'NETWORK.SHOW_PASSWORD'
+                              ) | translate
                             "
                           >
                             <i
@@ -486,7 +500,11 @@
 
         <!-- Actions -->
         <div class="d-flex gap-2 mt-3 flex-wrap">
-          <button class="btn btn-primary btn-sm" (click)="saveSyslog()" [disabled]="saving() || !syslogForm().enabled">
+          <button
+            class="btn btn-primary btn-sm"
+            (click)="saveSyslog()"
+            [disabled]="saving() || !syslogForm().enabled"
+          >
             @if (saving()) {
               <span class="spinner-border spinner-border-sm me-1"></span>
             }
@@ -526,7 +544,9 @@
           {{ "TRANSFER.CUSTOM" | translate }}
         </span>
       } @else {
-        <span class="badge bg-secondary-subtle text-secondary d-flex align-items-center gap-1 ms-auto">
+        <span
+          class="badge bg-secondary-subtle text-secondary d-flex align-items-center gap-1 ms-auto"
+        >
           <i class="bi bi-server" style="font-size: 0.6rem"></i>
           {{ "TRANSFER.FROM_ENV" | translate }}
         </span>
@@ -716,7 +736,10 @@
                         class="btn btn-outline-secondary btn-sm"
                         type="button"
                         (click)="showEmailPassword.set(!showEmailPassword())"
-                        [title]="(showEmailPassword() ? 'NETWORK.HIDE_PASSWORD' : 'NETWORK.SHOW_PASSWORD') | translate"
+                        [title]="
+                          (showEmailPassword() ? 'NETWORK.HIDE_PASSWORD' : 'NETWORK.SHOW_PASSWORD')
+                            | translate
+                        "
                       >
                         <i
                           class="bi"
@@ -750,7 +773,11 @@
 
         <!-- Actions -->
         <div class="d-flex gap-2 mt-3 flex-wrap">
-          <button class="btn btn-primary btn-sm" (click)="saveEmail()" [disabled]="saving() || !emailForm().enabled">
+          <button
+            class="btn btn-primary btn-sm"
+            (click)="saveEmail()"
+            [disabled]="saving() || !emailForm().enabled"
+          >
             @if (saving()) {
               <span class="spinner-border spinner-border-sm me-1"></span>
             }

@@ -6,9 +6,14 @@
 } @else {
   <div class="card mb-3" [class.section-card]="compact()" [class.border-0]="!compact()">
     <!-- Header -->
-    <div class="card-header border-0 d-flex align-items-center justify-content-between" [class.pb-0]="compact()">
+    <div
+      class="card-header border-0 d-flex align-items-center justify-content-between"
+      [class.pb-0]="compact()"
+    >
       <div>
-        <h6 class="fw-semibold mb-0"><i class="bi bi-globe text-primary me-2"></i>{{ titleKey() | translate }}</h6>
+        <h6 class="fw-semibold mb-0">
+          <i class="bi bi-globe text-primary me-2"></i>{{ titleKey() | translate }}
+        </h6>
         <p class="text-muted small mt-1 mb-0">
           {{ descriptionKey() | translate }}
         </p>
@@ -32,7 +37,9 @@
           <div class="row g-2 mb-2">
             <!-- Display name -->
             <div class="col-12 col-md-6">
-              <label class="form-label small fw-semibold">{{ "EXTREG.DISPLAY_NAME" | translate }}</label>
+              <label class="form-label small fw-semibold">{{
+                "EXTREG.DISPLAY_NAME" | translate
+              }}</label>
               <input
                 type="text"
                 class="form-control form-control-sm"
@@ -43,7 +50,9 @@
 
             <!-- Known registries preset picker -->
             <div class="col-12">
-              <label class="form-label small fw-semibold">{{ "ACCOUNT.KNOWN_REGISTRIES" | translate }}</label>
+              <label class="form-label small fw-semibold">{{
+                "ACCOUNT.KNOWN_REGISTRIES" | translate
+              }}</label>
               <div class="d-flex flex-wrap gap-2 mb-2">
                 @for (preset of registryPresets(); track preset.id) {
                   <button
@@ -66,7 +75,11 @@
                     [value]="customHost()"
                     (input)="customHost.set($any($event.target).value)"
                   />
-                  <button type="button" class="btn btn-outline-primary" (click)="addCustomHostToPresets()">
+                  <button
+                    type="button"
+                    class="btn btn-outline-primary"
+                    (click)="addCustomHostToPresets()"
+                  >
                     <i class="bi bi-plus-lg me-1"></i>{{ "ACCOUNT.ADD_TO_LIST" | translate }}
                   </button>
                 </div>
@@ -75,7 +88,9 @@
 
             <!-- Registry host -->
             <div class="col-12 col-md-4">
-              <label class="form-label small fw-semibold">{{ "STAGING.REGISTRY_HOST" | translate }}</label>
+              <label class="form-label small fw-semibold">{{
+                "STAGING.REGISTRY_HOST" | translate
+              }}</label>
               <input
                 type="text"
                 class="form-control form-control-sm"
@@ -87,7 +102,11 @@
             <!-- Username -->
             <div class="col-12 col-md-4">
               <label class="form-label small fw-semibold">{{ "AUTH.USERNAME" | translate }}</label>
-              <input type="text" class="form-control form-control-sm" [formField]="registryForm.username" />
+              <input
+                type="text"
+                class="form-control form-control-sm"
+                [formField]="registryForm.username"
+              />
             </div>
 
             <!-- Password / PAT (GitHub Container Registry uses a token) -->
@@ -102,7 +121,11 @@
                   <span class="text-muted fw-normal">{{ "EXTREG.LEAVE_BLANK" | translate }}</span>
                 }
               </label>
-              <input type="password" class="form-control form-control-sm" [formField]="registryForm.password" />
+              <input
+                type="password"
+                class="form-control form-control-sm"
+                [formField]="registryForm.password"
+              />
             </div>
 
             <!-- TLS settings -->
@@ -117,7 +140,9 @@
                   [id]="'use-tls-' + uid"
                   role="switch"
                   [checked]="registryModel().use_tls"
-                  (change)="registryModel.update((m) => ({ ...m, use_tls: $any($event.target).checked }))"
+                  (change)="
+                    registryModel.update((m) => ({ ...m, use_tls: $any($event.target).checked }))
+                  "
                 />
                 <label class="form-check-label small" [for]="'use-tls-' + uid">
                   <i class="bi bi-lock me-1"></i>{{ "ACCOUNT.USE_TLS" | translate }}
@@ -136,7 +161,12 @@
                     [id]="'tls-verify-' + uid"
                     role="switch"
                     [checked]="registryModel().tls_verify"
-                    (change)="registryModel.update((m) => ({ ...m, tls_verify: $any($event.target).checked }))"
+                    (change)="
+                      registryModel.update((m) => ({
+                        ...m,
+                        tls_verify: $any($event.target).checked,
+                      }))
+                    "
                   />
                   <label class="form-check-label small" [for]="'tls-verify-' + uid">
                     <i class="bi bi-shield-lock me-1"></i>{{ "ACCOUNT.VERIFY_TLS" | translate }}
@@ -167,7 +197,9 @@
              "global" | "personal" union type in the Signal Form model -->
           @if (canChooseScope()) {
             <div class="col-12 mt-2">
-              <label class="form-label small fw-semibold">{{ "EXTREG.VISIBILITY" | translate }}</label>
+              <label class="form-label small fw-semibold">{{
+                "EXTREG.VISIBILITY" | translate
+              }}</label>
               <div class="d-flex gap-3">
                 <div class="form-check">
                   <input
@@ -232,7 +264,11 @@
               }
               {{ (editingId() ? "EXTREG.UPDATE" : "COMMON.SAVE") | translate }}
             </button>
-            <button class="btn btn-sm btn-outline-secondary" (click)="testNewConnection()" [disabled]="testingNew()">
+            <button
+              class="btn btn-sm btn-outline-secondary"
+              (click)="testNewConnection()"
+              [disabled]="testingNew()"
+            >
               @if (testingNew()) {
                 <span class="spinner-border spinner-border-sm me-1"></span>
               } @else {
@@ -267,7 +303,11 @@
             <div class="fw-semibold text-truncate" [class.small]="compact()">
               {{ reg.name }}
             </div>
-            <div class="text-muted font-monospace text-truncate" [class.x-small]="compact()" [class.small]="!compact()">
+            <div
+              class="text-muted font-monospace text-truncate"
+              [class.x-small]="compact()"
+              [class.small]="!compact()"
+            >
               {{ reg.host }}
             </div>
             <div class="d-flex flex-wrap gap-1 mt-1">
@@ -285,15 +325,25 @@
               }
               <!-- TLS badges: reflect use_tls and tls_verify state -->
               @if (!reg.use_tls) {
-                <span class="badge bg-danger-subtle text-danger" [title]="'ACCOUNT.TLS_HTTP_TITLE' | translate">
+                <span
+                  class="badge bg-danger-subtle text-danger"
+                  [title]="'ACCOUNT.TLS_HTTP_TITLE' | translate"
+                >
                   <i class="bi bi-unlock me-1"></i>HTTP
                 </span>
               } @else if (reg.tls_verify === false) {
-                <span class="badge bg-warning-subtle text-warning" [title]="'ACCOUNT.TLS_UNVERIFIED_TITLE' | translate">
-                  <i class="bi bi-shield-exclamation me-1"></i>{{ "ACCOUNT.HTTPS_UNVERIFIED" | translate }}
+                <span
+                  class="badge bg-warning-subtle text-warning"
+                  [title]="'ACCOUNT.TLS_UNVERIFIED_TITLE' | translate"
+                >
+                  <i class="bi bi-shield-exclamation me-1"></i
+                  >{{ "ACCOUNT.HTTPS_UNVERIFIED" | translate }}
                 </span>
               } @else {
-                <span class="badge bg-success-subtle text-success" [title]="'ACCOUNT.TLS_VERIFIED_TITLE' | translate">
+                <span
+                  class="badge bg-success-subtle text-success"
+                  [title]="'ACCOUNT.TLS_VERIFIED_TITLE' | translate"
+                >
                   <i class="bi bi-shield-lock me-1"></i>{{ "ACCOUNT.HTTPS_VERIFIED" | translate }}
                 </span>
               }

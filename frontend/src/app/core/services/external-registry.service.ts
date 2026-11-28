@@ -96,10 +96,7 @@ export class ExternalRegistryService {
     return this.http.post<ExternalRegistry>(`${this.REGISTRIES}`, payload);
   }
 
-  updateRegistry(
-    id: string,
-    payload: UpdateRegistryPayload,
-  ): Observable<ExternalRegistry> {
+  updateRegistry(id: string, payload: UpdateRegistryPayload): Observable<ExternalRegistry> {
     return this.http.patch<ExternalRegistry>(`${this.REGISTRIES}/${id}`, payload);
   }
 

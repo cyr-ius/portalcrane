@@ -54,11 +54,7 @@ import { FormsModule } from "@angular/forms";
 import { LOCAL_REGISTRY_SYSTEM_ID } from "../../../core/constants/registry.constants";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { formatBytes } from "../../../core/helpers/storage";
-import {
-  ImageDetail,
-  ImageInfo,
-  RegistryService,
-} from "../../../core/services/registry.service";
+import { ImageDetail, ImageInfo, RegistryService } from "../../../core/services/registry.service";
 
 @Component({
   selector: "app-image-detail-modal",
@@ -71,7 +67,7 @@ export class ImageDetailModalComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly translate = inject(TranslateService);
 
-  readonly formatBytes = formatBytes
+  readonly formatBytes = formatBytes;
 
   // ── Inputs / outputs ───────────────────────────────────────────────────────
 
@@ -165,9 +161,7 @@ export class ImageDetailModalComponent implements OnInit {
       },
       error: (err) => {
         this.detailError.set(
-          err?.error?.detail ??
-            err?.message ??
-            this.translate.instant("IMG_DETAIL.ERR_LOAD"),
+          err?.error?.detail ?? err?.message ?? this.translate.instant("IMG_DETAIL.ERR_LOAD"),
         );
         this.loadingDetail.set(false);
       },
@@ -204,16 +198,14 @@ export class ImageDetailModalComponent implements OnInit {
         this.addMessage.set(res.message);
         this.showAddForm.set(false);
         this.addNewTag.set("");
-        this.localTags.update(tags => [...tags, newT]);
+        this.localTags.update((tags) => [...tags, newT]);
         this.tagsChanged.emit();
       },
       error: (err) => {
         this.adding.set(false);
         this.addSuccess.set(false);
         this.addMessage.set(
-          err?.error?.detail ??
-            err?.message ??
-            this.translate.instant("IMG_DETAIL.ERR_ADD"),
+          err?.error?.detail ?? err?.message ?? this.translate.instant("IMG_DETAIL.ERR_ADD"),
         );
       },
     });
@@ -251,7 +243,7 @@ export class ImageDetailModalComponent implements OnInit {
         this.deleteSuccess.set(true);
         this.deleteMessage.set(res.message);
         this.deleteTarget.set(null);
-        this.localTags.update(tags => tags.filter(t => t !== tag));
+        this.localTags.update((tags) => tags.filter((t) => t !== tag));
         if (this.selectedTag() === tag) {
           this.tagDetail.set(null);
           this.selectedTag.set("");
@@ -262,9 +254,7 @@ export class ImageDetailModalComponent implements OnInit {
         this.deleting.set(false);
         this.deleteSuccess.set(false);
         this.deleteMessage.set(
-          err?.error?.detail ??
-            err?.message ??
-            this.translate.instant("IMG_DETAIL.ERR_DELETE"),
+          err?.error?.detail ?? err?.message ?? this.translate.instant("IMG_DETAIL.ERR_DELETE"),
         );
       },
     });

@@ -35,12 +35,10 @@ export class FolderService {
   readonly allowedPushFolders = this._allowedPushFolders.asReadonly();
 
   private _allowedExternalPullFolders = signal<string[]>([]);
-  readonly allowedExternalPullFolders =
-    this._allowedExternalPullFolders.asReadonly();
+  readonly allowedExternalPullFolders = this._allowedExternalPullFolders.asReadonly();
 
   private _allowedExternalPushFolders = signal<string[]>([]);
-  readonly allowedExternalPushFolders =
-    this._allowedExternalPushFolders.asReadonly();
+  readonly allowedExternalPushFolders = this._allowedExternalPushFolders.asReadonly();
 
   loadPermissions() {
     this.registry.getMyFolders().subscribe({
@@ -100,8 +98,6 @@ export class FolderService {
   }
 
   removePerm(folderId: string, groupId: string): Observable<void> {
-    return this.http.delete<void>(
-      `/api/folders/${folderId}/permissions/${groupId}`,
-    );
+    return this.http.delete<void>(`/api/folders/${folderId}/permissions/${groupId}`);
   }
 }

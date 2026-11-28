@@ -3,7 +3,9 @@
 <!-- ══════════════════════════════════════════════════════════════════════ -->
 <div class="card border-0 mb-3">
   <div class="card-header border-0">
-    <h6 class="fw-semibold mb-0"><i class="bi bi-database text-primary me-2"></i>{{ "VULN.DB_TITLE" | translate }}</h6>
+    <h6 class="fw-semibold mb-0">
+      <i class="bi bi-database text-primary me-2"></i>{{ "VULN.DB_TITLE" | translate }}
+    </h6>
   </div>
   <div class="card-body">
     @if (trivyDb()) {
@@ -34,19 +36,28 @@
           <div class="small text-muted">{{ "COMMON.STATUS" | translate }}</div>
           <div>
             @if (trivyDb()!.up_to_date) {
-              <span class="badge bg-success-subtle text-success">{{ "VULN.UP_TO_DATE" | translate }}</span>
+              <span class="badge bg-success-subtle text-success">{{
+                "VULN.UP_TO_DATE" | translate
+              }}</span>
             } @else {
-              <span class="badge bg-warning-subtle text-warning">{{ "VULN.REFRESH_RECOMMENDED" | translate }}</span>
+              <span class="badge bg-warning-subtle text-warning">{{
+                "VULN.REFRESH_RECOMMENDED" | translate
+              }}</span>
             }
           </div>
         </div>
         <div class="ms-auto">
-          <button class="btn btn-sm btn-outline-primary" (click)="updateDb()" [disabled]="updatingDb()">
+          <button
+            class="btn btn-sm btn-outline-primary"
+            (click)="updateDb()"
+            [disabled]="updatingDb()"
+          >
             @if (updatingDb()) {
               <span class="spinner-border spinner-border-sm me-1"></span>
               {{ "VULN.UPDATING" | translate }}
             } @else {
-              <i class="bi bi-arrow-clockwise me-1" [class.spin]="updatingDb()"></i>{{ "VULN.UPDATE_DB" | translate }}
+              <i class="bi bi-arrow-clockwise me-1" [class.spin]="updatingDb()"></i
+              >{{ "VULN.UPDATE_DB" | translate }}
             }
           </button>
         </div>
@@ -173,7 +184,11 @@
       <code>{{ imagePreview() || "—" }}</code>
     </div>
 
-    <button class="btn btn-primary btn-sm" (click)="runScan()" [disabled]="!imageToScan() || scanning()">
+    <button
+      class="btn btn-primary btn-sm"
+      (click)="runScan()"
+      [disabled]="!imageToScan() || scanning()"
+    >
       @if (scanning()) {
         <span class="spinner-border spinner-border-sm me-1"></span>{{ "VULN.SCANNING" | translate }}
       } @else {
@@ -190,7 +205,9 @@
           </span>
           @for (sev of allSeverities; track sev) {
             @if (getSeverityCount(sev) > 0) {
-              <span [class]="severityBadgeClass(sev)"> {{ sev }}: {{ getSeverityCount(sev) }} </span>
+              <span [class]="severityBadgeClass(sev)">
+                {{ sev }}: {{ getSeverityCount(sev) }}
+              </span>
             }
           }
           @if (scanResult()!.total === 0) {
@@ -250,13 +267,19 @@
 <div class="card border-0 mb-3">
   <div class="card-header border-0 d-flex align-items-center justify-content-between">
     <h6 class="fw-semibold mb-0">
-      <i class="bi bi-shield-exclamation text-primary me-2"></i>{{ "VULN.SCANNER_TITLE" | translate }}
+      <i class="bi bi-shield-exclamation text-primary me-2"></i
+      >{{ "VULN.SCANNER_TITLE" | translate }}
     </h6>
 
     <!-- Saving spinner: visible while PUT/DELETE /override is in-flight -->
     @if (trivySvc.saving()) {
-      <span class="badge bg-secondary-subtle text-secondary d-flex align-items-center gap-1 ms-auto me-2">
-        <span class="spinner-border spinner-border-sm" style="width: 0.65rem; height: 0.65rem"></span>
+      <span
+        class="badge bg-secondary-subtle text-secondary d-flex align-items-center gap-1 ms-auto me-2"
+      >
+        <span
+          class="spinner-border spinner-border-sm"
+          style="width: 0.65rem; height: 0.65rem"
+        ></span>
         {{ "COMMON.SAVING" | translate }}
       </span>
     }
@@ -268,7 +291,9 @@
         {{ "TRANSFER.CUSTOM" | translate }}
       </span>
     } @else {
-      <span class="badge bg-secondary-subtle text-secondary d-flex align-items-center gap-1 ms-auto">
+      <span
+        class="badge bg-secondary-subtle text-secondary d-flex align-items-center gap-1 ms-auto"
+      >
         <i class="bi bi-server" style="font-size: 0.6rem"></i>
         {{ "TRANSFER.FROM_ENV" | translate }}
       </span>
@@ -418,7 +443,9 @@
         <i class="bi bi-server me-1 text-muted"></i>
         <span class="text-muted">{{ "VULN.ENV_DEFAULTS" | translate }} </span>
         <span class="text-muted">
-          {{ (cfg.vuln_scan_enabled ? "TRANSFER.SCAN_ENABLED" : "TRANSFER.SCAN_DISABLED") | translate }}
+          {{
+            (cfg.vuln_scan_enabled ? "TRANSFER.SCAN_ENABLED" : "TRANSFER.SCAN_DISABLED") | translate
+          }}
           ·
           {{ cfg.vuln_scan_severities }} · {{ "VULN.IGNORE_UNFIXED_SHORT" | translate }}:
           {{ (cfg.vuln_ignore_unfixed ? "COMMON.YES" : "COMMON.NO") | translate }}

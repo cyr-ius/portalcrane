@@ -132,13 +132,8 @@ export class TransferService {
   // ── HTTP methods ───────────────────────────────────────────────────────────
 
   /** Start one or more transfer jobs. */
-  startTransfer(
-    request: TransferRequest,
-  ): Observable<{ job_ids: string[]; count: number }> {
-    return this.http.post<{ job_ids: string[]; count: number }>(
-      `${this.BASE}`,
-      request,
-    );
+  startTransfer(request: TransferRequest): Observable<{ job_ids: string[]; count: number }> {
+    return this.http.post<{ job_ids: string[]; count: number }>(`${this.BASE}`, request);
   }
 
   /** List all transfer jobs visible to the current user. */

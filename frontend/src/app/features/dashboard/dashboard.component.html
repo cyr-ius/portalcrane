@@ -24,7 +24,11 @@
       </div>
 
       <!-- Refresh button: spins and is disabled while refreshing() is true -->
-      <button class="btn btn-sm btn-outline-secondary" (click)="refresh()" [disabled]="refreshing()">
+      <button
+        class="btn btn-sm btn-outline-secondary"
+        (click)="refresh()"
+        [disabled]="refreshing()"
+      >
         <i class="bi bi-arrow-clockwise me-1" [class.spin]="refreshing()"></i>
       </button>
     </div>
@@ -131,7 +135,10 @@
             </div>
             <div class="text-muted small">
               @if (s.trivy_db_last_update) {
-                {{ "DASHBOARD.DB_UPDATED" | translate: { date: s.trivy_db_last_update | date: "mediumDate" } }}
+                {{
+                  "DASHBOARD.DB_UPDATED"
+                    | translate: { date: s.trivy_db_last_update | date: "mediumDate" }
+                }}
               } @else {
                 {{ "DASHBOARD.DB_NEVER_UPDATED" | translate }}
               }
@@ -170,7 +177,8 @@
                   [class.text-muted]="s.total_admins <= 5"
                 >
                   {{
-                    (s.total_admins > 1 ? "DASHBOARD.ADMINS" : "DASHBOARD.ADMIN") | translate: { count: s.total_admins }
+                    (s.total_admins > 1 ? "DASHBOARD.ADMINS" : "DASHBOARD.ADMIN")
+                      | translate: { count: s.total_admins }
                   }}
                 </span>
               </div>
@@ -208,7 +216,9 @@
                   <span class="spinner-border spinner-border-sm"></span>
                 </div>
               } @else {
-                <div [class]="ghostCount() > 0 ? 'stat-value text-warning' : 'stat-value text-success'">
+                <div
+                  [class]="ghostCount() > 0 ? 'stat-value text-warning' : 'stat-value text-success'"
+                >
                   {{ ghostCount() }}
                 </div>
               }
@@ -231,7 +241,9 @@
           <div
             class="stat-card card border-0 h-100"
             style="border-left: 3px solid transparent !important"
-            [style.border-left-color]="orphanOciCount() > 0 ? 'var(--bs-warning)' : 'var(--bs-success)'"
+            [style.border-left-color]="
+              orphanOciCount() > 0 ? 'var(--bs-warning)' : 'var(--bs-success)'
+            "
           >
             <div class="card-body">
               <div class="d-flex align-items-center justify-content-between mb-2">
@@ -254,7 +266,11 @@
                   <span class="spinner-border spinner-border-sm"></span>
                 </div>
               } @else {
-                <div [class]="orphanOciCount() > 0 ? 'stat-value text-warning' : 'stat-value text-success'">
+                <div
+                  [class]="
+                    orphanOciCount() > 0 ? 'stat-value text-warning' : 'stat-value text-success'
+                  "
+                >
                   {{ orphanOciCount() }}
                 </div>
               }
@@ -349,7 +365,8 @@
               <i class="bi bi-layers me-2"></i>{{ "DASHBOARD.BROWSE_IMAGES" | translate }}
             </a>
             <a routerLink="/staging" class="btn btn-outline-secondary btn-sm text-start">
-              <i class="bi bi-cloud-download me-2"></i>{{ "DASHBOARD.STAGING_PIPELINE" | translate }}
+              <i class="bi bi-cloud-download me-2"></i
+              >{{ "DASHBOARD.STAGING_PIPELINE" | translate }}
             </a>
             @if (authService.currentUser()?.is_admin) {
               <a routerLink="/settings" class="btn btn-outline-secondary btn-sm text-start">
@@ -368,7 +385,8 @@
           <div class="card border-0">
             <div class="card-header border-0 pb-0">
               <h6 class="fw-semibold mb-0">
-                <i class="bi bi-tools me-2 text-warning"></i>{{ "DASHBOARD.MAINTENANCE" | translate }}
+                <i class="bi bi-tools me-2 text-warning"></i
+                >{{ "DASHBOARD.MAINTENANCE" | translate }}
               </h6>
             </div>
             <div class="card-body d-flex flex-column gap-2">
@@ -441,7 +459,10 @@
                   <!-- GC timestamps -->
                   @if (gcStatus()!.finished_at) {
                     <div class="text-muted mt-1" style="font-size: 0.68rem">
-                      {{ "DASHBOARD.FINISHED" | translate: { date: gcStatus()!.finished_at | date: "medium" } }}
+                      {{
+                        "DASHBOARD.FINISHED"
+                          | translate: { date: gcStatus()!.finished_at | date: "medium" }
+                      }}
                     </div>
                   }
                 }
@@ -478,7 +499,10 @@
                 @if (ghostRepos().length > 0) {
                   <div class="d-flex flex-wrap gap-1 mt-2">
                     @for (repo of ghostRepos(); track repo) {
-                      <span class="badge bg-secondary-subtle text-secondary font-monospace" style="font-size: 0.68rem">
+                      <span
+                        class="badge bg-secondary-subtle text-secondary font-monospace"
+                        style="font-size: 0.68rem"
+                      >
                         <i class="bi bi-ghost me-1"></i>{{ repo }}
                       </span>
                     }
@@ -498,7 +522,9 @@
                       <i class="bi bi-folder-x text-warning"></i>
                       {{ "DASHBOARD.ORPHAN_OCI_STAGING" | translate }}
                       @if (orphanOciCount() > 0) {
-                        <span class="badge bg-warning-subtle text-warning">{{ orphanOciCount() }}</span>
+                        <span class="badge bg-warning-subtle text-warning">{{
+                          orphanOciCount()
+                        }}</span>
                       }
                     </div>
                     <div class="text-muted" style="font-size: 0.72rem">
@@ -531,14 +557,19 @@
                 @if (orphanOciDirs().length > 0) {
                   <div class="d-flex flex-wrap gap-1 mt-2">
                     @for (f of orphanOciDirs(); track f) {
-                      <span class="badge bg-warning-subtle text-warning font-monospace" style="font-size: 0.68rem">
-                        <i class="bi bi-folder-x me-1"></i>{{ f | slice: 0 : 20 }}{{ f.length > 20 ? "…" : "" }}
+                      <span
+                        class="badge bg-warning-subtle text-warning font-monospace"
+                        style="font-size: 0.68rem"
+                      >
+                        <i class="bi bi-folder-x me-1"></i>{{ f | slice: 0 : 20
+                        }}{{ f.length > 20 ? "…" : "" }}
                       </span>
                     }
                   </div>
                 } @else if (orphanOciChecked()) {
                   <div class="text-success small mt-1">
-                    <i class="bi bi-check-circle me-1"></i>{{ "DASHBOARD.NO_ORPHAN_OCI" | translate }}
+                    <i class="bi bi-check-circle me-1"></i
+                    >{{ "DASHBOARD.NO_ORPHAN_OCI" | translate }}
                   </div>
                 }
               </div>

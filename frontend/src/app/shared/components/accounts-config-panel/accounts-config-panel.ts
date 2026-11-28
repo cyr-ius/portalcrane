@@ -10,21 +10,11 @@
  */
 
 import { Component, inject, OnInit, signal } from "@angular/core";
-import {
-  form,
-  FormField,
-  minLength,
-  required,
-  submit,
-} from "@angular/forms/signals";
+import { form, FormField, minLength, required, submit } from "@angular/forms/signals";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { firstValueFrom } from "rxjs";
 import { Group, GroupsService } from "../../../core/services/groups.service";
-import {
-  LocalUser,
-  UpdateUser,
-  UsersService,
-} from "../../../core/services/users.service";
+import { LocalUser, UpdateUser, UsersService } from "../../../core/services/users.service";
 
 @Component({
   selector: "app-accounts-config-panel",
@@ -124,9 +114,7 @@ export class AccountsConfigPanel implements OnInit {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(
-          err?.error?.detail ?? this.translate.instant("ACCOUNTS.ERR_LOAD"),
-        );
+        this.error.set(err?.error?.detail ?? this.translate.instant("ACCOUNTS.ERR_LOAD"));
         this.loading.set(false);
       },
     });
@@ -176,9 +164,7 @@ export class AccountsConfigPanel implements OnInit {
         this.showCreateForm.set(false);
         this.creating.set(false);
       } catch (err: any) {
-        this.createError.set(
-          err?.error?.detail ?? this.translate.instant("ACCOUNTS.ERR_CREATE"),
-        );
+        this.createError.set(err?.error?.detail ?? this.translate.instant("ACCOUNTS.ERR_CREATE"));
         this.creating.set(false);
       }
     });
@@ -231,18 +217,12 @@ export class AccountsConfigPanel implements OnInit {
       }
 
       try {
-        const updated = await firstValueFrom(
-          this.usersSvc.updateUser(userId, body),
-        );
-        this.users.update((list) =>
-          list.map((u) => (u.id === userId ? updated : u)),
-        );
+        const updated = await firstValueFrom(this.usersSvc.updateUser(userId, body));
+        this.users.update((list) => list.map((u) => (u.id === userId ? updated : u)));
         this.editingId.set(null);
         this.saving.set(false);
       } catch (err: any) {
-        this.saveError.set(
-          err?.error?.detail ?? this.translate.instant("ACCOUNTS.ERR_SAVE"),
-        );
+        this.saveError.set(err?.error?.detail ?? this.translate.instant("ACCOUNTS.ERR_SAVE"));
         this.saving.set(false);
       }
     });
@@ -261,9 +241,7 @@ export class AccountsConfigPanel implements OnInit {
         this.deletingId.set(null);
       },
       error: (err) => {
-        this.error.set(
-          err?.error?.detail ?? this.translate.instant("ACCOUNTS.ERR_DELETE"),
-        );
+        this.error.set(err?.error?.detail ?? this.translate.instant("ACCOUNTS.ERR_DELETE"));
         this.deletingId.set(null);
       },
     });
@@ -279,15 +257,11 @@ export class AccountsConfigPanel implements OnInit {
     this.error.set(null);
     this.usersSvc.updateUser(user.id, { disabled: !user.disabled }).subscribe({
       next: (updated) => {
-        this.users.update((list) =>
-          list.map((u) => (u.id === user.id ? updated : u)),
-        );
+        this.users.update((list) => list.map((u) => (u.id === user.id ? updated : u)));
         this.togglingId.set(null);
       },
       error: (err) => {
-        this.error.set(
-          err?.error?.detail ?? this.translate.instant("ACCOUNTS.ERR_SAVE"),
-        );
+        this.error.set(err?.error?.detail ?? this.translate.instant("ACCOUNTS.ERR_SAVE"));
         this.togglingId.set(null);
       },
     });
@@ -315,9 +289,7 @@ export class AccountsConfigPanel implements OnInit {
     this.groupsSvc.getGroups().subscribe({
       next: (groups) => this.groups.set(groups),
       error: (err) =>
-        this.groupsError.set(
-          err?.error?.detail ?? this.translate.instant("GROUPS.ERR_LOAD"),
-        ),
+        this.groupsError.set(err?.error?.detail ?? this.translate.instant("GROUPS.ERR_LOAD")),
     });
   }
 
@@ -371,9 +343,7 @@ export class AccountsConfigPanel implements OnInit {
         this.deletingGroupId.set(null);
       },
       error: (err) => {
-        this.groupsError.set(
-          err?.error?.detail ?? this.translate.instant("GROUPS.ERR_DELETE"),
-        );
+        this.groupsError.set(err?.error?.detail ?? this.translate.instant("GROUPS.ERR_DELETE"));
         this.deletingGroupId.set(null);
       },
     });
@@ -387,16 +357,12 @@ export class AccountsConfigPanel implements OnInit {
     this.memberError.set(null);
     this.groupsSvc.addMember(groupId, username).subscribe({
       next: (updated) => {
-        this.groups.update((list) =>
-          list.map((g) => (g.id === updated.id ? updated : g)),
-        );
+        this.groups.update((list) => list.map((g) => (g.id === updated.id ? updated : g)));
         this.memberToAdd.set("");
         this.addingMember.set(false);
       },
       error: (err) => {
-        this.memberError.set(
-          err?.error?.detail ?? this.translate.instant("GROUPS.ERR_MEMBER"),
-        );
+        this.memberError.set(err?.error?.detail ?? this.translate.instant("GROUPS.ERR_MEMBER"));
         this.addingMember.set(false);
       },
     });
@@ -408,9 +374,7 @@ export class AccountsConfigPanel implements OnInit {
       next: () => {
         this.groups.update((list) =>
           list.map((g) =>
-            g.id === groupId
-              ? { ...g, members: g.members.filter((m) => m !== username) }
-              : g,
+            g.id === groupId ? { ...g, members: g.members.filter((m) => m !== username) } : g,
           ),
         );
       },

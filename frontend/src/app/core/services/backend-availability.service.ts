@@ -166,7 +166,10 @@ export class BackendAvailabilityService {
     this.pollSubscription?.unsubscribe();
 
     this.pollSubscription = interval(HEALTHY_POLL_INTERVAL_MS)
-      .pipe(startWith(0), switchMap(() => this.checkBackendHealth()))
+      .pipe(
+        startWith(0),
+        switchMap(() => this.checkBackendHealth()),
+      )
       .subscribe((isHealthy) => {
         if (!isHealthy) {
           // Guard: only act if not already in unavailable state

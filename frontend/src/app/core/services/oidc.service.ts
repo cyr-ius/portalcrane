@@ -51,9 +51,7 @@ export class OidcService {
 
     const bytes = new Uint8Array(16);
     globalThis.crypto.getRandomValues(bytes);
-    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
-      "",
-    );
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
   }
 
   /** Build the authorization URL and redirect the browser to the OIDC provider. */
@@ -78,10 +76,7 @@ export class OidcService {
   /** Exchange an authorization code for a local Portalcrane JWT. */
   exchangeCode(code: string, state: string) {
     const params = new URLSearchParams({ code, state });
-    return this.http.post<LoginResponse>(
-      `/api/oidc/callback?${params.toString()}`,
-      {},
-    );
+    return this.http.post<LoginResponse>(`/api/oidc/callback?${params.toString()}`, {});
   }
 
   // ── Admin-only endpoints ──────────────────────────────────────────────────

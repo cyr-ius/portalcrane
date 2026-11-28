@@ -50,9 +50,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const backendAvailability = inject(BackendAvailabilityService);
 
   // The auth travels in an HttpOnly cookie; ensure it is sent with API calls.
-  const authReq = req.url.includes("/api/")
-    ? req.clone({ withCredentials: true })
-    : req;
+  const authReq = req.url.includes("/api/") ? req.clone({ withCredentials: true }) : req;
 
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
@@ -74,8 +72,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       const isNetworkError = error.status === 0;
       const isGatewayError = [502, 503, 504].includes(error.status);
       const fromBackend = isBackendErrorBody(error);
-      const isBackendDownError =
-        isNetworkError || (isGatewayError && !fromBackend);
+      const isBackendDownError = isNetworkError || (isGatewayError && !fromBackend);
 
       const isApiRequest = req.url.includes("/api/");
       const isHealthCheck = req.url.includes("/api/health");

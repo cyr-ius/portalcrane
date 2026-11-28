@@ -47,22 +47,17 @@ export class JobDetailComponent {
   readonly pushableRegistries = computed<ExternalRegistry[]>(() =>
     this.externalRegistries().filter((r) => !r.system),
   );
-  readonly isAdmin = computed(
-    () => this.authService.currentUser()?.is_admin ?? false,
-  );
+  readonly isAdmin = computed(() => this.authService.currentUser()?.is_admin ?? false);
   readonly canBypassVuln = computed(
     () => this.authService.currentUser()?.can_bypass_vuln_block ?? false,
   );
-  readonly pushFolderOptions = computed(() =>
-    this.folderSvc.allowedPushFolders(),
-  );
+  readonly pushFolderOptions = computed(() => this.folderSvc.allowedPushFolders());
 
   // Coarse gate for the "External" push destination. Admins always qualify;
   // otherwise the user must hold can_push_external on at least one folder. The
   // backend enforces the precise per-folder rule at push time.
   readonly canExternalPush = computed(
-    () =>
-      this.isAdmin() || this.folderSvc.allowedExternalPushFolders().length > 0,
+    () => this.isAdmin() || this.folderSvc.allowedExternalPushFolders().length > 0,
   );
 
   /**
@@ -104,17 +99,11 @@ export class JobDetailComponent {
    * Compute the effective image name for a push to an external registry.
    * User override always takes precedence over the computed name.
    */
-  private computeExternalImageName(
-    job: StagingJob,
-    rawImg: string,
-    username: string,
-  ): string {
+  private computeExternalImageName(job: StagingJob, rawImg: string, username: string): string {
     const userOverriddenImg = this.getPushTarget(job, "img").trim();
     if (userOverriddenImg) return userOverriddenImg;
     if (!username) return rawImg;
-    const bareName = rawImg.includes("/")
-      ? rawImg.split("/").slice(1).join("/")
-      : rawImg;
+    const bareName = rawImg.includes("/") ? rawImg.split("/").slice(1).join("/") : rawImg;
     return `${username}/${bareName}`;
   }
 
@@ -144,9 +133,7 @@ export class JobDetailComponent {
 
     const regId = this.getExtRegistryId(job);
     const reg = this.externalRegistries().find((r) => r.id === regId);
-    const host = reg
-      ? reg.host
-      : this.getPushTarget(job, "ext_host") || "<registry>";
+    const host = reg ? reg.host : this.getPushTarget(job, "ext_host") || "<registry>";
     const username = reg?.username ?? "";
     const effectiveImg = this.computeExternalImageName(job, rawImg, username);
     const path = folder ? `${folder}/${effectiveImg}` : effectiveImg;
@@ -184,17 +171,11 @@ export class JobDetailComponent {
         folder: this.getPushTarget(job, "folder") || null,
         external_registry_id: isExternal ? regId : null,
         external_registry_host:
-          isExternal && !regId
-            ? this.getPushTarget(job, "ext_host") || null
-            : null,
+          isExternal && !regId ? this.getPushTarget(job, "ext_host") || null : null,
         external_registry_username:
-          isExternal && !regId
-            ? this.getPushTarget(job, "ext_user") || null
-            : null,
+          isExternal && !regId ? this.getPushTarget(job, "ext_user") || null : null,
         external_registry_password:
-          isExternal && !regId
-            ? this.getPushTarget(job, "ext_pass") || null
-            : null,
+          isExternal && !regId ? this.getPushTarget(job, "ext_pass") || null : null,
       })
       .subscribe({
         next: () => {

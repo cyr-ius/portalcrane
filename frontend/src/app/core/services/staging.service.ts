@@ -71,7 +71,6 @@ export interface OrphanOCIResult {
   total_size_human: string;
 }
 
-
 // ── Service ───────────────────────────────────────────────────────────────────
 
 @Injectable({ providedIn: "root" })
@@ -99,12 +98,8 @@ export class StagingService {
     );
   }
 
-  getDockerHubTags(
-    image: string,
-  ): Observable<{ image: string; tags: string[] }> {
-    return this.http.get<{ image: string; tags: string[] }>(
-      `${this.BASE}/dockerhub/tags/${image}`,
-    );
+  getDockerHubTags(image: string): Observable<{ image: string; tags: string[] }> {
+    return this.http.get<{ image: string; tags: string[] }>(`${this.BASE}/dockerhub/tags/${image}`);
   }
 
   // ── Orphan cleanup ────────────────────────────────────────────────────────
@@ -114,9 +109,6 @@ export class StagingService {
   }
 
   purgeOrphanOci(): Observable<{ message: string; purged: string[] }> {
-    return this.http.delete<{ message: string; purged: string[] }>(
-      `${this.SYS_BASE}/orphan-oci`,
-    );
+    return this.http.delete<{ message: string; purged: string[] }>(`${this.SYS_BASE}/orphan-oci`);
   }
-
 }

@@ -4,31 +4,20 @@
  * (local or external registry with optional folder prefix).
  *
  */
-import {
-  Component,
-  computed,
-  effect,
-  inject,
-  OnInit,
-  signal
-} from "@angular/core";
+import { Component, computed, effect, inject, OnInit, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { LOCAL_REGISTRY_SYSTEM_ID } from "../../core/constants/registry.constants";
 import { AuthService } from "../../core/services/auth.service";
 import {
   ExternalRegistry,
-  ExternalRegistryService
+  ExternalRegistryService,
 } from "../../core/services/external-registry.service";
 import { FolderService } from "../../core/services/folder.service";
 import { JobService } from "../../core/services/job.service";
-import {
-  DockerHubResult,
-  StagingService
-} from "../../core/services/staging.service";
+import { DockerHubResult, StagingService } from "../../core/services/staging.service";
 import { TrivyService } from "../../core/services/trivy.service";
 import { JobsListComponent } from "./jobs-list/jobs-list.component";
-
 
 export type PullSourceMode = "dockerhub" | "local" | "saved" | "adhoc";
 
@@ -47,7 +36,9 @@ export class StagingComponent implements OnInit {
   private translate = inject(TranslateService);
   trivySvc = inject(TrivyService);
 
-  readonly externalRegistries = computed<ExternalRegistry[]>(() => this.extRegistrySvc.externalRegistries());
+  readonly externalRegistries = computed<ExternalRegistry[]>(() =>
+    this.extRegistrySvc.externalRegistries(),
+  );
 
   searchQuery = signal("");
   searchResults = signal<DockerHubResult[]>([]);
@@ -73,9 +64,7 @@ export class StagingComponent implements OnInit {
     this.externalRegistries().filter((r) => r.owner !== "global" && !r.system),
   );
 
-  readonly isAdmin = computed(
-    () => this.authService.currentUser()?.is_admin ?? false,
-  );
+  readonly isAdmin = computed(() => this.authService.currentUser()?.is_admin ?? false);
 
   // Coarse gate for the genuinely external pull sources (Docker Hub, saved /
   // ad-hoc registries). Admins always qualify; otherwise the user must hold
@@ -117,11 +106,7 @@ export class StagingComponent implements OnInit {
     if (!img) return "";
     const prefix = img.includes("/") ? img.split("/")[0] : img;
     const allowed = this.folderSvc.allowedPullFolders();
-    if (
-      !this.isAdmin() &&
-      allowed.length > 0 &&
-      !allowed.includes(prefix)
-    ) {
+    if (!this.isAdmin() && allowed.length > 0 && !allowed.includes(prefix)) {
       return this.translate.instant("STAGING.FOLDER_WARNING", {
         folders: allowed.join(", "),
       });
@@ -129,18 +114,14 @@ export class StagingComponent implements OnInit {
     return "";
   });
 
-  readonly showDockerHubSearch = computed(
-    () => this.pullSourceMode() === "dockerhub",
-  );
+  readonly showDockerHubSearch = computed(() => this.pullSourceMode() === "dockerhub");
 
   readonly pullSourceLabel = computed(() => {
     switch (this.pullSourceMode()) {
       case "local":
         return "Local Registry";
       case "saved": {
-        const reg = this.externalRegistries().find(
-          (r) => r.id === this.pullSourceRegistryId(),
-        );
+        const reg = this.externalRegistries().find((r) => r.id === this.pullSourceRegistryId());
         return reg ? `${reg.name} (${reg.host})` : "Saved registry";
       }
       case "adhoc":
@@ -153,9 +134,7 @@ export class StagingComponent implements OnInit {
   readonly pullHostPreview = computed(() => {
     switch (this.pullSourceMode()) {
       case "saved": {
-        const reg = this.externalRegistries().find(
-          (r) => r.id === this.pullSourceRegistryId(),
-        );
+        const reg = this.externalRegistries().find((r) => r.id === this.pullSourceRegistryId());
         return reg ? `${reg.host}/` : "";
       }
       case "adhoc":
@@ -245,12 +224,9 @@ export class StagingComponent implements OnInit {
             : mode === "saved"
               ? this.pullSourceRegistryId() || null
               : null,
-        source_registry_host:
-          mode === "adhoc" ? this.pullSourceHost() || null : null,
-        source_registry_username:
-          mode === "adhoc" ? this.pullSourceUser() || null : null,
-        source_registry_password:
-          mode === "adhoc" ? this.pullSourcePass() || null : null,
+        source_registry_host: mode === "adhoc" ? this.pullSourceHost() || null : null,
+        source_registry_username: mode === "adhoc" ? this.pullSourceUser() || null : null,
+        source_registry_password: mode === "adhoc" ? this.pullSourcePass() || null : null,
 
         // Vulnerability scan overrides
         vuln_scan_enabled_override: this.trivySvc.vulnOverride()

@@ -3,23 +3,10 @@ import { HttpClient } from "@angular/common/http";
 import { computed, inject, Injectable, signal } from "@angular/core";
 import { firstValueFrom, Observable, tap } from "rxjs";
 
-export const TRIVY_SEVERITIES = [
-  "CRITICAL",
-  "HIGH",
-  "MEDIUM",
-  "LOW",
-  "UNKNOWN",
-] as const;
+export const TRIVY_SEVERITIES = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"] as const;
 export type TrivySeverity = (typeof TRIVY_SEVERITIES)[number];
 
-export const TRIVY_TIMEOUT_OPTIONS = [
-  "1m",
-  "3m",
-  "5m",
-  "10m",
-  "15m",
-  "30m",
-] as const;
+export const TRIVY_TIMEOUT_OPTIONS = ["1m", "3m", "5m", "10m", "15m", "30m"] as const;
 export type TrivyTimeoutOption = (typeof TRIVY_TIMEOUT_OPTIONS)[number];
 
 export interface TrivyDbInfo {
@@ -117,9 +104,7 @@ export class TrivyService {
   private _vulnSeverities = signal<TrivySeverity[]>(["CRITICAL", "HIGH"]);
   readonly vulnSeverities = this._vulnSeverities.asReadonly();
 
-  readonly vulnSeveritiesString = computed(() =>
-    this._vulnSeverities().join(",")
-  );
+  readonly vulnSeveritiesString = computed(() => this._vulnSeverities().join(","));
 
   /** True while a PUT/DELETE /override request is in-flight. */
   readonly saving = signal<boolean>(false);
@@ -143,9 +128,9 @@ export class TrivyService {
     // Clean up legacy localStorage keys from the old browser-only override
     LEGACY_LS_KEYS.forEach((k) => localStorage.removeItem(k));
 
-    return this.http.get<VulnConfig>(`${this.BASE}/state`).pipe(
-      tap((cfg) => this._applyConfig(cfg))
-    );
+    return this.http
+      .get<VulnConfig>(`${this.BASE}/state`)
+      .pipe(tap((cfg) => this._applyConfig(cfg)));
   }
 
   // ── Admin override setters (write-through to server) ─────────────────────
@@ -198,9 +183,7 @@ export class TrivyService {
 
   toggleVulnSeverity(sev: TrivySeverity): void {
     const current = this._vulnSeverities();
-    const next = current.includes(sev)
-      ? current.filter((s) => s !== sev)
-      : [...current, sev];
+    const next = current.includes(sev) ? current.filter((s) => s !== sev) : [...current, sev];
     if (next.length === 0) return; // never allow empty selection
     this._vulnSeverities.set(next);
     if (this._vulnOverride()) {
@@ -222,9 +205,7 @@ export class TrivyService {
       cfg.vuln_scan_severities
         .split(",")
         .map((s) => s.trim().toUpperCase())
-        .filter((s): s is TrivySeverity =>
-          (TRIVY_SEVERITIES as readonly string[]).includes(s)
-        )
+        .filter((s): s is TrivySeverity => (TRIVY_SEVERITIES as readonly string[]).includes(s)),
     );
   }
 
@@ -243,22 +224,18 @@ export class TrivyService {
   private _saveOverride(): void {
     this.saving.set(true);
     this.saveError.set(null);
-    this.http
-      .put<VulnConfig>(`${this.BASE}/override`, this._buildPayload())
-      .subscribe({
-        next: (cfg) => {
-          this._applyConfig(cfg);
-          this.saving.set(false);
-          this.saved.set(true);
-          setTimeout(() => this.saved.set(false), 3000);
-        },
-        error: (err) => {
-          this.saving.set(false);
-          this.saveError.set(
-            err?.error?.detail ?? "Failed to save override"
-          );
-        },
-      });
+    this.http.put<VulnConfig>(`${this.BASE}/override`, this._buildPayload()).subscribe({
+      next: (cfg) => {
+        this._applyConfig(cfg);
+        this.saving.set(false);
+        this.saved.set(true);
+        setTimeout(() => this.saved.set(false), 3000);
+      },
+      error: (err) => {
+        this.saving.set(false);
+        this.saveError.set(err?.error?.detail ?? "Failed to save override");
+      },
+    });
   }
 
   /** DELETE /api/trivy/override — remove global override, revert to env vars. */
@@ -274,9 +251,7 @@ export class TrivyService {
       },
       error: (err) => {
         this.saving.set(false);
-        this.saveError.set(
-          err?.error?.detail ?? "Failed to remove override"
-        );
+        this.saveError.set(err?.error?.detail ?? "Failed to remove override");
       },
     });
   }
@@ -291,10 +266,7 @@ export class TrivyService {
   /** Forces an immediate Trivy DB update. */
   async updateTrivyDb(): Promise<{ success: boolean; output: string }> {
     return firstValueFrom(
-      this.http.post<{ success: boolean; output: string }>(
-        `${this.BASE}/db/update`,
-        {}
-      )
+      this.http.post<{ success: boolean; output: string }>(`${this.BASE}/db/update`, {}),
     );
   }
 
@@ -307,15 +279,13 @@ export class TrivyService {
   async scanImage(
     image: string,
     severity: string[] = ["HIGH", "CRITICAL"],
-    ignoreUnfixed: boolean = false
+    ignoreUnfixed: boolean = false,
   ): Promise<ScanResult> {
     const params = new URLSearchParams();
     params.set("image", image);
     severity.forEach((s) => params.append("severity", s));
     if (ignoreUnfixed) params.set("ignore_unfixed", "true");
 
-    return firstValueFrom(
-      this.http.get<ScanResult>(`${this.BASE}/scan?${params.toString()}`)
-    );
+    return firstValueFrom(this.http.get<ScanResult>(`${this.BASE}/scan?${params.toString()}`));
   }
 }

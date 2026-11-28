@@ -156,7 +156,11 @@
       <!-- Response type + Scope -->
       <div class="col-md-4">
         <label class="form-label fw-semibold small">{{ "OIDC.RESPONSE_TYPE" | translate }}</label>
-        <input type="text" class="form-control font-monospace" [formField]="oidcForm.response_type" />
+        <input
+          type="text"
+          class="form-control font-monospace"
+          [formField]="oidcForm.response_type"
+        />
       </div>
       <div class="col-md-8">
         <label class="form-label fw-semibold small">{{ "OIDC.SCOPE" | translate }}</label>
@@ -167,8 +171,15 @@
       <div class="col-12">
         <hr class="my-2" />
         <div class="form-check form-switch">
-          <input class="form-check-input" type="checkbox" id="oidcOnly" [formField]="oidcForm.oidc_only" />
-          <label class="form-check-label small fw-semibold" for="oidcOnly"> {{ "OIDC.OIDC_ONLY" | translate }} </label>
+          <input
+            class="form-check-input"
+            type="checkbox"
+            id="oidcOnly"
+            [formField]="oidcForm.oidc_only"
+          />
+          <label class="form-check-label small fw-semibold" for="oidcOnly">
+            {{ "OIDC.OIDC_ONLY" | translate }}
+          </label>
         </div>
         <div class="form-text">{{ "OIDC.OIDC_ONLY_HELP" | translate }}</div>
         @if (oidcOnlyMissingAdmin()) {
@@ -310,7 +321,9 @@
 
       <!-- Admin group claim + value -->
       <div class="col-md-6">
-        <label class="form-label fw-semibold small">{{ "OIDC.ADMIN_GROUP_CLAIM" | translate }}</label>
+        <label class="form-label fw-semibold small"
+          >{{ "OIDC.ADMIN_GROUP_CLAIM" | translate }}</label
+        >
         <input
           type="text"
           class="form-control font-monospace"
@@ -342,7 +355,9 @@
 
       <!-- User group claim + value -->
       <div class="col-md-6">
-        <label class="form-label fw-semibold small">{{ "OIDC.USER_GROUP_CLAIM" | translate }}</label>
+        <label class="form-label fw-semibold small"
+          >{{ "OIDC.USER_GROUP_CLAIM" | translate }}</label
+        >
         <input
           type="text"
           class="form-control font-monospace"

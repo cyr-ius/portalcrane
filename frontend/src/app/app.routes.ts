@@ -5,9 +5,7 @@ export const routes: Routes = [
   {
     path: "auth",
     loadComponent: () =>
-      import("./features/auth/login/login.component").then(
-        (m) => m.LoginComponent,
-      ),
+      import("./features/auth/login/login.component").then((m) => m.LoginComponent),
   },
   {
     path: "auth/callback",
@@ -19,10 +17,7 @@ export const routes: Routes = [
   {
     path: "",
     canActivate: [authGuard],
-    loadComponent: () =>
-      import("./layout/layout.component").then(
-        (m) => m.LayoutComponent,
-      ),
+    loadComponent: () => import("./layout/layout.component").then((m) => m.LayoutComponent),
     children: [
       {
         path: "",
@@ -32,9 +27,7 @@ export const routes: Routes = [
       {
         path: "dashboard",
         loadComponent: () =>
-          import("./features/dashboard/dashboard.component").then(
-            (m) => m.DashboardComponent,
-          ),
+          import("./features/dashboard/dashboard.component").then((m) => m.DashboardComponent),
       },
       {
         path: "images",
@@ -46,16 +39,12 @@ export const routes: Routes = [
       {
         path: "staging",
         loadComponent: () =>
-          import("./features/staging/staging.component").then(
-            (m) => m.StagingComponent,
-          ),
+          import("./features/staging/staging.component").then((m) => m.StagingComponent),
       },
       {
         path: "settings",
         loadComponent: () =>
-          import("./features/settings/settings.component").then(
-            (m) => m.SettingsComponent,
-          ),
+          import("./features/settings/settings.component").then((m) => m.SettingsComponent),
       },
     ],
   },

@@ -85,9 +85,7 @@ export class LoginComponent implements OnInit {
         f().reset({ ...this.login });
       } catch (err: unknown) {
         const httpErr = err as { error?: { detail?: string } };
-        this.error.set(
-          httpErr.error?.detail ?? this.translate.instant("AUTH.LOGIN_FAILED"),
-        );
+        this.error.set(httpErr.error?.detail ?? this.translate.instant("AUTH.LOGIN_FAILED"));
       } finally {
         this.loading.set(false);
       }

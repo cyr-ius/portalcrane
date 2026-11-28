@@ -24,7 +24,9 @@
       <!-- ── Source registry selector card ─────────────────────────────── -->
       <div class="card border-0 mb-3">
         <div class="card-header border-0">
-          <h6 class="fw-semibold mb-0"><i class="bi bi-cloud me-2"></i>{{ "STAGING.PULL_SOURCE" | translate }}</h6>
+          <h6 class="fw-semibold mb-0">
+            <i class="bi bi-cloud me-2"></i>{{ "STAGING.PULL_SOURCE" | translate }}
+          </h6>
         </div>
         <div class="card-body">
           <!-- Mode toggle: Docker Hub / Saved registry / Ad-hoc -->
@@ -56,8 +58,10 @@
               (click)="setPullSourceMode('saved')"
               [disabled]="!canExternalPull() || externalRegistries().length === 0"
               [title]="
-                (externalRegistries().length === 0 ? 'STAGING.NO_SAVED_REGISTRIES' : 'STAGING.PULL_FROM_SAVED')
-                  | translate
+                (externalRegistries().length === 0
+                  ? 'STAGING.NO_SAVED_REGISTRIES'
+                  : 'STAGING.PULL_FROM_SAVED'
+                ) | translate
               "
             >
               <i class="bi bi-globe me-1"></i>{{ "STAGING.EXTERNAL_REGISTRIES" | translate }}
@@ -89,7 +93,12 @@
                   (input)="searchQuery.set($any($event.target).value)"
                   (keyup.enter)="onSearch()"
                 />
-                <button class="btn btn-sm btn-primary" (click)="onSearch()" [disabled]="searching()" type="button">
+                <button
+                  class="btn btn-sm btn-primary"
+                  (click)="onSearch()"
+                  [disabled]="searching()"
+                  type="button"
+                >
                   @if (searching()) {
                     <span class="spinner-border spinner-border-sm"></span>
                   } @else {
@@ -116,15 +125,22 @@
                         <div class="d-flex align-items-center gap-1 mb-0">
                           <span class="fw-semibold small text-truncate">{{ result.name }}</span>
                           @if (result.is_official) {
-                            <span class="badge bg-primary-subtle text-primary" style="font-size: 0.6rem">{{
-                              "STAGING.OFFICIAL" | translate
-                            }}</span>
+                            <span
+                              class="badge bg-primary-subtle text-primary"
+                              style="font-size: 0.6rem"
+                              >{{ "STAGING.OFFICIAL" | translate }}</span
+                            >
                           }
                         </div>
                         @if (result.description) {
                           <div
                             class="text-muted"
-                            style="font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"
+                            style="
+                              font-size: 0.72rem;
+                              white-space: nowrap;
+                              overflow: hidden;
+                              text-overflow: ellipsis;
+                            "
                           >
                             {{ result.description }}
                           </div>
@@ -198,7 +214,9 @@
           <!-- Ad-hoc registry fields -->
           @if (pullSourceMode() === "adhoc") {
             <div class="mb-3">
-              <label class="form-label small fw-semibold">{{ "STAGING.REGISTRY_HOST" | translate }}</label>
+              <label class="form-label small fw-semibold">{{
+                "STAGING.REGISTRY_HOST" | translate
+              }}</label>
               <input
                 type="text"
                 class="form-control form-control-sm font-monospace mb-2"
@@ -267,7 +285,11 @@
             <div class="col-auto" style="min-width: 160px">
               <label class="form-label small fw-semibold">{{ "STAGING.TAG" | translate }}</label>
               @if (availableTags().length > 0) {
-                <select class="form-select" [value]="pullTag()" (change)="pullTag.set($any($event.target).value)">
+                <select
+                  class="form-select"
+                  [value]="pullTag()"
+                  (change)="pullTag.set($any($event.target).value)"
+                >
                   @for (t of availableTags(); track t) {
                     <option [value]="t" [selected]="t === pullTag()">
                       {{ t }}
@@ -286,9 +308,13 @@
             </div>
 
             <!-- Active scan config summary (read-only, driven by Settings) -->
-            <div class="scan-summary d-flex align-items-center gap-2 justify-content-between flex-wrap mb-3">
+            <div
+              class="scan-summary d-flex align-items-center gap-2 justify-content-between flex-wrap mb-3"
+            >
               @let vulnOn =
-                trivySvc.vulnOverride() ? trivySvc.vulnEnabled() : (trivySvc.vulnConfig()?.vuln_scan_enabled ?? true);
+                trivySvc.vulnOverride()
+                  ? trivySvc.vulnEnabled()
+                  : (trivySvc.vulnConfig()?.vuln_scan_enabled ?? true);
               @let severities =
                 trivySvc.vulnOverride()
                   ? trivySvc.vulnSeverities()

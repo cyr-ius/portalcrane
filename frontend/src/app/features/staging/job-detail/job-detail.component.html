@@ -129,7 +129,8 @@
     <div class="mt-2 pt-2 border-top">
       @if (job()!.status === "scan_vulnerable") {
         <div class="alert alert-warning py-1 px-2 small mb-2">
-          <i class="bi bi-exclamation-triangle me-1"></i>{{ "STAGING.VULN_PUSH_BYPASS_WARNING" | translate }}
+          <i class="bi bi-exclamation-triangle me-1"></i
+          >{{ "STAGING.VULN_PUSH_BYPASS_WARNING" | translate }}
         </div>
       }
 
@@ -264,7 +265,9 @@
           />
         </div>
         <div class="col-auto" style="min-width: 90px">
-          <label class="form-label small text-muted" style="font-size: 0.7rem">{{ "STAGING.TAG" | translate }}</label>
+          <label class="form-label small text-muted" style="font-size: 0.7rem">{{
+            "STAGING.TAG" | translate
+          }}</label>
           <input
             type="text"
             class="form-control form-control-sm font-monospace"
@@ -277,7 +280,9 @@
 
       <!-- Preview + push button -->
       <div class="d-flex align-items-center gap-2 justify-content-between flex-wrap">
-        <code class="small text-muted text-truncate" style="max-width: 60%"> → {{ pushPreview(job()!) }} </code>
+        <code class="small text-muted text-truncate" style="max-width: 60%">
+          → {{ pushPreview(job()!) }}
+        </code>
         <button
           class="btn btn-sm btn-success"
           (click)="pushImage(job()!)"
@@ -286,7 +291,9 @@
             (getPushMode(job()!) === 'local' &&
               ((!isAdmin() &&
                 pushFolderOptions().length > 0 &&
-                !pushFolderOptions().includes(getPushTarget(job()!, 'folder') || job()!.folder || '')) ||
+                !pushFolderOptions().includes(
+                  getPushTarget(job()!, 'folder') || job()!.folder || ''
+                )) ||
                 (!isAdmin() && pushFolderOptions().length === 0)))
           "
           type="button"

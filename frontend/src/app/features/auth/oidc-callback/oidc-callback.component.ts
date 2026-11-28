@@ -65,9 +65,7 @@ export class OidcCallbackComponent implements OnInit {
         this.router.navigate(["/"]);
       },
       error: (err) => {
-        this.error.set(
-          err.error?.detail ?? this.translate.instant("AUTH.CB_FAILED"),
-        );
+        this.error.set(err.error?.detail ?? this.translate.instant("AUTH.CB_FAILED"));
       },
     });
   }

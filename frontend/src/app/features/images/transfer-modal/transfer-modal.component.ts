@@ -148,15 +148,11 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
 
   // ── External registries list ───────────────────────────────────────────────
 
-  readonly externalRegistries = computed<ExternalRegistry[]>(() =>
-    this.extRegSvc.userRegistries(),
-  );
+  readonly externalRegistries = computed<ExternalRegistry[]>(() => this.extRegSvc.userRegistries());
 
   // ── Computed helpers ───────────────────────────────────────────────────────
 
-  readonly isAdmin = computed(
-    () => this.authSvc.currentUser()?.is_admin ?? false,
-  );
+  readonly isAdmin = computed(() => this.authSvc.currentUser()?.is_admin ?? false);
 
   readonly pushFolders = computed(() => this.folderSvc.allowedPushFolders());
 
@@ -224,9 +220,7 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
     const reg = this.externalRegistries().find((r) => r.id === destId);
     const username = reg?.username?.trim() ?? "";
     if (username) {
-      const leaf = ref.repository.includes("/")
-        ? ref.repository.split("/").pop()!
-        : ref.repository;
+      const leaf = ref.repository.includes("/") ? ref.repository.split("/").pop()! : ref.repository;
       return `${username}/${leaf}`;
     }
     return ref.repository;
@@ -234,9 +228,7 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
 
   /** Destination registry host label used in previews ("local" for embedded). */
   private destHost(): string {
-    const reg = this.externalRegistries().find(
-      (r) => r.id === this.destRegistryId(),
-    );
+    const reg = this.externalRegistries().find((r) => r.id === this.destRegistryId());
     return reg ? reg.host : "local";
   }
 
@@ -336,8 +328,7 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
 
   isImageFullySelected(img: ImageInfo): boolean {
     return (
-      img.tags.length > 0 &&
-      img.tags.every((t) => this.selectedKeys().has(`${img.name}:${t}`))
+      img.tags.length > 0 && img.tags.every((t) => this.selectedKeys().has(`${img.name}:${t}`))
     );
   }
 
@@ -405,9 +396,7 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
 
     // null → local embedded registry (same convention as staging endpoints)
     const sourceId =
-      this.sourceRegistryId() === LOCAL_REGISTRY_SYSTEM_ID
-        ? null
-        : this.sourceRegistryId();
+      this.sourceRegistryId() === LOCAL_REGISTRY_SYSTEM_ID ? null : this.sourceRegistryId();
 
     const destId = this.destRegistryId();
     const folder = this.destFolder().trim() || null;
@@ -439,8 +428,7 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
     } catch (err: unknown) {
       const httpErr = err as { error?: { detail?: string } };
       this.transferError.set(
-        httpErr?.error?.detail ??
-          this.translate.instant("TRANSFER.ERR_START"),
+        httpErr?.error?.detail ?? this.translate.instant("TRANSFER.ERR_START"),
       );
     } finally {
       this.transferring.set(false);
@@ -456,9 +444,7 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
         this.activeJobs.set(relevant);
 
         // Stop polling once all jobs have reached a terminal status
-        const allDone = relevant.every(
-          (j) => !TRANSFER_ACTIVE_STATUSES.has(j.status),
-        );
+        const allDone = relevant.every((j) => !TRANSFER_ACTIVE_STATUSES.has(j.status));
         if (allDone && relevant.length === jobIds.length) {
           this._jobPollSub?.unsubscribe();
           this._jobPollSub = null;
@@ -469,9 +455,7 @@ export class TransferModalComponent implements OnInit, AfterViewInit, OnDestroy 
   deleteJob(jobId: string): void {
     this.transferSvc.deleteJob(jobId).subscribe({
       next: () => {
-        this.activeJobs.update((jobs) =>
-          jobs.filter((j) => j.job_id !== jobId),
-        );
+        this.activeJobs.update((jobs) => jobs.filter((j) => j.job_id !== jobId));
       },
     });
   }

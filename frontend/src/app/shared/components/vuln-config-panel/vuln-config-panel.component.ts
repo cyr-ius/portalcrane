@@ -116,17 +116,15 @@ export class VulnConfigPanelComponent implements OnInit {
 
     this.loadingTags.set(true);
     // Uses getExternalImageTags via __local__ which replaces getImageTags()
-    this.registryService
-      .getExternalImageTags(LOCAL_REGISTRY_SYSTEM_ID, image)
-      .subscribe({
-        next: (res) => {
-          const tags = res.tags ?? [];
-          this.availableTags.set(tags);
-          if (tags.length > 0) this.selectedTag.set(tags[0]);
-          this.loadingTags.set(false);
-        },
-        error: () => this.loadingTags.set(false),
-      });
+    this.registryService.getExternalImageTags(LOCAL_REGISTRY_SYSTEM_ID, image).subscribe({
+      next: (res) => {
+        const tags = res.tags ?? [];
+        this.availableTags.set(tags);
+        if (tags.length > 0) this.selectedTag.set(tags[0]);
+        this.loadingTags.set(false);
+      },
+      error: () => this.loadingTags.set(false),
+    });
   }
 
   // ── Manual image scan ─────────────────────────────────────────────────────

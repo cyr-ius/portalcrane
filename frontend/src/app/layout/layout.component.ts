@@ -24,7 +24,6 @@ import { AccountModalComponent } from "../shared/components/account-modal/accoun
 import { AppLogo } from "../shared/components/app-logo/app-logo";
 import { SessionExpiredModalComponent } from "../shared/components/session-expired-modal/session-expired-modal.component";
 
-
 // Breakpoint below which the sidebar auto-collapses (matches Bootstrap 'lg')
 const COLLAPSE_BREAKPOINT = 992;
 

@@ -78,18 +78,14 @@ export class NetworkConfigPanelComponent implements OnInit {
   showEmailPassword = signal(false);
 
   /** True when the selected protocol supports TLS. */
-  readonly tlsAvailable = computed(
-    () => this.syslogForm().protocol === "tcp+tls",
-  );
+  readonly tlsAvailable = computed(() => this.syslogForm().protocol === "tcp+tls");
 
   /**
    * RFC 6587 / RELP authentication is only meaningful over TCP connections.
    * UDP syslog has no session layer and cannot carry credentials.
    */
   readonly authAvailable = computed(
-    () =>
-      this.syslogForm().protocol === "tcp" ||
-      this.syslogForm().protocol === "tcp+tls",
+    () => this.syslogForm().protocol === "tcp" || this.syslogForm().protocol === "tcp+tls",
   );
 
   // ── Lifecycle ─────────────────────────────────────────────────────────────

@@ -8,14 +8,19 @@
         {{ "AUDIT.DESC" | translate }}
       </div>
     </div>
-    <button class="btn btn-sm btn-outline-primary" (click)="loadAuditLogs()" [disabled]="loadingAuditLogs()">
+    <button
+      class="btn btn-sm btn-outline-primary"
+      (click)="loadAuditLogs()"
+      [disabled]="loadingAuditLogs()"
+    >
       <i class="bi bi-arrow-clockwise me-1" [class.spin]="loadingAuditLogs()"></i>
     </button>
   </div>
   <div class="card-body">
     @if (loadingAuditLogs()) {
       <div class="text-center py-5 text-muted">
-        <span class="spinner-border spinner-border-sm me-2"></span>{{ "AUDIT.FETCHING" | translate }}
+        <span class="spinner-border spinner-border-sm me-2"></span
+        >{{ "AUDIT.FETCHING" | translate }}
       </div>
     } @else {
       @if (auditLogError()) {
@@ -62,7 +67,10 @@
               />
             }
           </div>
-          @for (group of displayedGroups(); track group.timestamp + group.image + group.event + $index) {
+          @for (
+            group of displayedGroups();
+            track group.timestamp + group.image + group.event + $index
+          ) {
             <details class="audit-log-item border-top px-3 py-2">
               <summary class="audit-row py-1" style="cursor: pointer; list-style: none">
                 <span class="text-muted small text-nowrap">

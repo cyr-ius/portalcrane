@@ -46,9 +46,7 @@ export class SystemService {
 
   /** Returns the runtime status of all supervised processes. */
   async getProcessStatuses(): Promise<ProcessStatus[]> {
-    return firstValueFrom(
-      this.http.get<ProcessStatus[]>(`${this.BASE}/processes`),
-    );
+    return firstValueFrom(this.http.get<ProcessStatus[]>(`${this.BASE}/processes`));
   }
 
   /** Returns the latest audit events emitted by the Audit Service. */
@@ -57,11 +55,8 @@ export class SystemService {
     params.set("limit", String(limit));
 
     const response = await firstValueFrom(
-      this.http.get<{ events: AuditEvent[] }>(
-        `${this.BASE}/audit/logs?${params.toString()}`,
-      ),
+      this.http.get<{ events: AuditEvent[] }>(`${this.BASE}/audit/logs?${params.toString()}`),
     );
     return response.events;
   }
-
 }

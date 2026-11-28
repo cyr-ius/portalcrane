@@ -14,28 +14,15 @@
  *     _refreshPending signal.
  */
 import { DatePipe, SlicePipe } from "@angular/common";
-import {
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  OnInit,
-  signal
-} from "@angular/core";
+import { Component, computed, DestroyRef, inject, OnInit, signal } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
 import { TranslatePipe } from "@ngx-translate/core";
 import { Subject, switchMap, takeWhile, timer } from "rxjs";
 import { formatBytes } from "../../core/helpers/storage";
 import { AuthService } from "../../core/services/auth.service";
-import {
-  DashboardService,
-  DashboardStats,
-} from "../../core/services/dashboard.service";
-import {
-  GCStatus,
-  RegistryService,
-} from "../../core/services/registry.service";
+import { DashboardService, DashboardStats } from "../../core/services/dashboard.service";
+import { GCStatus, RegistryService } from "../../core/services/registry.service";
 import { StagingService } from "../../core/services/staging.service";
 
 @Component({
@@ -54,7 +41,7 @@ export class DashboardComponent implements OnInit {
   stats = signal<DashboardStats | null>(null);
   loading = signal(false);
 
-  readonly formatBytes = formatBytes
+  readonly formatBytes = formatBytes;
 
   refreshing = signal(false);
   private _refreshPending = signal(0);
@@ -302,5 +289,4 @@ export class DashboardComponent implements OnInit {
     };
     return map[status] ?? "badge bg-secondary-subtle text-secondary";
   }
-
 }

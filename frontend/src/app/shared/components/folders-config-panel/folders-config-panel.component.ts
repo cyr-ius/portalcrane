@@ -131,9 +131,7 @@ export class FoldersConfigPanel implements OnInit {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(
-          err?.error?.detail ?? this.translate.instant("FOLDERS.ERR_LOAD"),
-        );
+        this.error.set(err?.error?.detail ?? this.translate.instant("FOLDERS.ERR_LOAD"));
         this.loading.set(false);
       },
     });
@@ -178,10 +176,7 @@ export class FoldersConfigPanel implements OnInit {
 
       try {
         const folder = await firstValueFrom(
-          this.folderSvc.createFolder(
-            name!.trim().toLowerCase(),
-            description?.trim() ?? "",
-          ),
+          this.folderSvc.createFolder(name!.trim().toLowerCase(), description?.trim() ?? ""),
         );
         // Insert new folder in alphabetical order (after __root__)
         this.folders.update((list) => {
@@ -197,8 +192,7 @@ export class FoldersConfigPanel implements OnInit {
       } catch (err: unknown) {
         const httpErr = err as { error?: { detail?: string } };
         this.createError.set(
-          httpErr?.error?.detail ??
-            this.translate.instant("FOLDERS.ERR_CREATE"),
+          httpErr?.error?.detail ?? this.translate.instant("FOLDERS.ERR_CREATE"),
         );
       } finally {
         this.creating.set(false);
@@ -231,9 +225,7 @@ export class FoldersConfigPanel implements OnInit {
     this.savingDesc.set(true);
     this.folderSvc.saveDesc(folderId, this.editDesc().trim()).subscribe({
       next: (updated) => {
-        this.folders.update((list) =>
-          list.map((f) => (f.id === updated.id ? updated : f)),
-        );
+        this.folders.update((list) => list.map((f) => (f.id === updated.id ? updated : f)));
         this.editingDescId.set(null);
         this.savingDesc.set(false);
       },
@@ -274,8 +266,7 @@ export class FoldersConfigPanel implements OnInit {
   /** Submit the add-permission form via Signal Forms. */
   savePerm(folderId: string): void {
     submit(this.permForm, async (f) => {
-      const { groupId, canPull, canPullExternal, canPush, canPushExternal } =
-        f().value();
+      const { groupId, canPull, canPullExternal, canPush, canPushExternal } = f().value();
       this.savingPerm.set(true);
       this.permError.set(null);
 
@@ -297,9 +288,7 @@ export class FoldersConfigPanel implements OnInit {
         f().reset({ ...this.permInit });
       } catch (err: unknown) {
         const httpErr = err as { error?: { detail?: string } };
-        this.permError.set(
-          httpErr?.error?.detail ?? this.translate.instant("FOLDERS.ERR_PERM"),
-        );
+        this.permError.set(httpErr?.error?.detail ?? this.translate.instant("FOLDERS.ERR_PERM"));
       } finally {
         this.savingPerm.set(false);
       }
@@ -317,19 +306,10 @@ export class FoldersConfigPanel implements OnInit {
     can_push_external: boolean,
   ): void {
     this.folderSvc
-      .savePerm(
-        folderId,
-        groupId,
-        can_pull,
-        can_pull_external,
-        can_push,
-        can_push_external,
-      )
+      .savePerm(folderId, groupId, can_pull, can_pull_external, can_push, can_push_external)
       .subscribe({
         next: (updated) => {
-          this.folders.update((list) =>
-            list.map((f) => (f.id === updated.id ? updated : f)),
-          );
+          this.folders.update((list) => list.map((f) => (f.id === updated.id ? updated : f)));
         },
       });
   }
@@ -344,9 +324,7 @@ export class FoldersConfigPanel implements OnInit {
             f.id === folderId
               ? {
                   ...f,
-                  permissions: f.permissions.filter(
-                    (p) => p.group_id !== groupId,
-                  ),
+                  permissions: f.permissions.filter((p) => p.group_id !== groupId),
                 }
               : f,
           ),

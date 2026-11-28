@@ -41,7 +41,9 @@
 
           <!-- Description (optional) -->
           <div class="col-md-8">
-            <label class="form-label small fw-semibold">{{ "COMMON.DESCRIPTION" | translate }}</label>
+            <label class="form-label small fw-semibold">{{
+              "COMMON.DESCRIPTION" | translate
+            }}</label>
             <input
               type="text"
               class="form-control form-control-sm"
@@ -102,7 +104,9 @@
             <!-- House icon to distinguish __root__ visually -->
             <i class="bi bi-house-door-fill text-warning"></i>
             <span class="fw-semibold">{{ "FOLDERS.ROOT_NAMESPACE" | translate }}</span>
-            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+            <span
+              class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"
+            >
               {{ "FOLDERS.SYSTEM" | translate }}
             </span>
             @if (folder.description) {
@@ -134,7 +138,11 @@
                     [value]="editDesc()"
                     (input)="editDesc.set($any($event.target).value)"
                   />
-                  <button class="btn btn-sm btn-primary" (click)="saveDesc(folder.id)" [disabled]="savingDesc()">
+                  <button
+                    class="btn btn-sm btn-primary"
+                    (click)="saveDesc(folder.id)"
+                    [disabled]="savingDesc()"
+                  >
                     @if (savingDesc()) {
                       <span class="spinner-border spinner-border-sm"></span>
                     } @else {
@@ -177,7 +185,9 @@
 
                   <div class="row g-2 align-items-end">
                     <div class="col-md-4">
-                      <label class="form-label small fw-semibold mb-1">{{ "GROUPS.GROUP" | translate }}</label>
+                      <label class="form-label small fw-semibold mb-1">{{
+                        "GROUPS.GROUP" | translate
+                      }}</label>
                       <select class="form-select form-select-sm" [formField]="permForm.groupId">
                         <option value="" disabled>
                           {{ "FOLDERS.SELECT_GROUP" | translate }}
@@ -195,7 +205,10 @@
                           [id]="'perm-pull-root-' + folder.id"
                           [formField]="permForm.canPull"
                         />
-                        <label class="form-check-label small" [htmlFor]="'perm-pull-root-' + folder.id">
+                        <label
+                          class="form-check-label small"
+                          [htmlFor]="'perm-pull-root-' + folder.id"
+                        >
                           <i class="bi bi-download me-1"></i>{{ "STAGING.PULL" | translate }}
                         </label>
                       </div>
@@ -208,8 +221,12 @@
                           [id]="'perm-pullext-root-' + folder.id"
                           [formField]="permForm.canPullExternal"
                         />
-                        <label class="form-check-label small" [htmlFor]="'perm-pullext-root-' + folder.id">
-                          <i class="bi bi-cloud-download me-1"></i>{{ "STAGING.EXTERNAL_PULL" | translate }}
+                        <label
+                          class="form-check-label small"
+                          [htmlFor]="'perm-pullext-root-' + folder.id"
+                        >
+                          <i class="bi bi-cloud-download me-1"></i
+                          >{{ "STAGING.EXTERNAL_PULL" | translate }}
                         </label>
                       </div>
                     </div>
@@ -221,7 +238,10 @@
                           [id]="'perm-push-root-' + folder.id"
                           [formField]="permForm.canPush"
                         />
-                        <label class="form-check-label small" [htmlFor]="'perm-push-root-' + folder.id">
+                        <label
+                          class="form-check-label small"
+                          [htmlFor]="'perm-push-root-' + folder.id"
+                        >
                           <i class="bi bi-upload me-1"></i>{{ "STAGING.PUSH" | translate }}
                         </label>
                       </div>
@@ -234,8 +254,12 @@
                           [id]="'perm-pushext-root-' + folder.id"
                           [formField]="permForm.canPushExternal"
                         />
-                        <label class="form-check-label small" [htmlFor]="'perm-pushext-root-' + folder.id">
-                          <i class="bi bi-cloud-upload me-1"></i>{{ "STAGING.EXTERNAL_PUSH" | translate }}
+                        <label
+                          class="form-check-label small"
+                          [htmlFor]="'perm-pushext-root-' + folder.id"
+                        >
+                          <i class="bi bi-cloud-upload me-1"></i
+                          >{{ "STAGING.EXTERNAL_PUSH" | translate }}
                         </label>
                       </div>
                     </div>
@@ -416,7 +440,11 @@
                     [value]="editDesc()"
                     (input)="editDesc.set($any($event.target).value)"
                   />
-                  <button class="btn btn-sm btn-primary" (click)="saveDesc(folder.id)" [disabled]="savingDesc()">
+                  <button
+                    class="btn btn-sm btn-primary"
+                    (click)="saveDesc(folder.id)"
+                    [disabled]="savingDesc()"
+                  >
                     @if (savingDesc()) {
                       <span class="spinner-border spinner-border-sm"></span>
                     } @else {
@@ -470,7 +498,9 @@
                   <div class="row g-2 align-items-end">
                     <!-- Group selector (formField) -->
                     <div class="col-md-4">
-                      <label class="form-label small fw-semibold mb-1">{{ "GROUPS.GROUP" | translate }}</label>
+                      <label class="form-label small fw-semibold mb-1">{{
+                        "GROUPS.GROUP" | translate
+                      }}</label>
                       <select class="form-select form-select-sm" [formField]="permForm.groupId">
                         <option value="" disabled>
                           {{ "FOLDERS.SELECT_GROUP" | translate }}
@@ -505,8 +535,12 @@
                           [id]="'perm-pullext-' + folder.id"
                           [formField]="permForm.canPullExternal"
                         />
-                        <label class="form-check-label small" [htmlFor]="'perm-pullext-' + folder.id">
-                          <i class="bi bi-cloud-download me-1"></i>{{ "STAGING.EXTERNAL_PULL" | translate }}
+                        <label
+                          class="form-check-label small"
+                          [htmlFor]="'perm-pullext-' + folder.id"
+                        >
+                          <i class="bi bi-cloud-download me-1"></i
+                          >{{ "STAGING.EXTERNAL_PULL" | translate }}
                         </label>
                       </div>
                     </div>
@@ -535,8 +569,12 @@
                           [id]="'perm-pushext-' + folder.id"
                           [formField]="permForm.canPushExternal"
                         />
-                        <label class="form-check-label small" [htmlFor]="'perm-pushext-' + folder.id">
-                          <i class="bi bi-cloud-upload me-1"></i>{{ "STAGING.EXTERNAL_PUSH" | translate }}
+                        <label
+                          class="form-check-label small"
+                          [htmlFor]="'perm-pushext-' + folder.id"
+                        >
+                          <i class="bi bi-cloud-upload me-1"></i
+                          >{{ "STAGING.EXTERNAL_PUSH" | translate }}
                         </label>
                       </div>
                     </div>

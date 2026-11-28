@@ -19,13 +19,7 @@
  */
 import { HttpClient } from "@angular/common/http";
 import { inject, Injectable, signal } from "@angular/core";
-import {
-  BehaviorSubject,
-  Observable,
-  Subscription,
-  switchMap,
-  timer,
-} from "rxjs";
+import { BehaviorSubject, Observable, Subscription, switchMap, timer } from "rxjs";
 import { VulnResult } from "./staging.service";
 
 export type JobStatus =
@@ -203,10 +197,7 @@ export class JobService {
       }
 
       // Rule 2: pushing state cleanup
-      if (
-        this._pushingJobId() === job.job_id &&
-        job.status !== "pending"
-      ) {
+      if (this._pushingJobId() === job.job_id && job.status !== "pending") {
         this._pushingJobId.set(null);
       }
 
@@ -225,9 +216,7 @@ export class JobService {
     this._jobs.update((jobs) => {
       const exists = jobs.some((j) => j.job_id === job.job_id);
       if (exists) {
-        return this.sortJobs(
-          jobs.map((j) => (j.job_id === job.job_id ? job : j)),
-        );
+        return this.sortJobs(jobs.map((j) => (j.job_id === job.job_id ? job : j)));
       }
       return this.sortJobs([job, ...jobs]);
     });
@@ -242,9 +231,7 @@ export class JobService {
     this._rePushOverrides.add(job.job_id);
 
     this._jobs.update((jobs) =>
-      jobs.map((j) =>
-        j.job_id === job.job_id ? { ...j, status: "scan_clean" as const } : j,
-      ),
+      jobs.map((j) => (j.job_id === job.job_id ? { ...j, status: "scan_clean" as const } : j)),
     );
   }
 
@@ -265,13 +252,8 @@ export class JobService {
     });
   }
 
-  pushImage(
-    options: PushOptions,
-  ): Observable<{ message: string; job_id: string }> {
-    return this.http.post<{ message: string; job_id: string }>(
-      `${this.BASE}/push`,
-      options,
-    );
+  pushImage(options: PushOptions): Observable<{ message: string; job_id: string }> {
+    return this.http.post<{ message: string; job_id: string }>(`${this.BASE}/push`, options);
   }
 
   deleteJob(jobId: string): Observable<{ message: string }> {

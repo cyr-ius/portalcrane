@@ -2,10 +2,16 @@
 <div class="card border-0 mb-3">
   <div class="card-header border-0 d-flex align-items-center gap-2">
     <div>
-      <h6 class="fw-semibold mb-0"><i class="bi bi-people text-primary me-2"></i>{{ "ACCOUNTS.TITLE" | translate }}</h6>
+      <h6 class="fw-semibold mb-0">
+        <i class="bi bi-people text-primary me-2"></i>{{ "ACCOUNTS.TITLE" | translate }}
+      </h6>
       <div class="text-muted small mt-1">{{ "ACCOUNTS.DESC" | translate }}</div>
     </div>
-    <button class="btn btn-sm btn-outline-primary ms-auto" (click)="openCreateForm()" [disabled]="showCreateForm()">
+    <button
+      class="btn btn-sm btn-outline-primary ms-auto"
+      (click)="openCreateForm()"
+      [disabled]="showCreateForm()"
+    >
       <i class="bi bi-person-plus-fill"></i>
       {{ "ACCOUNTS.ADD_USER" | translate }}
     </button>
@@ -19,7 +25,8 @@
     </div>
     } @if (loading()) {
     <div class="text-center py-5 text-muted">
-      <span class="spinner-border spinner-border-sm me-2"></span>{{ "ACCOUNTS.LOADING" | translate }}
+      <span class="spinner-border spinner-border-sm me-2"></span>{{ "ACCOUNTS.LOADING" | translate
+      }}
     </div>
 
     } @else {
@@ -29,7 +36,8 @@
     <div class="card border border-primary-subtle bg-primary-subtle bg-opacity-10 mb-4">
       <div class="card-body">
         <h6 class="fw-semibold mb-3">
-          <i class="bi bi-person-plus-fill me-2 text-primary"></i>{{ "ACCOUNTS.NEW_USER" | translate }}
+          <i class="bi bi-person-plus-fill me-2 text-primary"></i>{{ "ACCOUNTS.NEW_USER" | translate
+          }}
         </h6>
 
         @if (createError()) {
@@ -72,7 +80,11 @@
                 autocomplete="new-password"
                 [formField]="createForm.password"
               />
-              <button type="button" class="btn btn-outline-secondary" (click)="showNewPassword.set(!showNewPassword())">
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="showNewPassword.set(!showNewPassword())"
+              >
                 <i [class]="showNewPassword() ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
               </button>
             </div>
@@ -139,7 +151,11 @@
             <i class="bi bi-check-lg"></i>
             {{ "COMMON.CREATE" | translate }} }
           </button>
-          <button class="btn btn-outline-secondary btn-sm" (click)="cancelCreate()" [disabled]="creating()">
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            (click)="cancelCreate()"
+            [disabled]="creating()"
+          >
             {{ "COMMON.CANCEL" | translate }}
           </button>
         </div>
@@ -240,7 +256,8 @@
                   ) | translate
                 "
               >
-                <i class="bi bi-shield-exclamation me-1"></i>{{ "ACCOUNTS.VULN_BYPASS" | translate }}
+                <i class="bi bi-shield-exclamation me-1"></i>{{ "ACCOUNTS.VULN_BYPASS" | translate
+                }}
               </span>
               }
             </td>
@@ -275,7 +292,11 @@
                   @if (togglingId() === user.id) {
                   <span class="spinner-border spinner-border-sm"></span>
                   } @else {
-                  <i class="bi" [class.bi-check-circle]="user.disabled" [class.bi-slash-circle]="!user.disabled"></i>
+                  <i
+                    class="bi"
+                    [class.bi-check-circle]="user.disabled"
+                    [class.bi-slash-circle]="!user.disabled"
+                  ></i>
                   }
                 </button>
                 <button
@@ -321,7 +342,10 @@
                   {{ "ACCOUNTS.EDITING" | translate }}
                   <span class="font-monospace">{{ user.username }}</span>
                   @if (isOidcUser(user)) {
-                  <span class="badge bg-primary-subtle text-primary ms-2" style="font-size: 0.65rem">
+                  <span
+                    class="badge bg-primary-subtle text-primary ms-2"
+                    style="font-size: 0.65rem"
+                  >
                     <i class="bi bi-shield-lock me-1"></i>{{ "ACCOUNTS.OIDC_ACCOUNT" | translate }}
                   </span>
                   }
@@ -353,7 +377,9 @@
                   <!-- New password — hidden for OIDC accounts -->
                   @if (!isOidcUser(user)) {
                   <div class="col-md-5">
-                    <label class="form-label small mb-1">{{ "ACCOUNTS.NEW_PASSWORD" | translate }}</label>
+                    <label class="form-label small mb-1"
+                      >{{ "ACCOUNTS.NEW_PASSWORD" | translate }}</label
+                    >
                     <div class="input-group input-group-sm">
                       <span class="input-group-text"><i class="bi bi-lock"></i></span>
                       <input
@@ -425,7 +451,11 @@
                       <i class="bi bi-floppy-fill"></i>
                       } {{ "COMMON.SAVE" | translate }}
                     </button>
-                    <button class="btn btn-outline-secondary btn-sm" (click)="cancelEdit()" [disabled]="saving()">
+                    <button
+                      class="btn btn-outline-secondary btn-sm"
+                      (click)="cancelEdit()"
+                      [disabled]="saving()"
+                    >
                       {{ "COMMON.CANCEL" | translate }}
                     </button>
                   </div>
@@ -457,7 +487,11 @@
       </h6>
       <div class="text-muted small mt-1">{{ "GROUPS.DESC" | translate }}</div>
     </div>
-    <button class="btn btn-sm btn-outline-primary ms-auto" (click)="openGroupForm()" [disabled]="showGroupForm()">
+    <button
+      class="btn btn-sm btn-outline-primary ms-auto"
+      (click)="openGroupForm()"
+      [disabled]="showGroupForm()"
+    >
       <i class="bi bi-plus-lg"></i>
       {{ "GROUPS.ADD_GROUP" | translate }}
     </button>
@@ -500,7 +534,9 @@
             />
           </div>
           <div class="col-md-7">
-            <label class="form-label fw-semibold small"> {{ "COMMON.DESCRIPTION" | translate }} </label>
+            <label class="form-label fw-semibold small">
+              {{ "COMMON.DESCRIPTION" | translate }}
+            </label>
             <input
               type="text"
               class="form-control form-control-sm"
@@ -522,7 +558,11 @@
             <i class="bi bi-check-lg"></i>
             } {{ "COMMON.CREATE" | translate }}
           </button>
-          <button class="btn btn-outline-secondary btn-sm" (click)="cancelGroupForm()" [disabled]="creatingGroup()">
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            (click)="cancelGroupForm()"
+            [disabled]="creatingGroup()"
+          >
             {{ "COMMON.CANCEL" | translate }}
           </button>
         </div>
@@ -565,7 +605,9 @@
         <!-- Add-member form -->
         <div class="d-flex gap-2 align-items-end mb-3 flex-wrap">
           <div>
-            <label class="form-label small fw-semibold mb-1"> {{ "GROUPS.ADD_MEMBER" | translate }} </label>
+            <label class="form-label small fw-semibold mb-1">
+              {{ "GROUPS.ADD_MEMBER" | translate }}
+            </label>
             <select
               class="form-select form-select-sm"
               [value]="memberToAdd()"

@@ -52,7 +52,9 @@
             (click)="loginWithOidc()"
           >
             <i class="bi bi-person-badge-fill"></i>
-            {{ "AUTH.SIGN_IN_WITH" | translate: { provider: oidcConfig()?.issuer | slice: 8 : 40 } }}...
+            {{
+              "AUTH.SIGN_IN_WITH" | translate: { provider: oidcConfig()?.issuer | slice: 8 : 40 }
+            }}...
           </button>
         </div>
         @if (oidcAuthorizationUnavailable()) {
@@ -105,7 +107,11 @@
                 placeholder="••••••••"
                 autocomplete="current-password"
               />
-              <button type="button" class="btn btn-outline-secondary" (click)="showPassword.set(!showPassword())">
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="showPassword.set(!showPassword())"
+              >
                 <i [class]="showPassword() ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
               </button>
             </div>

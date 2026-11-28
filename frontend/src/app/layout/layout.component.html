@@ -119,7 +119,11 @@
                 <!-- Divider -->
                 <div class="border-top my-1 mx-1"></div>
                 <!-- Logout -->
-                <button class="theme-option text-danger" (click)="auth.logout()" [title]="'NAV.LOGOUT' | translate">
+                <button
+                  class="theme-option text-danger"
+                  (click)="auth.logout()"
+                  [title]="'NAV.LOGOUT' | translate"
+                >
                   <i class="bi bi-box-arrow-right"></i>
                 </button>
               </div>
@@ -143,7 +147,9 @@
                   {{ auth.currentUser()?.username }}
                 </div>
                 <div class="x-small text-muted">
-                  {{ (auth.currentUser()?.is_admin ? "NAV.ROLE_ADMIN" : "NAV.ROLE_USER") | translate }}
+                  {{
+                    (auth.currentUser()?.is_admin ? "NAV.ROLE_ADMIN" : "NAV.ROLE_USER") | translate
+                  }}
                 </div>
               </div>
             </div>
@@ -171,7 +177,9 @@
       (click)="toggleSidebar()"
       [title]="(sidebarCollapsed() ? 'NAV.EXPAND_SIDEBAR' : 'NAV.COLLAPSE_SIDEBAR') | translate"
     >
-      <i [class]="sidebarCollapsed() ? 'bi bi-chevron-double-right' : 'bi bi-chevron-double-left'"></i>
+      <i
+        [class]="sidebarCollapsed() ? 'bi bi-chevron-double-right' : 'bi bi-chevron-double-left'"
+      ></i>
     </button>
   </nav>
   <!-- Add inside app.component.html, at the root level -->

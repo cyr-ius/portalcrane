@@ -8,19 +8,10 @@
  * RegistryFormPanelComponent (personal scope, compact layout).
  */
 import { Component, inject, output, signal } from "@angular/core";
-import {
-  form,
-  FormField,
-  minLength,
-  required,
-  submit,
-} from "@angular/forms/signals";
+import { form, FormField, minLength, required, submit } from "@angular/forms/signals";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { AuthService } from "../../../core/services/auth.service";
-import {
-  Language,
-  LanguageService,
-} from "../../../core/services/language.service";
+import { Language, LanguageService } from "../../../core/services/language.service";
 import { Theme, ThemeService } from "../../../core/services/theme.service";
 import { PersonalTokensPanelComponent } from "../personal-tokens-panel/personal-tokens-panel.component";
 import { RegistryFormPanelComponent } from "../registry-form-panel/registry-form-panel.component";
@@ -34,12 +25,7 @@ interface PasswordFormModel {
 
 @Component({
   selector: "app-account-modal",
-  imports: [
-    PersonalTokensPanelComponent,
-    RegistryFormPanelComponent,
-    FormField,
-    TranslatePipe,
-  ],
+  imports: [PersonalTokensPanelComponent, RegistryFormPanelComponent, FormField, TranslatePipe],
   templateUrl: "./account-modal.component.html",
   styleUrl: "./account-modal.component.css",
 })
@@ -82,9 +68,7 @@ export class AccountModalComponent {
       this.passwordSuccess.set(false);
       // Cross-field check kept out of the schema for API-version portability.
       if (newPassword !== confirmPassword) {
-        this.passwordError.set(
-          this.translate.instant("ACCOUNT.PASSWORD_MISMATCH"),
-        );
+        this.passwordError.set(this.translate.instant("ACCOUNT.PASSWORD_MISMATCH"));
         return;
       }
       this.changingPassword.set(true);
@@ -95,8 +79,7 @@ export class AccountModalComponent {
       } catch (err: unknown) {
         const httpErr = err as { error?: { detail?: string } };
         this.passwordError.set(
-          httpErr?.error?.detail ??
-            this.translate.instant("ACCOUNT.PASSWORD_ERROR"),
+          httpErr?.error?.detail ?? this.translate.instant("ACCOUNT.PASSWORD_ERROR"),
         );
       } finally {
         this.changingPassword.set(false);

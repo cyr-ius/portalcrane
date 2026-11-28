@@ -27,10 +27,7 @@ export class GroupsService {
     });
   }
 
-  updateGroup(
-    groupId: string,
-    body: { name?: string; description?: string },
-  ): Observable<Group> {
+  updateGroup(groupId: string, body: { name?: string; description?: string }): Observable<Group> {
     return this.http.patch<Group>(`/api/groups/${groupId}`, body);
   }
 

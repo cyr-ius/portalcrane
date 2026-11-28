@@ -109,16 +109,11 @@ export class RegistryService {
     pageSize = 20,
     search = "",
   ): Observable<ExternalPaginatedImages> {
-    let params = new HttpParams()
-      .set("page", page)
-      .set("page_size", pageSize);
+    let params = new HttpParams().set("page", page).set("page_size", pageSize);
     if (search?.trim()) {
       params = params.set("search", search.trim());
     }
-    return this.http.get<ExternalPaginatedImages>(
-      `${this.IMAGES}/${registryId}`,
-      { params },
-    );
+    return this.http.get<ExternalPaginatedImages>(`${this.IMAGES}/${registryId}`, { params });
   }
 
   // ── Tags ────────────────────────────────────────────────────────────────
@@ -152,13 +147,8 @@ export class RegistryService {
     repository: string,
     tag: string,
   ): Observable<ImageDetail> {
-    const params = new HttpParams()
-      .set("repository", repository)
-      .set("tag", tag);
-    return this.http.get<ImageDetail>(
-      `${this.IMAGES}/${registryId}/tags/detail`,
-      { params },
-    );
+    const params = new HttpParams().set("repository", repository).set("tag", tag);
+    return this.http.get<ImageDetail>(`${this.IMAGES}/${registryId}/tags/detail`, { params });
   }
 
   /**
@@ -195,9 +185,7 @@ export class RegistryService {
     repository: string,
     tag: string,
   ): Observable<{ success: boolean; message: string }> {
-    const params = new HttpParams()
-      .set("repository", repository)
-      .set("tag", tag);
+    const params = new HttpParams().set("repository", repository).set("tag", tag);
     return this.http.delete<{ success: boolean; message: string }>(
       `${this.IMAGES}/${registryId}/tags`,
       { params },

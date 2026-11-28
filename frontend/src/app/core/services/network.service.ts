@@ -72,12 +72,8 @@ export class NetworkService {
   readonly saving = signal(false);
   readonly saved = signal(false);
   readonly error = signal<string | null>(null);
-  readonly testResult = signal<{ success: boolean; message: string } | null>(
-    null,
-  );
-  readonly emailResult = signal<{ success: boolean; message: string } | null>(
-    null,
-  );
+  readonly testResult = signal<{ success: boolean; message: string } | null>(null);
+  readonly emailResult = signal<{ success: boolean; message: string } | null>(null);
 
   // ── Load ──────────────────────────────────────────────────────────────────
 
@@ -85,9 +81,7 @@ export class NetworkService {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const cfg = await firstValueFrom(
-        this.http.get<NetworkConfig>(`${this.BASE}/config`),
-      );
+      const cfg = await firstValueFrom(this.http.get<NetworkConfig>(`${this.BASE}/config`));
       this.config.set(cfg);
     } catch {
       this.error.set("Unable to load network configuration.");
@@ -102,9 +96,7 @@ export class NetworkService {
     this.saving.set(true);
     this.error.set(null);
     try {
-      const cfg = await firstValueFrom(
-        this.http.put<NetworkConfig>(`${this.BASE}/proxy`, payload),
-      );
+      const cfg = await firstValueFrom(this.http.put<NetworkConfig>(`${this.BASE}/proxy`, payload));
       this.config.set(cfg);
       this._flashSaved();
     } catch (err: any) {
@@ -118,9 +110,7 @@ export class NetworkService {
     this.saving.set(true);
     this.error.set(null);
     try {
-      const cfg = await firstValueFrom(
-        this.http.delete<NetworkConfig>(`${this.BASE}/proxy`),
-      );
+      const cfg = await firstValueFrom(this.http.delete<NetworkConfig>(`${this.BASE}/proxy`));
       this.config.set(cfg);
       this._flashSaved();
     } catch (err: any) {
@@ -152,9 +142,7 @@ export class NetworkService {
     this.saving.set(true);
     this.error.set(null);
     try {
-      const cfg = await firstValueFrom(
-        this.http.delete<NetworkConfig>(`${this.BASE}/syslog`),
-      );
+      const cfg = await firstValueFrom(this.http.delete<NetworkConfig>(`${this.BASE}/syslog`));
       this.config.set(cfg);
       this._flashSaved();
     } catch (err: any) {
@@ -168,10 +156,7 @@ export class NetworkService {
     this.testResult.set(null);
     try {
       const result = await firstValueFrom(
-        this.http.post<{ success: boolean; message: string }>(
-          `${this.BASE}/syslog/test`,
-          {},
-        ),
+        this.http.post<{ success: boolean; message: string }>(`${this.BASE}/syslog/test`, {}),
       );
       this.testResult.set(result);
     } catch {
@@ -185,9 +170,7 @@ export class NetworkService {
     this.saving.set(true);
     this.error.set(null);
     try {
-      const cfg = await firstValueFrom(
-        this.http.put<NetworkConfig>(`${this.BASE}/email`, payload),
-      );
+      const cfg = await firstValueFrom(this.http.put<NetworkConfig>(`${this.BASE}/email`, payload));
       this.config.set(cfg);
       this._flashSaved();
     } catch (err: any) {
@@ -201,9 +184,7 @@ export class NetworkService {
     this.saving.set(true);
     this.error.set(null);
     try {
-      const cfg = await firstValueFrom(
-        this.http.delete<NetworkConfig>(`${this.BASE}/email`),
-      );
+      const cfg = await firstValueFrom(this.http.delete<NetworkConfig>(`${this.BASE}/email`));
       this.config.set(cfg);
       this._flashSaved();
     } catch (err: any) {
@@ -217,10 +198,7 @@ export class NetworkService {
     this.emailResult.set(null);
     try {
       const result = await firstValueFrom(
-        this.http.post<{ success: boolean; message: string }>(
-          `${this.BASE}/email/test`,
-          {},
-        ),
+        this.http.post<{ success: boolean; message: string }>(`${this.BASE}/email/test`, {}),
       );
       this.emailResult.set(result);
     } catch {
@@ -232,10 +210,7 @@ export class NetworkService {
     this.emailResult.set(null);
     try {
       const result = await firstValueFrom(
-        this.http.post<{ success: boolean; message: string }>(
-          `${this.BASE}/email/send`,
-          {},
-        ),
+        this.http.post<{ success: boolean; message: string }>(`${this.BASE}/email/send`, {}),
       );
       this.emailResult.set(result);
     } catch {

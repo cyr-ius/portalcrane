@@ -96,9 +96,7 @@ export class PersonalTokensPanelComponent implements OnInit {
         this.loading.set(false);
       },
       error: (err) => {
-        this.listError.set(
-          err?.error?.detail ?? this.translate.instant("TOKENS.ERR_LOAD"),
-        );
+        this.listError.set(err?.error?.detail ?? this.translate.instant("TOKENS.ERR_LOAD"));
         this.loading.set(false);
       },
     });
@@ -157,10 +155,7 @@ export class PersonalTokensPanelComponent implements OnInit {
         f().reset({ ...this.tokenInit });
       } catch (err: unknown) {
         const httpErr = err as { error?: { detail?: string } };
-        this.createError.set(
-          httpErr?.error?.detail ??
-            this.translate.instant("TOKENS.ERR_CREATE"),
-        );
+        this.createError.set(httpErr?.error?.detail ?? this.translate.instant("TOKENS.ERR_CREATE"));
       } finally {
         this.creating.set(false);
       }
@@ -198,9 +193,7 @@ export class PersonalTokensPanelComponent implements OnInit {
         }
       },
       error: (err) => {
-        this.listError.set(
-          err?.error?.detail ?? this.translate.instant("TOKENS.ERR_REVOKE"),
-        );
+        this.listError.set(err?.error?.detail ?? this.translate.instant("TOKENS.ERR_REVOKE"));
         this.revokingId.set(null);
       },
     });

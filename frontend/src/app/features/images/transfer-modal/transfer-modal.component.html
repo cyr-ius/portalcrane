@@ -2,14 +2,20 @@
 <!-- Cross-registry image transfer with integrated Trivy scan (server policy). -->
 <!-- The vulnerability scan section has been removed: the server policy from   -->
 <!-- Settings → Vulnerabilities is always applied, no per-transfer override.   -->
-<div class="modal fade show d-block" tabindex="-1" style="background: rgba(0, 0, 0, 0.45)" (click)="close()">
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  style="background: rgba(0, 0, 0, 0.45)"
+  (click)="close()"
+>
   <div class="modal-dialog modal-xl modal-dialog-scrollable" (click)="$event.stopPropagation()">
     <div class="modal-content border-0 shadow-lg">
       <!-- ── Header ──────────────────────────────────────────────────────── -->
       <div class="modal-header border-0 pb-0">
         <div>
           <h5 class="modal-title fw-semibold">
-            <i class="bi bi-arrow-left-right me-2 text-primary"></i>{{ "TRANSFER.TITLE" | translate }}
+            <i class="bi bi-arrow-left-right me-2 text-primary"></i
+            >{{ "TRANSFER.TITLE" | translate }}
           </h5>
           <p class="text-muted small mb-0">
             {{ "TRANSFER.SUBTITLE_PRE" | translate }}
@@ -63,7 +69,9 @@
                   <div class="progress mb-2" style="height: 4px">
                     <div
                       class="progress-bar"
-                      [class.bg-danger]="job.status === 'failed' || job.status === 'scan_vulnerable'"
+                      [class.bg-danger]="
+                        job.status === 'failed' || job.status === 'scan_vulnerable'
+                      "
                       [class.bg-success]="job.status === 'done' || job.status === 'scan_clean'"
                       [class.progress-bar-animated]="isActive(job.status)"
                       [class.progress-bar-striped]="isActive(job.status)"
@@ -79,11 +87,14 @@
                     <div class="mt-2 pt-2 border-top">
                       <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
                         <span class="small fw-semibold text-danger">
-                          <i class="bi bi-shield-x me-1"></i>{{ "TRANSFER.VULN_BLOCKED" | translate }}
+                          <i class="bi bi-shield-x me-1"></i
+                          >{{ "TRANSFER.VULN_BLOCKED" | translate }}
                         </span>
                         @for (sev of SEVERITY_ORDER; track sev) {
                           @if (getCveCount(job, sev) > 0) {
-                            <span [class]="severityBadgeClass(sev)"> {{ sev }}: {{ getCveCount(job, sev) }} </span>
+                            <span [class]="severityBadgeClass(sev)">
+                              {{ sev }}: {{ getCveCount(job, sev) }}
+                            </span>
                           }
                         }
                       </div>
@@ -115,9 +126,11 @@
                                     >
                                   </td>
                                   <td>
-                                    <span [class]="severityBadgeClass(vuln.severity)" style="font-size: 0.65rem">{{
-                                      vuln.severity
-                                    }}</span>
+                                    <span
+                                      [class]="severityBadgeClass(vuln.severity)"
+                                      style="font-size: 0.65rem"
+                                      >{{ vuln.severity }}</span
+                                    >
                                   </td>
                                   <td class="font-monospace">
                                     {{ vuln.package }}
@@ -153,20 +166,33 @@
                   <i class="bi bi-layers me-1"></i>{{ "TRANSFER.SELECT_IMAGES" | translate }}
                 </h6>
                 <div class="d-flex gap-1">
-                  <button class="btn btn-sm btn-outline-secondary" (click)="selectAll()" type="button">
+                  <button
+                    class="btn btn-sm btn-outline-secondary"
+                    (click)="selectAll()"
+                    type="button"
+                  >
                     {{ "TRANSFER.ALL" | translate }}
                   </button>
-                  <button class="btn btn-sm btn-outline-secondary" (click)="clearAll()" type="button">
+                  <button
+                    class="btn btn-sm btn-outline-secondary"
+                    (click)="clearAll()"
+                    type="button"
+                  >
                     {{ "TRANSFER.NONE" | translate }}
                   </button>
                 </div>
               </div>
 
               <!-- Scrollable image + tag tree -->
-              <div class="border rounded image-selection-list" style="max-height: 420px; overflow-y: auto">
+              <div
+                class="border rounded image-selection-list"
+                style="max-height: 420px; overflow-y: auto"
+              >
                 @for (img of allImages(); track img.name; let i = $index) {
                   <!-- Image row — checkbox selects / deselects all its tags -->
-                  <div class="px-3 py-2 border-bottom bg-body-tertiary d-flex align-items-center gap-2">
+                  <div
+                    class="px-3 py-2 border-bottom bg-body-tertiary d-flex align-items-center gap-2"
+                  >
                     <!--
                       #imgCheckbox template ref is used by ViewChildren to collect
                       all image-level checkboxes so we can set .indeterminate
@@ -211,7 +237,10 @@
                         [htmlFor]="tagCheckboxId(img.name, tag)"
                       >
                         @if (tag === "latest") {
-                          <i class="bi bi-star-fill text-warning me-1" style="font-size: 0.65rem"></i>
+                          <i
+                            class="bi bi-star-fill text-warning me-1"
+                            style="font-size: 0.65rem"
+                          ></i>
                         } @else {
                           <i class="bi bi-tag me-1 text-muted" style="font-size: 0.65rem"></i>
                         }
@@ -251,7 +280,10 @@
                     [class.text-muted]="!scanOverrideActive()"
                   >
                     {{ "TRANSFER.SCAN" | translate }}:
-                    {{ (scanEnabled() ? "TRANSFER.SCAN_ENABLED" : "TRANSFER.SCAN_DISABLED") | translate }}
+                    {{
+                      (scanEnabled() ? "TRANSFER.SCAN_ENABLED" : "TRANSFER.SCAN_DISABLED")
+                        | translate
+                    }}
                   </span>
                   @if (scanEnabled()) {
                     <span class="text-muted ms-1">

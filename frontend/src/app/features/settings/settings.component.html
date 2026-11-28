@@ -6,22 +6,38 @@
   <!-- ── Tab nav ─────────────────────────────────────────────────────────── -->
   <ul class="nav nav-tabs mb-4">
     <li class="nav-item">
-      <button class="nav-link" [class.active]="activeTab() === 'vulnerabilities'" (click)="setTab('vulnerabilities')">
+      <button
+        class="nav-link"
+        [class.active]="activeTab() === 'vulnerabilities'"
+        (click)="setTab('vulnerabilities')"
+      >
         <i class="bi bi-sliders me-1"></i>{{ "SETTINGS.TAB_VULN" | translate }}
       </button>
     </li>
     <li class="nav-item">
-      <button class="nav-link" [class.active]="activeTab() === 'accounts'" (click)="setTab('accounts')">
+      <button
+        class="nav-link"
+        [class.active]="activeTab() === 'accounts'"
+        (click)="setTab('accounts')"
+      >
         <i class="bi bi-shield-lock me-1"></i>{{ "SETTINGS.TAB_ACCOUNTS" | translate }}
       </button>
     </li>
     <li class="nav-item">
-      <button class="nav-link" [class.active]="activeTab() === 'folders'" (click)="setTab('folders')">
+      <button
+        class="nav-link"
+        [class.active]="activeTab() === 'folders'"
+        (click)="setTab('folders')"
+      >
         <i class="bi bi-folder2-open me-1"></i>{{ "SETTINGS.TAB_FOLDERS" | translate }}
       </button>
     </li>
     <li class="nav-item">
-      <button class="nav-link" [class.active]="activeTab() === 'registries'" (click)="setTab('registries')">
+      <button
+        class="nav-link"
+        [class.active]="activeTab() === 'registries'"
+        (click)="setTab('registries')"
+      >
         <i class="bi bi-globe me-1"></i>{{ "SETTINGS.TAB_REGISTRIES" | translate }}
       </button>
     </li>
@@ -36,7 +52,11 @@
       </button>
     </li>
     <li class="nav-item">
-      <button class="nav-link" [class.active]="activeTab() === 'network'" (click)="setTab('network')">
+      <button
+        class="nav-link"
+        [class.active]="activeTab() === 'network'"
+        (click)="setTab('network')"
+      >
         <i class="bi bi-hdd-network me-1"></i>{{ "SETTINGS.TAB_NETWORK" | translate }}
       </button>
     </li>

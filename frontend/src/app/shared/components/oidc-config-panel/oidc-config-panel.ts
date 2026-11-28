@@ -129,7 +129,13 @@ export class OidcConfigPanel implements OnInit {
 
   /** True when any group-mapping field carries a value. */
   private hasAnyMapping(m: OidcAdminSettings): boolean {
-    return !!(m.admin_group_claim || m.admin_group || m.user_group_claim || m.user_group || m.restrict_to_groups);
+    return !!(
+      m.admin_group_claim ||
+      m.admin_group ||
+      m.user_group_claim ||
+      m.user_group ||
+      m.restrict_to_groups
+    );
   }
 
   /**

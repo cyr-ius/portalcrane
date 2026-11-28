@@ -181,9 +181,7 @@ export class RegistryFormPanelComponent implements OnInit {
     const host = this.normalizeHost(this.customHost());
     if (!host) return;
 
-    const exists = this.registryPresets().some(
-      (p) => this.normalizeHost(p.host) === host,
-    );
+    const exists = this.registryPresets().some((p) => this.normalizeHost(p.host) === host);
     if (!exists) {
       this.registryPresets.set([
         { id: `custom-${host}`, name: host, host, logo: "🏢" },
@@ -203,8 +201,7 @@ export class RegistryFormPanelComponent implements OnInit {
 
   saveRegistry(): void {
     submit(this.registryForm, async (f) => {
-      const { name, host, username, password, owner, use_tls, tls_verify } =
-        f().value();
+      const { name, host, username, password, owner, use_tls, tls_verify } = f().value();
       this.savingRegistry.set(true);
       this.testResult.set(null);
 

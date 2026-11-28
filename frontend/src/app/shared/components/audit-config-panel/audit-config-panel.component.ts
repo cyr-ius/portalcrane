@@ -21,13 +21,7 @@ export interface AuditGroup {
 
 /** Sortable/filterable columns of the audit table, in display order. */
 export type AuditColumn =
-  | "timestamp"
-  | "username"
-  | "clientIp"
-  | "event"
-  | "image"
-  | "count"
-  | "httpStatus";
+  "timestamp" | "username" | "clientIp" | "event" | "image" | "count" | "httpStatus";
 
 export const AUDIT_COLUMNS: AuditColumn[] = [
   "timestamp",
@@ -42,13 +36,7 @@ export const AUDIT_COLUMNS: AuditColumn[] = [
 type SortDirection = "asc" | "desc";
 
 const GROUPABLE_EVENTS = new Set(["registry_pull", "registry_push"]);
-const IMAGE_PATH_MARKERS = [
-  "/manifests/",
-  "/blobs/",
-  "/tags/",
-  "/uploads/",
-  "/uploads",
-];
+const IMAGE_PATH_MARKERS = ["/manifests/", "/blobs/", "/tags/", "/uploads/", "/uploads"];
 
 @Component({
   selector: "app-audit-config-panel",
@@ -99,9 +87,7 @@ export class AuditConfigPanelComponent implements OnInit {
     this.sortColumn.set(column);
     // Numeric and time columns feel more useful newest/highest first.
     this.sortDirection.set(
-      column === "timestamp" || column === "count" || column === "httpStatus"
-        ? "desc"
-        : "asc",
+      column === "timestamp" || column === "count" || column === "httpStatus" ? "desc" : "asc",
     );
   }
 
@@ -154,13 +140,9 @@ export class AuditConfigPanelComponent implements OnInit {
       case "httpStatus":
         return a.httpStatus - b.httpStatus;
       case "timestamp":
-        return (
-          new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-        );
+        return new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime();
       default:
-        return this.columnText(a, column).localeCompare(
-          this.columnText(b, column),
-        );
+        return this.columnText(a, column).localeCompare(this.columnText(b, column));
     }
   }
 

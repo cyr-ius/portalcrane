@@ -20,14 +20,7 @@
  *   infrastructure for ALL sources (local + external) via the ExternalImages
  *   API.
  */
-import {
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  OnInit,
-  signal,
-} from "@angular/core";
+import { Component, computed, DestroyRef, inject, OnInit, signal } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
@@ -75,12 +68,7 @@ type SourceId = typeof LOCAL_REGISTRY_SYSTEM_ID | string;
 
 @Component({
   selector: "app-images-list",
-  imports: [
-    FormsModule,
-    ImageDetailModalComponent,
-    TransferModalComponent,
-    TranslatePipe,
-  ],
+  imports: [FormsModule, ImageDetailModalComponent, TransferModalComponent, TranslatePipe],
   templateUrl: "./images-list.component.html",
   styleUrl: "./images-list.component.css",
 })
@@ -109,19 +97,15 @@ export class ImagesListComponent implements OnInit {
 
   readonly selectedSource = signal<SourceId>(LOCAL_REGISTRY_SYSTEM_ID);
 
-  readonly externalRegistries = computed<ExternalRegistry[]>(
-    () => this.extRegSvc.browsableRegistries(),
+  readonly externalRegistries = computed<ExternalRegistry[]>(() =>
+    this.extRegSvc.browsableRegistries(),
   );
 
   readonly checkingCatalog = signal(false);
 
-  readonly isExternalSource = computed(
-    () => this.selectedSource() !== LOCAL_REGISTRY_SYSTEM_ID,
-  );
+  readonly isExternalSource = computed(() => this.selectedSource() !== LOCAL_REGISTRY_SYSTEM_ID);
 
-  readonly isLocalSource = computed(
-    () => this.selectedSource() === LOCAL_REGISTRY_SYSTEM_ID,
-  );
+  readonly isLocalSource = computed(() => this.selectedSource() === LOCAL_REGISTRY_SYSTEM_ID);
 
   readonly isGithubMode = computed<boolean>(() => {
     const src = this.selectedSource();
@@ -144,25 +128,18 @@ export class ImagesListComponent implements OnInit {
       .toLowerCase()
       .replace(/^https?:\/\//, "")
       .split("/")[0];
-    return (
-      host === "docker.io" ||
-      host === "index.docker.io" ||
-      host === "registry-1.docker.io"
-    );
+    return host === "docker.io" || host === "index.docker.io" || host === "registry-1.docker.io";
   });
 
   readonly activeSourceLabel = computed(() => {
     const src = this.selectedSource();
-    if (src === LOCAL_REGISTRY_SYSTEM_ID)
-      return this.translate.instant("IMAGES.LOCAL_REGISTRY");
+    if (src === LOCAL_REGISTRY_SYSTEM_ID) return this.translate.instant("IMAGES.LOCAL_REGISTRY");
     const reg = this.externalRegistries().find((r) => r.id === src);
     return reg ? reg.name : src;
   });
 
   // ── View mode ──────────────────────────────────────────────────────────────
-  viewMode = signal<ViewMode>(
-    (localStorage.getItem(this.VIEW_MODE_KEY) as ViewMode) ?? "flat",
-  );
+  viewMode = signal<ViewMode>((localStorage.getItem(this.VIEW_MODE_KEY) as ViewMode) ?? "flat");
   allowedFolders = signal<string[]>([]);
   expandedFolders = signal<Set<string>>(new Set());
   configuredFolderNames = signal<string[]>([]);
@@ -199,9 +176,7 @@ export class ImagesListComponent implements OnInit {
     if (isAdmin || allowed.length === 0) return items;
 
     return items.filter((img) => {
-      const folder = img.name.includes("/")
-        ? img.name.split("/")[0]
-        : "(root)";
+      const folder = img.name.includes("/") ? img.name.split("/")[0] : "(root)";
       return allowed.includes(folder);
     });
   });
@@ -264,11 +239,7 @@ export class ImagesListComponent implements OnInit {
     const current = d.page;
     const delta = 2;
     const result: number[] = [];
-    for (
-      let i = Math.max(1, current - delta);
-      i <= Math.min(total, current + delta);
-      i++
-    ) {
+    for (let i = Math.max(1, current - delta); i <= Math.min(total, current + delta); i++) {
       result.push(i);
     }
     return result;
@@ -317,11 +288,7 @@ export class ImagesListComponent implements OnInit {
 
   private setupSearchDebounce(): void {
     this.searchQuery$
-      .pipe(
-        debounceTime(400),
-        distinctUntilChanged(),
-        takeUntilDestroyed(this.destroyRef),
-      )
+      .pipe(debounceTime(400), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.currentPage.set(1);
         this.loadImages();
@@ -368,8 +335,7 @@ export class ImagesListComponent implements OnInit {
           this.data.set(data);
 
           if (refreshTargetName) {
-            const refreshed =
-              data.items.find((i) => i.name === refreshTargetName) ?? null;
+            const refreshed = data.items.find((i) => i.name === refreshTargetName) ?? null;
             if (refreshed) {
               this.viewTarget.set(refreshed);
             }
@@ -425,9 +391,7 @@ export class ImagesListComponent implements OnInit {
 
   sortIconNumeric(field: SortField): string {
     if (this.sortField() !== field) return "bi-arrow-down-up text-muted";
-    return this.sortDir() === "asc"
-      ? "bi-sort-numeric-down"
-      : "bi-sort-numeric-up";
+    return this.sortDir() === "asc" ? "bi-sort-numeric-down" : "bi-sort-numeric-up";
   }
 
   setTagFilter(filter: TagFilter): void {
@@ -459,9 +423,7 @@ export class ImagesListComponent implements OnInit {
 
   canPushOnLocalImage(image: ImageInfo): boolean {
     if (this.isAdmin()) return true;
-    const folder = image.name.includes("/")
-      ? image.name.split("/")[0]
-      : "(root)";
+    const folder = image.name.includes("/") ? image.name.split("/")[0] : "(root)";
     return this.pushableFolders().includes(folder);
   }
 
@@ -535,22 +497,7 @@ export class ImagesListComponent implements OnInit {
 
     if (this.isExternalSource()) {
       const sourceRegistryId = this.selectedSource();
-      this.registry
-        .deleteExternalImage(sourceRegistryId, target.name)
-        .subscribe({
-          next: () => {
-            this.deleteTarget.set(null);
-            this.deleting.set(false);
-            this.loadImages();
-          },
-          error: () => this.deleting.set(false),
-        });
-      return;
-    }
-
-    this.registry
-      .deleteExternalImage(LOCAL_REGISTRY_SYSTEM_ID, target.name)
-      .subscribe({
+      this.registry.deleteExternalImage(sourceRegistryId, target.name).subscribe({
         next: () => {
           this.deleteTarget.set(null);
           this.deleting.set(false);
@@ -558,5 +505,16 @@ export class ImagesListComponent implements OnInit {
         },
         error: () => this.deleting.set(false),
       });
+      return;
+    }
+
+    this.registry.deleteExternalImage(LOCAL_REGISTRY_SYSTEM_ID, target.name).subscribe({
+      next: () => {
+        this.deleteTarget.set(null);
+        this.deleting.set(false);
+        this.loadImages();
+      },
+      error: () => this.deleting.set(false),
+    });
   }
 }
