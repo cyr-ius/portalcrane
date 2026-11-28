@@ -28,6 +28,7 @@
     "@angular/cli": "^22.2.6",
     "@angular/compiler-cli": "^22.2.4",
     "@types/bootstrap": "^5.2.10",
+    "prettier": "^3.10.1",
     "typescript": "~6.0.0"
   }
 }

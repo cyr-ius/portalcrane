@@ -46,16 +46,14 @@ repos:
         exclude: .devcontainer|.agents|swagger|README\.(fr|es)\.md|^CHANGELOG\.md$
 
   # ── TypeScript / Angular: Prettier ───────────────────────────────────────
-  - repo: https://github.com/pre-commit/mirrors-prettier
-    rev: v4.0.0-alpha.8
+  # The prettier of frontend/package.json (installed by `npm --prefix frontend ci`), so the
+  # hook, the CI and the editor use the same version. Options: .prettierrc; excluded
+  # files: .prettierignore. The CI skips this hook and runs `prettier --check` in its
+  # frontend job, where node_modules is installed.
+  - repo: local
     hooks:
       - id: prettier
-        args: ["--print-width=120"]
-        types_or: [javascript, html, css, scss, json, yaml, markdown]
-        # docs/** relies on MkDocs' admonition syntax (`!!! note` + a 4-space
-        # indented body with no preceding blank line), which is significant
-        # to python-markdown but not to CommonMark — prettier's markdown
-        # formatter doesn't know the extension and strips that indentation,
-        # silently breaking the callout boxes on every run.
-        # CHANGELOG.md is written by Release Please: its pull request must pass as generated
-        exclude: node_modules|.agents|swagger|^docs/|^CHANGELOG\.md$
+        name: prettier
+        entry: npm --prefix frontend exec --no -- prettier --write --ignore-unknown
+        language: system
+        types_or: [ts, javascript, html, css, scss, json, yaml, markdown]
