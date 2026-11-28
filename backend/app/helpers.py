@@ -8,6 +8,21 @@ from .config import REGISTRY_HOST
 logger = logging.getLogger(__name__)
 
 
+class SafeFormatter(logging.Formatter):
+    """Formatter that escapes line breaks in the log message (CWE-117).
+
+    Request values (image names, registry ids, paths...) are logged as they
+    are: a CR or LF in them would forge extra log lines. The message is
+    written on one line, with ``\\r`` and ``\\n`` escaped; the traceback of
+    an exception, added after the message, keeps its lines.
+    """
+
+    def formatMessage(self, record: logging.LogRecord) -> str:
+        """Escape CR and LF in the message before applying the format."""
+        record.message = record.message.replace("\r", "\\r").replace("\n", "\\n")
+        return super().formatMessage(record)
+
+
 def is_local_registry_host(host: str) -> bool:
     """Return True when *host* resolves to the embedded local registry.
 
