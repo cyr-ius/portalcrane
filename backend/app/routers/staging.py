@@ -181,7 +181,9 @@ async def pull_image(
     try:
         src_ref, src_creds, display_host = _resolve_pull_source(request, current_user)
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
+        ) from exc
 
     # folder check uses image name (no tag). Two distinct permissions apply:
     #  * pulling FROM the local embedded registry is governed by can_pull;
@@ -279,7 +281,9 @@ async def push_image(
     try:
         oci_dir = safe_job_path(request.job_id)
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)
+        ) from exc
 
     target_image = request.target_image or job["image"]
     target_tag = request.target_tag or job["tag"]
@@ -434,7 +438,7 @@ async def search_dockerhub(
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail=f"Docker Hub search failed: {exc}",
-        )
+        ) from exc
 
     raw_results = data.get("results") or data.get("summaries") or []
 
@@ -480,7 +484,7 @@ async def get_dockerhub_tags(
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail=f"Docker Hub tags fetch failed: {exc}",
-        )
+        ) from exc
 
     # Sort defensively by last_updated (most recent first) in case the
     # upstream API ignores the ordering param.

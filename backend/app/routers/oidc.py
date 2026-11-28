@@ -213,7 +213,7 @@ async def oidc_callback(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=f"OIDC callback failed: {exc}",
-        )
+        ) from exc
 
     # Provision, check revocation and anti-usurpation collisions — may raise 403
     _provision_oidc_user(identity, settings)

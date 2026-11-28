@@ -725,8 +725,9 @@
               {{ "IMAGES.DELETE_CONFIRM_EXT_POST" | translate }}
             } @else {
               {{ "IMAGES.DELETE_CONFIRM_LOCAL_PRE" | translate }}
-              <strong class="font-monospace">{{ deleteTarget()?.name }}</strong
-              >{{ "IMAGES.DELETE_CONFIRM_LOCAL_POST" | translate }}
+              <strong class="font-monospace">{{ deleteTarget()?.name }}</strong>{{
+                "IMAGES.DELETE_CONFIRM_LOCAL_POST" | translate
+              }}
             }
           </p>
           <p class="text-danger small mb-0">

@@ -11,12 +11,13 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import jwt
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import (
     HTTPAuthorizationCredentials,
     HTTPBearer,
 )
-from jose import JWTError, jwt
+from jwt import PyJWTError
 from pydantic import BaseModel
 
 from ..config import DATA_DIR, Settings, get_settings
@@ -162,7 +163,7 @@ async def get_current_user(
 
     try:
         payload = jwt.decode(token, settings.secret_key, algorithms=[ALGORITHM])
-    except JWTError:
+    except PyJWTError:
         payload = None
 
     is_pat = token.startswith(_TOKEN_PREFIX) or bool(payload and payload.get("pat"))

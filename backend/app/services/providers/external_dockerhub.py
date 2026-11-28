@@ -326,7 +326,9 @@ class DockerHubProvider(BaseRegistryProvider):
             *[self.browse_tags(repo) for repo in repositories],
             return_exceptions=False,
         )
-        return [repo for repo, tags in zip(repositories, tags_results) if tags]
+        return [
+            repo for repo, tags in zip(repositories, tags_results, strict=True) if tags
+        ]
 
     async def browse_tags(self, repository: str) -> list[str]:
         """

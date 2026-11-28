@@ -37,8 +37,9 @@ from pathlib import Path
 from threading import Lock
 from typing import Any
 
+import jwt
 from fastapi import Request
-from jose import JWTError, jwt
+from jwt import PyJWTError
 from pydantic import BaseModel
 
 from ..config import DATA_DIR, Settings
@@ -229,7 +230,7 @@ def _extract_username_from_request(request: Request, settings: Settings) -> str 
 
     try:
         payload = jwt.decode(token, settings.secret_key, algorithms=[ALGORITHM])
-    except JWTError:
+    except PyJWTError:
         return None
 
     username = payload.get("sub")

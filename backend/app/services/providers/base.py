@@ -262,7 +262,7 @@ class BaseRegistryProvider(ABC):
                 "tag_count": len(tags) if isinstance(tags, list) else 0,
                 "total_size": 0,
             }
-            for repo, tags in zip(page_repos, tags_results)
+            for repo, tags in zip(page_repos, tags_results, strict=True)
         ]
 
         return {

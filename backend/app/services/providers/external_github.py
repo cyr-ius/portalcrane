@@ -264,7 +264,9 @@ class GithubProvider(BaseRegistryProvider):
             *[self.browse_tags(repo) for repo in repositories],
             return_exceptions=False,
         )
-        return [repo for repo, tags in zip(repositories, tags_results) if tags]
+        return [
+            repo for repo, tags in zip(repositories, tags_results, strict=True) if tags
+        ]
 
     async def browse_repositories(
         self,
@@ -339,7 +341,7 @@ class GithubProvider(BaseRegistryProvider):
                 "tag_count": len(tags),
                 "total_size": 0,
             }
-            for repo, tags in zip(page_repos, tags_results)
+            for repo, tags in zip(page_repos, tags_results, strict=True)
         ]
 
         return {

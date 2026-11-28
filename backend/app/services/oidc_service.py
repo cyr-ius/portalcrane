@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any, cast
 
 import httpx
-from jose import jwt as jose_jwt
+import jwt
 from pydantic import BaseModel
 
 from ..config import DATA_DIR, DEFAULT_TIMEOUT, Settings
@@ -554,6 +554,79 @@ def _collect_groups(source: dict[str, Any], merged: OidcAdminSettings) -> list[s
     return result
 
 
+# Asymmetric algorithms accepted for the id_token signature. HMAC ("HS*") and
+# "none" are refused: the key must come from the provider's JWKS.
+_ID_TOKEN_ALGORITHMS = frozenset(
+    {
+        "RS256",
+        "RS384",
+        "RS512",
+        "PS256",
+        "PS384",
+        "PS512",
+        "ES256",
+        "ES384",
+        "ES512",
+        "EdDSA",
+    }
+)
+
+
+async def _verify_id_token(
+    client: httpx.AsyncClient,
+    id_token: str,
+    discovery: dict[str, Any],
+    merged: OidcAdminSettings,
+    configured_issuer: str,
+) -> dict[str, Any]:
+    """Verify the id_token against the provider's JWKS and return its claims.
+
+    The signature, the issuer, the audience (client_id) and the expiry are
+    checked. The JWKS is fetched with *client* so that the configured proxy and
+    TLS settings apply.
+
+    Raises:
+        jwt.PyJWTError: the token is invalid, or no matching key is published.
+        httpx.HTTPError: the JWKS cannot be fetched.
+    """
+    jwks_uri = str(discovery.get("jwks_uri", ""))
+    if not jwks_uri:
+        raise jwt.InvalidTokenError("The discovery document has no jwks_uri")
+
+    header = jwt.get_unverified_header(id_token)
+    algorithm = str(header.get("alg", ""))
+    if algorithm not in _ID_TOKEN_ALGORITHMS:
+        raise jwt.InvalidAlgorithmError(f"Unsupported id_token algorithm: {algorithm}")
+
+    jwks_resp = await client.get(jwks_uri, timeout=DEFAULT_TIMEOUT)
+    jwks_resp.raise_for_status()
+    key_set = jwt.PyJWKSet.from_dict(jwks_resp.json())
+
+    kid = header.get("kid")
+    if kid:
+        try:
+            signing_key = key_set[str(kid)]
+        except KeyError as exc:
+            raise jwt.InvalidTokenError("No JWKS key matches the id_token kid") from exc
+    elif len(key_set.keys) == 1:
+        signing_key = key_set.keys[0]
+    else:
+        raise jwt.InvalidTokenError(
+            "The id_token has no kid and the JWKS has many keys"
+        )
+
+    issuer = str(discovery.get("issuer", "")).rstrip("/") or configured_issuer
+    claims: dict[str, Any] = jwt.decode(
+        id_token,
+        signing_key.key,
+        algorithms=[algorithm],
+        audience=merged.client_id,
+        issuer=[issuer, f"{issuer}/"],
+        options={"require": ["exp", "iss", "aud", "sub"]},
+    )
+    return claims
+
+
 async def exchange_code_for_identity(
     code: str,
     settings: Settings,
@@ -564,7 +637,8 @@ async def exchange_code_for_identity(
     1. Fetch the discovery document to get token_endpoint and userinfo_endpoint.
     2. POST the code to token_endpoint (client_credentials in Basic Auth).
     3. Call userinfo_endpoint with the returned access_token.
-    4. Fall back to id_token claims when userinfo is unavailable.
+    4. Fall back to the id_token claims when userinfo is unavailable, after
+       verifying its signature, issuer, audience and expiry (JWKS).
 
     The username and the configured admin group claim are merged from both the
     userinfo response and the id_token claims (userinfo wins for the username).
@@ -622,7 +696,9 @@ async def exchange_code_for_identity(
 
         # Step 4 — fall back to id_token claims (for username and/or groups)
         if id_token and (not username or not groups):
-            claims = jose_jwt.get_unverified_claims(id_token)
+            claims = await _verify_id_token(
+                client, id_token, discovery, merged, normalized_issuer
+            )
             if not username:
                 username = _extract_username(claims) or claims.get("sub", "oidc-user")
             if not groups:

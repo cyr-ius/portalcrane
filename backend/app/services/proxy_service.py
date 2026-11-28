@@ -27,6 +27,7 @@ from urllib.parse import urlparse, urlunparse
 from pydantic import BaseModel
 
 from ..config import DATA_DIR, Settings
+from ..helpers import SafeFormatter
 
 logger = logging.getLogger(__name__)
 
@@ -403,13 +404,13 @@ def _build_syslog_handler(cfg: SyslogSettings) -> logging.Handler | None:
 
     # Choose formatter based on RFC variant
     if cfg.rfc == "rfc5424":
-        fmt = logging.Formatter(
+        fmt = SafeFormatter(
             "1 %(asctime)s portalcrane %(process)d - - %(message)s",
             datefmt="%Y-%m-%dT%H:%M:%S+00:00",
         )
     else:
         # RFC 3164 BSD syslog format
-        fmt = logging.Formatter(
+        fmt = SafeFormatter(
             "%(asctime)s portalcrane[%(process)d]: %(message)s",
             datefmt="%b %d %H:%M:%S",
         )

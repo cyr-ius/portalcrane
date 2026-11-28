@@ -101,7 +101,7 @@ async def list_images(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Registry temporarily unreachable",
-        )
+        ) from exc
     return result
 
 
@@ -123,7 +123,7 @@ async def delete_image(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Registry temporarily unreachable",
-        )
+        ) from exc
 
     if result.get("failed_tags") and not result.get("deleted_tags"):
         raise HTTPException(
@@ -155,7 +155,7 @@ async def get_tag_detail(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Registry temporarily unreachable",
-        )
+        ) from exc
 
     if not detail:
         raise HTTPException(
@@ -182,7 +182,7 @@ async def get_tags(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Registry temporarily unreachable",
-        )
+        ) from exc
 
 
 @router.delete("/{registry_id}/tags")
@@ -206,7 +206,7 @@ async def delete_tag(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Registry temporarily unreachable",
-        )
+        ) from exc
 
     if not result.get("success"):
         raise HTTPException(
@@ -239,7 +239,7 @@ async def add_tag(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Registry temporarily unreachable",
-        )
+        ) from exc
 
     if not result.get("success"):
         raise HTTPException(
@@ -264,7 +264,7 @@ async def list_empty(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Registry temporarily unreachable",
-        )
+        ) from exc
 
     return {"empty_repositories": empty, "count": len(empty)}
 
@@ -285,7 +285,7 @@ async def purge_empty(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Registry temporarily unreachable",
-        )
+        ) from exc
 
     return {
         "message": f"Purged {len(purged)} empty repositories",

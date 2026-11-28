@@ -40,13 +40,13 @@ def resolve_provider(
         BaseRegistryProvider: Configured provider instance ready for use.
     """
     normalized = normalize_host(host)
-    kwargs: dict[str, Any] = dict(
-        host=host,
-        username=username,
-        password=password,
-        use_tls=use_tls,
-        tls_verify=tls_verify,
-    )
+    kwargs: dict[str, Any] = {
+        "host": host,
+        "username": username,
+        "password": password,
+        "use_tls": use_tls,
+        "tls_verify": tls_verify,
+    }
 
     if normalized in _GHCR_HOSTS:
         return GithubProvider(**kwargs)
