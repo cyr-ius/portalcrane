@@ -11,7 +11,12 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from jwt.algorithms import RSAAlgorithm
 
-from app.services.oidc_service import OidcAdminSettings, _verify_id_token
+from app.services.oidc_service import (
+    _MAX_OIDC_RESPONSE_BYTES,
+    OidcAdminSettings,
+    OidcResponseTooLargeError,
+    _verify_id_token,
+)
 
 ISSUER = "https://idp.example.test"
 CLIENT_ID = "portalcrane"
@@ -41,11 +46,13 @@ def _claims(**overrides: Any) -> dict[str, Any]:
     return claims
 
 
-def _verify(token: str) -> dict[str, Any]:
-    """Verify *token* with a mocked provider that serves the JWKS."""
+def _verify(token: str, jwks_body: bytes | None = None) -> dict[str, Any]:
+    """Verify *token* with a mocked provider that serves the JWKS (or *jwks_body*)."""
 
     def handler(request: httpx.Request) -> httpx.Response:
         assert str(request.url) == JWKS_URI
+        if jwks_body is not None:
+            return httpx.Response(200, content=jwks_body)
         return httpx.Response(200, json=_jwks())
 
     async def run() -> dict[str, Any]:
@@ -119,3 +126,14 @@ def test_invalid_id_token_is_rejected(token: str) -> None:
     """Forged, unsigned, HMAC, misaddressed, expired or unknown-key tokens fail."""
     with pytest.raises(jwt.PyJWTError):
         _verify(token)
+
+
+def test_oversized_jwks_is_rejected() -> None:
+    """A JWKS larger than the response limit is refused before it is parsed."""
+    token = jwt.encode(_claims(), _PROVIDER_KEY, "RS256", headers={"kid": "k1"})
+    keys = json.dumps(_jwks()["keys"])[1:-1]
+    padding = " " * (_MAX_OIDC_RESPONSE_BYTES + 1)
+    oversized = f'{{"keys": [{keys}], "padding": "{padding}"}}'.encode()
+
+    with pytest.raises(OidcResponseTooLargeError):
+        _verify(token, oversized)

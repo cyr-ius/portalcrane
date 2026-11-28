@@ -20,6 +20,55 @@ logger = logging.getLogger(__name__)
 # Persistent OIDC configuration file (overrides env vars at runtime)
 _OIDC_CONFIG_FILE = Path(f"{DATA_DIR}/oidc_config.json")
 
+# Largest body accepted from the identity provider (discovery, token, userinfo,
+# JWKS): real documents are a few KB, so this only stops a hostile or broken
+# provider from exhausting memory.
+_MAX_OIDC_RESPONSE_BYTES = 1024 * 1024
+
+
+class OidcResponseTooLargeError(Exception):
+    """An identity provider response is larger than _MAX_OIDC_RESPONSE_BYTES."""
+
+
+class _OidcReply:
+    """Status and body of an identity provider response read within the size limit."""
+
+    def __init__(self, status_code: int, body: bytes) -> None:
+        """Keep the status code and the body of the response."""
+        self.status_code = status_code
+        self.body = body
+
+    def json(self) -> Any:
+        """Return the body parsed as JSON."""
+        return json.loads(self.body)
+
+
+async def _oidc_request(
+    client: httpx.AsyncClient,
+    method: str,
+    url: str,
+    *,
+    check_status: bool = True,
+    **kwargs: Any,
+) -> _OidcReply:
+    """Send a request to the identity provider and read at most the size limit.
+
+    The body is streamed and the request fails with OidcResponseTooLargeError as
+    soon as it exceeds _MAX_OIDC_RESPONSE_BYTES. With *check_status*, an error
+    status raises httpx.HTTPStatusError before the body is read.
+    """
+    async with client.stream(method, url, **kwargs) as response:
+        if check_status:
+            response.raise_for_status()
+        body = bytearray()
+        async for chunk in response.aiter_bytes():
+            body.extend(chunk)
+            if len(body) > _MAX_OIDC_RESPONSE_BYTES:
+                raise OidcResponseTooLargeError(
+                    f"OIDC response from {url} exceeds {_MAX_OIDC_RESPONSE_BYTES} bytes"
+                )
+        return _OidcReply(response.status_code, bytes(body))
+
 
 # ─── Pydantic models ──────────────────────────────────────────────────────────
 
@@ -221,8 +270,11 @@ async def fetch_oidc_discovery(
 
     try:
         async with httpx.AsyncClient(proxy=proxy, verify=verify) as client:
-            response = await client.get(
+            response = await _oidc_request(
+                client,
+                "GET",
                 f"{normalized_issuer}/.well-known/openid-configuration",
+                check_status=False,
                 timeout=DEFAULT_TIMEOUT,
             )
             if response.status_code == 200:
@@ -320,8 +372,7 @@ async def test_oidc_connection(config: OidcAdminSettings, settings: Settings) ->
         # Step 1 — discovery document
         discovery_url = f"{issuer}/.well-known/openid-configuration"
         try:
-            resp = await client.get(discovery_url, timeout=DEFAULT_TIMEOUT)
-            resp.raise_for_status()
+            resp = await _oidc_request(client, "GET", discovery_url, timeout=DEFAULT_TIMEOUT)
             discovery = resp.json()
             steps.append(
                 OidcTestStep(
@@ -393,8 +444,7 @@ async def test_oidc_connection(config: OidcAdminSettings, settings: Settings) ->
         jwks_uri = discovery.get("jwks_uri", "")
         if jwks_uri:
             try:
-                jwks_resp = await client.get(jwks_uri, timeout=DEFAULT_TIMEOUT)
-                jwks_resp.raise_for_status()
+                jwks_resp = await _oidc_request(client, "GET", jwks_uri, timeout=DEFAULT_TIMEOUT)
                 keys = jwks_resp.json().get("keys", [])
                 steps.append(
                     OidcTestStep(
@@ -420,8 +470,11 @@ async def test_oidc_connection(config: OidcAdminSettings, settings: Settings) ->
         token_endpoint = discovery.get("token_endpoint", "")
         if token_endpoint and config.client_id and client_secret:
             try:
-                cred_resp = await client.post(
+                cred_resp = await _oidc_request(
+                    client,
+                    "POST",
                     token_endpoint,
+                    check_status=False,
                     data={"grant_type": "client_credentials", "scope": config.scope},
                     auth=(config.client_id, client_secret),
                     timeout=DEFAULT_TIMEOUT,
@@ -579,8 +632,7 @@ async def _verify_id_token(
     if algorithm not in _ID_TOKEN_ALGORITHMS:
         raise jwt.InvalidAlgorithmError(f"Unsupported id_token algorithm: {algorithm}")
 
-    jwks_resp = await client.get(jwks_uri, timeout=DEFAULT_TIMEOUT)
-    jwks_resp.raise_for_status()
+    jwks_resp = await _oidc_request(client, "GET", jwks_uri, timeout=DEFAULT_TIMEOUT)
     key_set = jwt.PyJWKSet.from_dict(jwks_resp.json())
 
     kid = header.get("kid")
@@ -632,17 +684,20 @@ async def exchange_code_for_identity(
     ) as client:
         # Step 1 — discovery
         normalized_issuer = merged.issuer.rstrip("/")
-        discovery_resp = await client.get(
+        discovery_resp = await _oidc_request(
+            client,
+            "GET",
             f"{normalized_issuer}/.well-known/openid-configuration",
             timeout=DEFAULT_TIMEOUT,
         )
-        discovery_resp.raise_for_status()
         discovery = discovery_resp.json()
         token_endpoint: str = discovery.get("token_endpoint", "")
         userinfo_endpoint: str = discovery.get("userinfo_endpoint", "")
 
         # Step 2 — exchange authorization code for tokens
-        token_resp = await client.post(
+        token_resp = await _oidc_request(
+            client,
+            "POST",
             token_endpoint,
             data={
                 "grant_type": "authorization_code",
@@ -652,7 +707,6 @@ async def exchange_code_for_identity(
             auth=(merged.client_id, merged.client_secret),
             timeout=DEFAULT_TIMEOUT,
         )
-        token_resp.raise_for_status()
         token_data = token_resp.json()
 
         id_token: str = token_data.get("id_token", "")
@@ -663,12 +717,13 @@ async def exchange_code_for_identity(
 
         # Step 3 — userinfo endpoint (preferred)
         if userinfo_endpoint and access_token_oidc:
-            userinfo_resp = await client.get(
+            userinfo_resp = await _oidc_request(
+                client,
+                "GET",
                 userinfo_endpoint,
                 headers={"Authorization": f"Bearer {access_token_oidc}"},
                 timeout=DEFAULT_TIMEOUT,
             )
-            userinfo_resp.raise_for_status()
             userinfo = userinfo_resp.json()
             username = _extract_username(userinfo)
             groups = _collect_groups(userinfo, merged)
