@@ -413,9 +413,10 @@ async def search_dockerhub(
             resp.raise_for_status()
             data = resp.json()
     except Exception as exc:
+        _logger.exception("Docker Hub search failed")
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Docker Hub search failed: {exc}",
+            detail="Docker Hub search failed",
         ) from exc
 
     raw_results = data.get("results") or data.get("summaries") or []
@@ -455,9 +456,10 @@ async def get_dockerhub_tags(
             resp.raise_for_status()
             data = resp.json()
     except Exception as exc:
+        _logger.exception("Docker Hub tags fetch failed")
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Docker Hub tags fetch failed: {exc}",
+            detail="Docker Hub tags fetch failed",
         ) from exc
 
     # Sort defensively by last_updated (most recent first) in case the

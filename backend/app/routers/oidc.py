@@ -14,6 +14,7 @@ OIDC user provisioning strategy (just-in-time):
   - Subsequent logins perform an upsert to keep the record up-to-date.
 """
 
+import logging
 import uuid
 from datetime import UTC, datetime
 
@@ -51,6 +52,8 @@ from ..services.oidc_service import (
     save_oidc_config,
     test_oidc_connection,
 )
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -202,9 +205,10 @@ async def oidc_callback(
     except HTTPException:
         raise
     except Exception as exc:
+        logger.exception("OIDC callback failed")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=f"OIDC callback failed: {exc}",
+            detail="OIDC authentication failed",
         ) from exc
 
     # Provision, check revocation and anti-usurpation collisions — may raise 403
