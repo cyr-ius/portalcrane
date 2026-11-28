@@ -21,7 +21,13 @@ from fastapi import APIRouter, Request, Response, status
 from jwt import PyJWTError
 
 from ..config import REGISTRY_URL, get_settings
-from ..core.jwt import ALGORITHM, is_admin_user, is_user_disabled
+from ..core.jwt import (
+    ALGORITHM,
+    PASSWORD_CHANGE_REQUIRED,
+    is_admin_user,
+    is_user_disabled,
+)
+from ..core.security import must_change_password
 from ..routers.folders import check_folder_access
 from ..routers.personal_tokens import SCOPE_DOCKER, verify_personal_token
 from ..security import client_ip
@@ -217,6 +223,10 @@ async def _authorize_registry_proxy(
     # Reject deactivated accounts regardless of the credential type used above.
     if is_user_disabled(username, settings):
         return await _unauthorized_response("Account disabled")
+    # Same rule as the API (core.jwt.get_current_user): nothing but the password
+    # change until a password set by someone else has been changed.
+    if must_change_password(username, settings):
+        return await _forbidden_response(PASSWORD_CHANGE_REQUIRED)
 
     # An authenticated /v2/ ping (empty path) is what `docker login` performs,
     # so we surface it as a distinct `registry_login` event. For actual

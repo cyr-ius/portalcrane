@@ -18,7 +18,9 @@ Open `http://<host>:8000` in a browser and sign in with:
 - **Username:** `admin`
 - **Password:** the value printed by the command
 
-You land on the [Dashboard](../features/dashboard.md), which shows image
+You are then asked to choose your own password (see the
+[password policy](../features/users-groups-permissions.md#password-policy)):
+nothing else is available until it is changed. You then land on the [Dashboard](../features/dashboard.md), which shows image
 count, registry disk usage, and user counts at a glance.
 
 ## 2. Use the Docker CLI against Portalcrane

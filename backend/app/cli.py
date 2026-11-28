@@ -44,6 +44,7 @@ def _reset_password() -> int:
     print(f"New password for the built-in admin account {username!r}:")
     print(password)
     print("It is shown only once and applies at once, without a restart.")
+    print("It must be changed at the first login.")
     return EXIT_OK
 
 

@@ -20,6 +20,14 @@ _USERS_FILE = Path(f"{DATA_DIR}/local_users.json")
 # Never read from the environment.
 ADMIN_HASH_FILE = Path(f"{DATA_DIR}/admin_password.hash")
 
+# Present while the built-in admin must change its password: created with a
+# password it did not choose (CLI reset, change by another administrator),
+# removed when the admin changes it itself.
+ADMIN_MUST_CHANGE_FILE = Path(f"{DATA_DIR}/admin_password.must_change")
+
+# Key of the same flag in a local user record (local_users.json).
+MUST_CHANGE_PASSWORD_KEY = "must_change_password"
+
 # Last hash set in this process: used only when the file cannot be read
 # (e.g. a read-only volume), so that a change made here still applies.
 _admin_password_hash: str = ""
@@ -39,6 +47,21 @@ def _load_users() -> list[dict[str, Any]]:
 
 
 # ─── Public API ───────────────────────────────────────────────────────────────
+
+
+def must_change_password(username: str, settings: Settings) -> bool:
+    """Return True when *username* must change its password before anything else.
+
+    Set when the password was chosen by someone else (CLI reset, user created or
+    password reset by an administrator), cleared when the user changes it.
+    OIDC accounts have no local password and never carry the flag.
+    """
+    if username == settings.admin_username:
+        return ADMIN_MUST_CHANGE_FILE.exists()
+    for user in _load_users():
+        if user["username"] == username:
+            return bool(user.get(MUST_CHANGE_PASSWORD_KEY, False))
+    return False
 
 
 def set_admin_password_hash(hashed: str) -> None:

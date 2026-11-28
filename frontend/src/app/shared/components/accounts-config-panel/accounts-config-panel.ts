@@ -10,15 +10,17 @@
  */
 
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { form, FormField, minLength, required, submit } from '@angular/forms/signals';
+import { form, FormField, required, submit } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
+import { isPasswordValid, passwordPolicy } from '../../../core/helpers/password-policy';
 import { Group, GroupsService } from '../../../core/services/groups.service';
 import { LocalUser, UpdateUser, UsersService } from '../../../core/services/users.service';
+import { PasswordPolicyChecklist } from '../password-policy-checklist/password-policy-checklist';
 
 @Component({
   selector: 'app-accounts-config-panel',
-  imports: [FormField, TranslatePipe],
+  imports: [FormField, PasswordPolicyChecklist, TranslatePipe],
   templateUrl: './accounts-config-panel.html',
   styleUrl: './accounts-config-panel.css',
 })
@@ -61,9 +63,7 @@ export class AccountsConfigPanel implements OnInit {
   createForm = form(this.createModel, p => {
     required(p.username);
     required(p.password);
-    minLength(p.password, 8, {
-      message: this.translate.instant('ACCOUNTS.PWD_MIN'),
-    });
+    passwordPolicy(p.password, this.translate.instant('PASSWORD_POLICY.INVALID'));
   });
 
   // ── Update form model (isAdmin only — password hidden for OIDC users) ─────
@@ -74,8 +74,9 @@ export class AccountsConfigPanel implements OnInit {
   });
   updateModelOrig = structuredClone(this.updateModel());
   updateForm = form(this.updateModel, p => {
-    minLength(p.password, 8, {
-      message: this.translate.instant('ACCOUNTS.PWD_MIN'),
+    // Empty keeps the current password (local users); else it follows the policy.
+    passwordPolicy(p.password, this.translate.instant('PASSWORD_POLICY.INVALID'), {
+      optional: true,
     });
   });
 
@@ -201,8 +202,8 @@ export class AccountsConfigPanel implements OnInit {
         return;
       }
 
-      if (formData.password.length > 0 && formData.password.length < 8) {
-        this.saveError.set(this.translate.instant('ACCOUNTS.PWD_MIN'));
+      if (formData.password.length > 0 && !isPasswordValid(formData.password)) {
+        this.saveError.set(this.translate.instant('PASSWORD_POLICY.INVALID'));
         this.saving.set(false);
         return;
       }

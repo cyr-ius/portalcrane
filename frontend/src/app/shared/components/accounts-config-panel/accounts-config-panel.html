@@ -76,8 +76,8 @@
               <input
                 [type]="showNewPassword() ? 'text' : 'password'"
                 class="form-control"
-                [placeholder]="'ACCOUNTS.MIN_8' | translate"
                 autocomplete="new-password"
+                aria-describedby="create-password-policy"
                 [formField]="createForm.password"
               />
               <button
@@ -88,11 +88,11 @@
                 <i [class]="showNewPassword() ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
               </button>
             </div>
-            @if (createModel().password.length > 0 && createModel().password.length < 8) {
-            <div class="text-danger" style="font-size: 0.75rem">
-              <i class="bi bi-x-circle me-1"></i>{{ "ACCOUNTS.AT_LEAST_8" | translate }}
-            </div>
-            }
+            <app-password-policy-checklist
+              [password]="createModel().password"
+              listId="create-password-policy"
+            />
+            <div class="form-text">{{ "ACCOUNTS.MUST_CHANGE_HINT" | translate }}</div>
           </div>
 
           <!-- Admin toggle -->
@@ -385,8 +385,9 @@
                       <input
                         [type]="showEditPassword() ? 'text' : 'password'"
                         class="form-control"
-                        [placeholder]="(isEnvAdmin(user) ? 'ACCOUNTS.MIN_8' : 'ACCOUNTS.LEAVE_EMPTY') | translate"
+                        [placeholder]="(isEnvAdmin(user) ? '' : 'ACCOUNTS.LEAVE_EMPTY') | translate"
                         autocomplete="new-password"
+                        [attr.aria-describedby]="'edit-password-policy-' + user.id"
                         [formField]="updateForm.password"
                       />
                       <button
@@ -397,6 +398,13 @@
                         <i [class]="showEditPassword() ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
                       </button>
                     </div>
+                    @if (updateModel().password.length > 0) {
+                    <app-password-policy-checklist
+                      [password]="updateModel().password"
+                      [listId]="'edit-password-policy-' + user.id"
+                    />
+                    }
+                    <div class="form-text">{{ "ACCOUNTS.MUST_CHANGE_HINT" | translate }}</div>
                   </div>
                   }
 

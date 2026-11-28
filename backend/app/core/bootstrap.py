@@ -27,7 +27,13 @@ import string
 from pathlib import Path
 
 from ..config import DATA_DIR, Settings
-from .security import ADMIN_HASH_FILE, hash_password, set_admin_password_hash
+from .password_policy import password_policy_errors
+from .security import (
+    ADMIN_HASH_FILE,
+    ADMIN_MUST_CHANGE_FILE,
+    hash_password,
+    set_admin_password_hash,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -35,14 +41,20 @@ logger = logging.getLogger(__name__)
 # Persisted JWT signing secret (shared with the container entrypoint).
 _SECRET_KEY_FILE = Path(f"{DATA_DIR}/secret_key")
 
-# Length of the generated one-time admin password (alphanumeric).
+# Length of the generated one-time admin password.
 _GENERATED_PASSWORD_LENGTH = 24
+
+# Symbols of generated passwords: none needs quoting in a shell or a URL.
+_GENERATED_PASSWORD_SYMBOLS = "-_.+=%"
 
 
 def _generate_password(length: int = _GENERATED_PASSWORD_LENGTH) -> str:
-    """Return a cryptographically secure alphanumeric password."""
-    alphabet = string.ascii_letters + string.digits
-    return "".join(secrets.choice(alphabet) for _ in range(length))
+    """Return a cryptographically secure password that follows the password policy."""
+    alphabet = string.ascii_letters + string.digits + _GENERATED_PASSWORD_SYMBOLS
+    while True:
+        password = "".join(secrets.choice(alphabet) for _ in range(length))
+        if not password_policy_errors(password):
+            return password
 
 
 def _write_secret_file(path: Path, content: str) -> bool:
@@ -129,26 +141,43 @@ def ensure_admin_credentials(settings: Settings) -> None:
 def reset_admin_password() -> str | None:
     """Generate a new password for the built-in admin account and persist it.
 
-    Returns the plain-text password, to be shown once to the operator by the
-    CLI, or None when its hash could not be written under DATA_DIR.
+    The admin must change it at its next login. Returns the plain-text
+    password, to be shown once to the operator by the CLI, or None when its
+    hash could not be written under DATA_DIR.
     """
     password = _generate_password()
-    if not set_admin_password(password):
+    if not set_admin_password(password, must_change=True):
         return None
     return password
 
 
-def set_admin_password(password: str) -> bool:
-    """Change the built-in admin password (password change endpoint and CLI).
+def set_admin_password(password: str, *, must_change: bool) -> bool:
+    """Change the built-in admin password (password change endpoints and CLI).
 
     Hashes *password* and persists it under DATA_DIR: every worker reads it at
     the next login, and it survives restarts. The in-memory copy only serves
     this process when the file cannot be read.
 
-    Returns True on success, False when the hash could not be persisted (e.g. a
-    read-only volume) — the caller should surface this as an error rather than
-    silently accept a change that will be lost on the next restart.
+    *must_change* is True when the password was not chosen by the admin itself
+    (CLI reset, change by another administrator): the admin must then change
+    it before doing anything else. The flag is written before the hash, so the
+    new password is never usable without it.
+
+    Returns True on success, False when the hash or the flag could not be
+    persisted (e.g. a read-only volume) — the caller should surface this as an
+    error rather than silently accept a change that will be lost on the next
+    restart.
     """
+    if must_change and not _write_secret_file(ADMIN_MUST_CHANGE_FILE, "1"):
+        return False
     hashed = hash_password(password)
     set_admin_password_hash(hashed)
-    return _write_secret_file(ADMIN_HASH_FILE, hashed)
+    if not _write_secret_file(ADMIN_HASH_FILE, hashed):
+        return False
+    if not must_change:
+        try:
+            ADMIN_MUST_CHANGE_FILE.unlink(missing_ok=True)
+        except OSError as exc:
+            logger.error("Could not remove %s: %s", ADMIN_MUST_CHANGE_FILE, exc)
+            return False
+    return True

@@ -366,8 +366,6 @@
     "CURRENT_PASSWORD": "Mot de passe actuel",
     "NEW_PASSWORD": "Nouveau mot de passe",
     "CONFIRM_PASSWORD": "Confirmer le nouveau mot de passe",
-    "PASSWORD_MIN": "Le mot de passe doit comporter au moins 8 caractères.",
-    "PASSWORD_MISMATCH": "Les nouveaux mots de passe ne correspondent pas.",
     "PASSWORD_CHANGED": "Mot de passe changé avec succès.",
     "PASSWORD_ERROR": "Impossible de changer le mot de passe.",
     "LANGUAGE": "Langue",
@@ -553,7 +551,6 @@
     "INFO_POST": "servent de valeurs par défaut et sont remplacées par les valeurs enregistrées ici."
   },
   "ACCOUNTS": {
-    "PWD_MIN": "Le mot de passe doit comporter au moins 8 caractères",
     "PWD_REQUIRED": "Un nouveau mot de passe est requis",
     "ERR_LOAD": "Échec du chargement des utilisateurs",
     "ERR_CREATE": "Échec de la création de l'utilisateur",
@@ -564,8 +561,6 @@
     "ADD_USER": "Ajouter un utilisateur",
     "LOADING": "Chargement des utilisateurs…",
     "NEW_USER": "Nouvel utilisateur local",
-    "MIN_8": "Min. 8 caractères",
-    "AT_LEAST_8": "Au moins 8 caractères requis",
     "ADMIN": "Admin",
     "PERMS_INFO": "Les permissions de pull et de push sont accordées dans l'onglet Dossiers après la création de l'utilisateur.",
     "CREATING": "Création…",
@@ -594,7 +589,8 @@
     "VULN_BYPASS": "Dérogation CVE",
     "VULN_BYPASS_HINT": "Autorise ce compte à pousser une image même si le scan Trivy détecte des vulnérabilités de sévérité bloquante.",
     "VULN_BYPASS_ADMIN_HINT": "Les administrateurs bénéficient toujours de cette dérogation, quel que soit ce réglage.",
-    "LEGEND": "Le compte administrateur intégré (badge ENV) a un mot de passe généré automatiquement au premier lancement et affiché une seule fois dans les journaux du serveur — vous pouvez le changer ici, mais le compte est toujours administrateur et ne peut pas être supprimé. Les comptes OIDC sont provisionnés automatiquement lors de la première connexion SSO — en supprimer un révoque l'accès futur."
+    "LEGEND": "Le compte administrateur intégré (badge ENV) a un mot de passe généré automatiquement au premier lancement et affiché une seule fois dans les journaux du serveur — vous pouvez le changer ici, mais le compte est toujours administrateur et ne peut pas être supprimé. Les comptes OIDC sont provisionnés automatiquement lors de la première connexion SSO — en supprimer un révoque l'accès futur.",
+    "MUST_CHANGE_HINT": "L'utilisateur devra changer ce mot de passe à sa prochaine connexion."
   },
   "NETWORK": {
     "LOADING": "Chargement des paramètres réseau…",
@@ -702,5 +698,25 @@
     "ERR_CREATE": "Échec de la création du groupe",
     "ERR_DELETE": "Échec de la suppression du groupe",
     "ERR_MEMBER": "Échec de la mise à jour des membres"
+  },
+  "PASSWORD_POLICY": {
+    "TITLE": "Le mot de passe doit contenir :",
+    "MIN_LENGTH": "au moins {{min}} caractères",
+    "LOWERCASE": "une minuscule",
+    "UPPERCASE": "une majuscule",
+    "DIGIT": "un chiffre",
+    "SYMBOL": "un caractère non alphanumérique (par ex. - _ . ! @)",
+    "MAX_BYTES": "au plus {{max}} octets (les lettres accentuées comptent double)",
+    "MET": "Rempli :",
+    "NOT_MET": "Non rempli :",
+    "MATCH": "Les mots de passe correspondent.",
+    "MISMATCH": "Les mots de passe ne correspondent pas.",
+    "INVALID": "Le mot de passe ne respecte pas la politique."
+  },
+  "PASSWORD_CHANGE": {
+    "TITLE": "Changez votre mot de passe",
+    "DESC": "Le mot de passe de {{username}} a été défini par un administrateur. Choisissez le vôtre pour continuer.",
+    "SUBMIT": "Changer le mot de passe et continuer",
+    "LOGOUT": "Se déconnecter"
   }
 }

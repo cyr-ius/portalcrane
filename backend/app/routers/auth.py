@@ -26,11 +26,12 @@ from ..core.jwt import (
     Token,
     UserInfo,
     create_access_token,
-    get_current_user,
+    get_current_user_allow_password_change,
     is_user_disabled,
     require_admin,
 )
-from ..core.security import hash_password, verify_user
+from ..core.password_policy import check_password_policy
+from ..core.security import MUST_CHANGE_PASSWORD_KEY, hash_password, verify_user
 from ..services.audit_service import log_web_login, log_web_logout
 from ..services.oidc_service import resolve_oidc_settings
 from ..services.registries_service import delete_registries_for_owner
@@ -98,11 +99,9 @@ class CreateUserRequest(BaseModel):
 
     @field_validator("password")
     @classmethod
-    def password_min_length(cls, v: str) -> str:
-        """Ensure password is at least 8 characters long."""
-        if len(v) < 8:
-            raise ValueError("Password must be at least 8 characters")
-        return v
+    def password_follows_policy(cls, v: str) -> str:
+        """Ensure the password follows the password policy (core/password_policy.py)."""
+        return check_password_policy(v)
 
 
 class UpdateUserRequest(BaseModel):
@@ -116,6 +115,12 @@ class UpdateUserRequest(BaseModel):
     is_admin: bool | None = None
     disabled: bool | None = None
     can_bypass_vuln_block: bool | None = None
+
+    @field_validator("password")
+    @classmethod
+    def password_follows_policy(cls, v: str | None) -> str | None:
+        """Ensure a new password follows the password policy (core/password_policy.py)."""
+        return None if v is None else check_password_policy(v)
 
 
 class DockerHubAccountSettings(BaseModel):
@@ -281,24 +286,24 @@ class ChangePasswordRequest(BaseModel):
 
     @field_validator("new_password")
     @classmethod
-    def new_password_min_length(cls, v: str) -> str:
-        """Ensure the new password is at least 8 characters long."""
-        if len(v) < 8:
-            raise ValueError("Password must be at least 8 characters")
-        return v
+    def new_password_follows_policy(cls, v: str) -> str:
+        """Ensure the new password follows the password policy (core/password_policy.py)."""
+        return check_password_policy(v)
 
 
 @router.post("/me/password", status_code=status.HTTP_204_NO_CONTENT)
 async def change_own_password(
     payload: ChangePasswordRequest,
-    current_user: UserInfo = Depends(get_current_user),
+    current_user: UserInfo = Depends(get_current_user_allow_password_change),
     settings: Settings = Depends(get_settings),
 ) -> None:
     """Let the authenticated user change their own password.
 
     OIDC accounts have no local password (authentication is delegated to the
     provider) and are therefore rejected. The current password is always
-    re-verified before the change is applied.
+    re-verified before the change is applied, and the new one must follow the
+    password policy and differ from it. This route stays reachable while the
+    password must be changed, and the change clears that obligation.
     """
     # Verify the current password against the same source used at login.
     if not verify_user(current_user.username, payload.current_password, settings):
@@ -306,10 +311,15 @@ async def change_own_password(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Current password is incorrect",
         )
+    if payload.new_password == payload.current_password:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="The new password must differ from the current one",
+        )
 
     # Built-in env-admin: persist the new hash via the bootstrap helper.
     if current_user.username == settings.admin_username:
-        if not set_admin_password(payload.new_password):
+        if not set_admin_password(payload.new_password, must_change=False):
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail="Could not persist the new admin password",
@@ -328,6 +338,7 @@ async def change_own_password(
                     ),
                 )
             user["password_hash"] = hash_password(payload.new_password)
+            user.pop(MUST_CHANGE_PASSWORD_KEY, None)
             _save_users(users)
             return
 
@@ -348,10 +359,14 @@ class CurrentUserResponse(UserInfo):
 
 @router.get("/me", response_model=CurrentUserResponse)
 async def read_current_user(
-    current_user: UserInfo = Depends(get_current_user),
+    current_user: UserInfo = Depends(get_current_user_allow_password_change),
     settings: Settings = Depends(get_settings),
 ) -> CurrentUserResponse:
-    """Return information about the currently authenticated user."""
+    """Return information about the currently authenticated user.
+
+    Reachable while the password must be changed: the frontend reads
+    must_change_password here to open the password change page.
+    """
     can_change_password = True
     if current_user.username != settings.admin_username:
         record = next(
@@ -420,6 +435,8 @@ async def create_local_user(
         "can_bypass_vuln_block": payload.can_bypass_vuln_block,
         "auth_source": AUTH_SOURCE_LOCAL,
         "created_at": datetime.now(UTC).isoformat(),
+        # Chosen by the administrator: the user changes it at first login.
+        MUST_CHANGE_PASSWORD_KEY: True,
     }
     users.append(entry)
     _save_users(users)
@@ -449,12 +466,8 @@ async def update_local_user(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Only the password can be changed for the admin account",
             )
-        if len(payload.password) < 8:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Password must be at least 8 characters",
-            )
-        if not set_admin_password(payload.password):
+        # Set by an administrator: the admin changes it at its next login.
+        if not set_admin_password(payload.password, must_change=True):
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail="Could not persist the new admin password",
@@ -481,12 +494,9 @@ async def update_local_user(
                             "Authentication is managed by the external provider."
                         ),
                     )
-                if len(payload.password) < 8:
-                    raise HTTPException(
-                        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                        detail="Password must be at least 8 characters",
-                    )
                 user["password_hash"] = hash_password(payload.password)
+                # Reset by an administrator: the user changes it at next login.
+                user[MUST_CHANGE_PASSWORD_KEY] = True
             if payload.is_admin is not None:
                 user["is_admin"] = payload.is_admin
             if payload.disabled is not None:

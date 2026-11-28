@@ -49,6 +49,9 @@ export class AuthService {
   /** Currently authenticated user (null before first load). */
   readonly currentUser = this._user.asReadonly();
 
+  /** True while the user must change a password set by someone else. */
+  readonly mustChangePassword = computed(() => !!this._user()?.must_change_password);
+
   // ── Session bootstrap ──────────────────────────────────────────────────────
 
   /**
@@ -72,7 +75,10 @@ export class AuthService {
     await this.loadUserInfo();
   }
 
-  /** Change the current user's own password (local accounts only). */
+  /**
+   * Change the current user's own password (local accounts only), then reload
+   * the user: a forced change clears must_change_password.
+   */
   async changePassword(currentPassword: string, newPassword: string): Promise<void> {
     await firstValueFrom(
       this.http.post('/api/auth/me/password', {
@@ -80,6 +86,16 @@ export class AuthService {
         new_password: newPassword,
       })
     );
+    await this.loadUserInfo();
+  }
+
+  /**
+   * Record that the API asked for a password change (403 "Password change
+   * required", e.g. after an administrator reset the password during the
+   * session); the guards then open the password change page.
+   */
+  markPasswordChangeRequired(): void {
+    this._user.update(user => (user ? { ...user, must_change_password: true } : user));
   }
 
   /** Fetch /api/auth/me and refresh the user signal. */

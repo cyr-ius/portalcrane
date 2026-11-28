@@ -80,6 +80,7 @@
                 type="password"
                 autocomplete="new-password"
                 class="form-control form-control-sm"
+                aria-describedby="account-password-policy"
                 [formField]="passwordForm.newPassword"
               />
             </div>
@@ -91,7 +92,15 @@
                 type="password"
                 autocomplete="new-password"
                 class="form-control form-control-sm"
+                aria-describedby="account-password-policy"
                 [formField]="passwordForm.confirmPassword"
+              />
+            </div>
+            <div class="col-12">
+              <app-password-policy-checklist
+                [password]="passwordModel().newPassword"
+                [confirmation]="passwordModel().confirmPassword"
+                listId="account-password-policy"
               />
             </div>
           </div>

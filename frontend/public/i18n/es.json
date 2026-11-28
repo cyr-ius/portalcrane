@@ -366,8 +366,6 @@
     "CURRENT_PASSWORD": "Contraseña actual",
     "NEW_PASSWORD": "Nueva contraseña",
     "CONFIRM_PASSWORD": "Confirmar la nueva contraseña",
-    "PASSWORD_MIN": "La contraseña debe tener al menos 8 caracteres.",
-    "PASSWORD_MISMATCH": "Las nuevas contraseñas no coinciden.",
     "PASSWORD_CHANGED": "Contraseña cambiada correctamente.",
     "PASSWORD_ERROR": "No se pudo cambiar la contraseña.",
     "LANGUAGE": "Idioma",
@@ -553,7 +551,6 @@
     "INFO_POST": "sirven como valores predeterminados y son sustituidas por los valores guardados aquí."
   },
   "ACCOUNTS": {
-    "PWD_MIN": "La contraseña debe tener al menos 8 caracteres",
     "PWD_REQUIRED": "Se requiere una nueva contraseña",
     "ERR_LOAD": "Error al cargar los usuarios",
     "ERR_CREATE": "Error al crear el usuario",
@@ -564,8 +561,6 @@
     "ADD_USER": "Añadir usuario",
     "LOADING": "Cargando usuarios…",
     "NEW_USER": "Nuevo usuario local",
-    "MIN_8": "Mín. 8 caracteres",
-    "AT_LEAST_8": "Se requieren al menos 8 caracteres",
     "ADMIN": "Admin",
     "PERMS_INFO": "Los permisos de pull y push se conceden en la pestaña Carpetas tras crear el usuario.",
     "CREATING": "Creando…",
@@ -594,7 +589,8 @@
     "VULN_BYPASS": "Excepción CVE",
     "VULN_BYPASS_HINT": "Permite a esta cuenta enviar una imagen aunque el escaneo Trivy detecte vulnerabilidades de severidad bloqueante.",
     "VULN_BYPASS_ADMIN_HINT": "Los administradores siempre tienen esta excepción, sea cual sea este ajuste.",
-    "LEGEND": "La cuenta de administrador integrada (insignia ENV) tiene una contraseña que se genera automáticamente en el primer arranque y se muestra una vez en los registros del servidor — puede cambiarla aquí, pero la cuenta siempre es administradora y no se puede eliminar. Las cuentas OIDC se aprovisionan automáticamente en el primer inicio de sesión SSO — eliminar una revoca el acceso futuro."
+    "LEGEND": "La cuenta de administrador integrada (insignia ENV) tiene una contraseña que se genera automáticamente en el primer arranque y se muestra una vez en los registros del servidor — puede cambiarla aquí, pero la cuenta siempre es administradora y no se puede eliminar. Las cuentas OIDC se aprovisionan automáticamente en el primer inicio de sesión SSO — eliminar una revoca el acceso futuro.",
+    "MUST_CHANGE_HINT": "El usuario deberá cambiar esta contraseña en su próximo inicio de sesión."
   },
   "NETWORK": {
     "LOADING": "Cargando configuración de red…",
@@ -702,5 +698,25 @@
     "ERR_CREATE": "Error al crear el grupo",
     "ERR_DELETE": "Error al eliminar el grupo",
     "ERR_MEMBER": "Error al actualizar los miembros"
+  },
+  "PASSWORD_POLICY": {
+    "TITLE": "La contraseña debe contener:",
+    "MIN_LENGTH": "al menos {{min}} caracteres",
+    "LOWERCASE": "una minúscula",
+    "UPPERCASE": "una mayúscula",
+    "DIGIT": "un dígito",
+    "SYMBOL": "un carácter no alfanumérico (p. ej. - _ . ! @)",
+    "MAX_BYTES": "como máximo {{max}} bytes (las letras acentuadas cuentan doble)",
+    "MET": "Cumplido:",
+    "NOT_MET": "No cumplido:",
+    "MATCH": "Las contraseñas coinciden.",
+    "MISMATCH": "Las contraseñas no coinciden.",
+    "INVALID": "La contraseña no cumple los requisitos."
+  },
+  "PASSWORD_CHANGE": {
+    "TITLE": "Cambie su contraseña",
+    "DESC": "La contraseña de {{username}} fue definida por un administrador. Elija la suya para continuar.",
+    "SUBMIT": "Cambiar la contraseña y continuar",
+    "LOGOUT": "Cerrar sesión"
   }
 }

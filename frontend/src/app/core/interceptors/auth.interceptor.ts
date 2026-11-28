@@ -28,6 +28,7 @@
 
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 
 import { AuthService } from '../services/auth.service';
@@ -44,8 +45,12 @@ function isBackendErrorBody(error: HttpErrorResponse): boolean {
   return typeof body === 'object' && body !== null && 'detail' in body;
 }
 
+/** Detail of the backend 403 while the password must be changed (core/jwt.py). */
+export const PASSWORD_CHANGE_REQUIRED = 'Password change required';
+
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
+  const router = inject(Router);
   const sessionExpired = inject(SessionExpiredService);
   const backendAvailability = inject(BackendAvailabilityService);
 
@@ -60,6 +65,13 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       if (error.status === 401 && !req.url.includes('/api/auth/')) {
         auth.clearSession();
         sessionExpired.show();
+      }
+
+      // The password was set by someone else (e.g. reset by an administrator
+      // during the session): the API refuses everything until it is changed.
+      if (error.status === 403 && error.error?.detail === PASSWORD_CHANGE_REQUIRED) {
+        auth.markPasswordChangeRequired();
+        router.navigate(['/password-change']);
       }
 
       // Detect backend down for all /api/ requests except the health check

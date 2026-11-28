@@ -25,7 +25,8 @@ Two kinds of accounts exist:
   changed.
 - **Local users** — created via **Settings → Accounts**
   (`POST /api/auth/users`), each with:
-  - a username and password (minimum 8 characters),
+  - a username and password (it follows the
+    [password policy](#password-policy)),
   - an `is_admin` flag (full access to everything, bypassing folder
     checks entirely),
   - a `disabled` flag (blocks login without deleting the account or its
@@ -49,6 +50,35 @@ curl -X POST http://<host>:8000/api/auth/users \
     An account with `is_admin: true` has unconditional pull/push access to
     every folder and every external registry. Folder permissions only
     matter for non-admin accounts.
+
+
+## Password policy
+
+Every local password — the built-in admin and local users — must contain:
+
+- at least **12 characters**,
+- a **lowercase** letter, an **uppercase** letter and a **digit**,
+- a **non-alphanumeric** character (e.g. `- _ . ! @`),
+- at most 72 bytes (bcrypt ignores what follows; accented letters count double).
+
+The rules are shown while you type, each one ticked once met, with a live
+check that the confirmation matches. The backend checks every password again
+(`422` otherwise), and changing your own password always requires the current
+one; the new one must differ from it.
+
+### Password change at first login
+
+A password chosen by someone else must be changed before anything else:
+
+- the built-in admin after `portalcrane-admin reset-password`, or after an
+  administrator changed it in **Settings → Accounts**;
+- a local user created by an administrator, or whose password an
+  administrator reset.
+
+Until then the web UI only shows the password change page, and the API answers
+`403 Password change required` to every call but `GET /api/auth/me` and
+`POST /api/auth/me/password` — personal access tokens and the registry proxy
+included. Changing the password yourself lifts the obligation.
 
 ## Vulnerability-block bypass
 

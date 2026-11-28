@@ -1,11 +1,17 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/guards/auth.guard';
+import { authGuard, passwordChangeGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
     path: 'auth',
     loadComponent: () =>
       import('./features/auth/login/login.component').then(m => m.LoginComponent),
+  },
+  {
+    path: 'password-change',
+    canActivate: [passwordChangeGuard],
+    loadComponent: () =>
+      import('./features/auth/password-change/password-change').then(m => m.PasswordChange),
   },
   {
     path: 'auth/callback',
