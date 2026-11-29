@@ -17,7 +17,8 @@
 
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { OIDC_STATE_KEY, OIDC_VERIFIER_KEY } from '../constants/oidc.constants';
+import { OIDC_NONCE_KEY, OIDC_STATE_KEY, OIDC_VERIFIER_KEY } from '../constants/oidc.constants';
+import { sha256 } from '../helpers/sha256';
 import {
   LoginResponse,
   OidcAdminSettings,
@@ -55,38 +56,27 @@ export class OidcService {
   }
 
   /**
-   * Generate a PKCE (RFC 7636) code_verifier: a high-entropy random string,
-   * base64url-encoded from 32 random bytes (43 chars, well within the
-   * 43-128 range required by the spec).
+   * Return a high-entropy random string, base64url-encoded from 32 random bytes
+   * (43 characters). Used as the PKCE (RFC 7636) code_verifier, within the
+   * 43-128 range required by the spec, and as the OIDC nonce.
    */
-  private generateCodeVerifier(): string {
+  private generateRandomToken(): string {
     const bytes = new Uint8Array(32);
     globalThis.crypto.getRandomValues(bytes);
     return this.base64UrlEncode(bytes);
   }
 
   /**
-   * Derive the PKCE code_challenge from a code_verifier using S256, as
-   * required by RFC 7636 / OAuth 2.1 whenever a secure hashing primitive is
-   * available. crypto.subtle is only exposed in secure contexts (HTTPS or
-   * localhost); on a plain-HTTP non-local deployment it falls back to the
-   * "plain" method (challenge == verifier) so the OIDC redirect still works.
+   * Derive the PKCE S256 code_challenge from a code_verifier. crypto.subtle is
+   * only exposed in secure contexts (HTTPS or localhost); elsewhere the digest
+   * is computed in TypeScript, so the "plain" method is never used.
    */
-  private async generateCodeChallenge(
-    verifier: string
-  ): Promise<{ challenge: string; method: string }> {
-    if (!globalThis.crypto?.subtle) {
-      return { challenge: verifier, method: 'plain' };
-    }
-
-    const digest = await globalThis.crypto.subtle.digest(
-      'SHA-256',
-      new TextEncoder().encode(verifier)
-    );
-    return {
-      challenge: this.base64UrlEncode(new Uint8Array(digest)),
-      method: 'S256',
-    };
+  private async generateCodeChallenge(verifier: string): Promise<string> {
+    const data = new TextEncoder().encode(verifier);
+    const digest = globalThis.crypto?.subtle
+      ? new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', data))
+      : sha256(data);
+    return this.base64UrlEncode(digest);
   }
 
   private base64UrlEncode(bytes: Uint8Array): string {
@@ -102,11 +92,11 @@ export class OidcService {
     if (!config.authorization_endpoint) return false;
 
     const state = this.generateState();
+    const nonce = this.generateRandomToken();
+    const codeVerifier = this.generateRandomToken();
     sessionStorage.setItem(OIDC_STATE_KEY, state);
-
-    const codeVerifier = this.generateCodeVerifier();
+    sessionStorage.setItem(OIDC_NONCE_KEY, nonce);
     sessionStorage.setItem(OIDC_VERIFIER_KEY, codeVerifier);
-    const { challenge, method } = await this.generateCodeChallenge(codeVerifier);
 
     const params = new URLSearchParams({
       response_type: config.response_type,
@@ -114,22 +104,25 @@ export class OidcService {
       redirect_uri: config.redirect_uri,
       scope: config.scope,
       state,
-      code_challenge: challenge,
-      code_challenge_method: method,
+      nonce,
+      code_challenge: await this.generateCodeChallenge(codeVerifier),
+      code_challenge_method: 'S256',
     });
 
     window.location.href = `${config.authorization_endpoint}?${params}`;
     return true;
   }
 
-  /** Exchange an authorization code for a local Portalcrane JWT. */
-  exchangeCode(code: string, state: string, codeVerifier: string) {
-    const params = new URLSearchParams({
+  /**
+   * Exchange an authorization code for a local Portalcrane JWT. The code and
+   * its proofs travel in the body so that access logs never record them.
+   */
+  exchangeCode(code: string, codeVerifier: string, nonce: string) {
+    return this.http.post<LoginResponse>('/api/oidc/callback', {
       code,
-      state,
       code_verifier: codeVerifier,
+      nonce,
     });
-    return this.http.post<LoginResponse>(`/api/oidc/callback?${params.toString()}`, {});
   }
 
   // ── Admin-only endpoints ──────────────────────────────────────────────────

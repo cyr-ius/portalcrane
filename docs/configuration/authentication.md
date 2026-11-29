@@ -57,6 +57,21 @@ Set `OIDC_ENABLED=true` and the standard OIDC fields
 set from **Settings → OIDC** — see the full variable list in
 [Environment Variables → OIDC](environment-variables.md#oidc-optional).
 
+### Flow security
+
+Portalcrane uses the **authorization code** flow with:
+
+- **PKCE** (RFC 7636), always with the `S256` method: the provider must accept
+  `code_challenge_method=S256` (you can set PKCE as required on the client);
+- a **`state`** checked by the browser on the callback, against CSRF;
+- a **`nonce`** bound to the `id_token`: the `id_token` is verified on every
+  login (signature from the provider's JWKS, issuer, audience, expiry and
+  nonce), so the token response must contain one. When the provider exposes a
+  userinfo endpoint, its `sub` must match the `id_token` `sub`.
+
+The callback sends the code, the PKCE verifier and the nonce in the request
+body, so they never appear in access logs.
+
 ### Just-in-time provisioning
 
 The first time a user completes the SSO flow, Portalcrane creates a local

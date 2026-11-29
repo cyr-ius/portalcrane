@@ -9,3 +9,6 @@ export const OIDC_STATE_KEY = 'pc_oidc_state';
 
 /** sessionStorage key used to store the PKCE code_verifier during the OIDC flow. */
 export const OIDC_VERIFIER_KEY = 'pc_oidc_verifier';
+
+/** sessionStorage key used to store the OIDC nonce bound to the id_token. */
+export const OIDC_NONCE_KEY = 'pc_oidc_nonce';

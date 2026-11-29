@@ -17,10 +17,9 @@ OIDC user provisioning strategy (just-in-time):
 import logging
 import uuid
 from datetime import UTC, datetime
-from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from pydantic import BaseModel, ConfigDict, Field
 
 from ..config import Settings, get_settings
 from ..core.cookies import set_auth_cookie
@@ -70,6 +69,24 @@ class OidcConfig(BaseModel):
     oidc_post_logout_redirect_uri: str
     oidc_response_type: str
     oidc_scope: str
+
+
+# RFC 7636 §4.1: a code_verifier is 43 to 128 characters from the unreserved set.
+_PKCE_VERIFIER_PATTERN = r"^[A-Za-z0-9._~-]{43,128}$"
+
+
+class OidcCallbackRequest(BaseModel):
+    """Body of POST /oidc/callback: the code and the proofs bound to the flow.
+
+    Sent in the body, not the query string, so that access logs never record
+    the authorization code nor its PKCE verifier.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    code: str = Field(min_length=1, max_length=4096)
+    code_verifier: str = Field(pattern=_PKCE_VERIFIER_PATTERN)
+    nonce: str = Field(min_length=22, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")
 
 
 # ── Just-in-time provisioning ─────────────────────────────────────────────────
@@ -187,11 +204,7 @@ async def get_oidc_public_config(
 
 @router.post("/callback", response_model=Token)
 async def oidc_callback(
-    code: str,
-    # RFC 7636 §4.1: 43 to 128 characters from the unreserved set.
-    code_verifier: Annotated[
-        str, Query(min_length=43, max_length=128, pattern=r"^[A-Za-z0-9._~-]+$")
-    ],
+    payload: OidcCallbackRequest,
     request: Request,
     response: Response,
     settings: Settings = Depends(get_settings),
@@ -200,14 +213,16 @@ async def oidc_callback(
 
     Flow:
     1. Exchange the authorization code (with its PKCE code_verifier) for an
-       identity (username + groups).
+       identity (username + groups); the id_token must carry the nonce.
     2. Provision (or verify) the user in local_users.json (just-in-time).
        Raises 403 when the account has been revoked, collides with a local
        account, or matches the env-admin username (anti-usurpation).
     3. Issue a local Portalcrane JWT and store it in the HttpOnly auth cookie.
     """
     try:
-        identity = await exchange_code_for_identity(code, settings, code_verifier)
+        identity = await exchange_code_for_identity(
+            payload.code, settings, payload.code_verifier, payload.nonce
+        )
     except HTTPException:
         raise
     except Exception as exc:

@@ -4,6 +4,7 @@ All OIDC business logic: config persistence, discovery-document fetching,
 authorization-code exchange, and username extraction.
 """
 
+import hmac
 import json
 import logging
 from pathlib import Path
@@ -612,12 +613,14 @@ async def _verify_id_token(
     discovery: dict[str, Any],
     merged: OidcAdminSettings,
     configured_issuer: str,
+    nonce: str,
 ) -> dict[str, Any]:
     """Verify the id_token against the provider's JWKS and return its claims.
 
-    The signature, the issuer, the audience (client_id) and the expiry are
-    checked. The JWKS is fetched with *client* so that the configured proxy and
-    TLS settings apply.
+    The signature, the issuer, the audience (client_id), the expiry and the
+    nonce (sent on the authorization request, against replay) are checked. The
+    JWKS is fetched with *client* so that the configured proxy and TLS settings
+    apply.
 
     Raises:
         jwt.PyJWTError: the token is invalid, or no matching key is published.
@@ -653,8 +656,10 @@ async def _verify_id_token(
         algorithms=[algorithm],
         audience=merged.client_id,
         issuer=[issuer, f"{issuer}/"],
-        options={"require": ["exp", "iss", "aud", "sub"]},
+        options={"require": ["exp", "iss", "aud", "sub", "nonce"]},
     )
+    if not hmac.compare_digest(str(claims["nonce"]), nonce):
+        raise jwt.InvalidTokenError("The id_token nonce does not match")
     return claims
 
 
@@ -662,6 +667,7 @@ async def exchange_code_for_identity(
     code: str,
     settings: Settings,
     code_verifier: str,
+    nonce: str,
 ) -> OidcIdentity:
     """Exchange an authorization code for an OIDC identity (username + groups).
 
@@ -669,16 +675,17 @@ async def exchange_code_for_identity(
     1. Fetch the discovery document to get token_endpoint and userinfo_endpoint.
     2. POST the code (plus the PKCE code_verifier) to token_endpoint
        (client_credentials in Basic Auth).
-    3. Call userinfo_endpoint with the returned access_token.
-    4. Fall back to the id_token claims when userinfo is unavailable, after
-       verifying its signature, issuer, audience and expiry (JWKS).
+    3. Verify the id_token (signature, issuer, audience, expiry and nonce).
+    4. Call userinfo_endpoint with the returned access_token; its sub must
+       match the id_token sub (OIDC Core 5.3.2).
 
     The username and the configured admin group claim are merged from both the
-    userinfo response and the id_token claims (userinfo wins for the username).
+    userinfo response and the id_token claims (userinfo wins).
 
     code_verifier is the PKCE (RFC 7636) proof matching the code_challenge sent
     to the authorization endpoint; the provider rejects the exchange if it does
-    not match, protecting against authorization-code interception.
+    not match, protecting against authorization-code interception. nonce is the
+    value sent on the authorization request, bound to the id_token.
 
     Raises on any HTTP failure so the calling route can wrap it in an
     appropriate HTTPException.
@@ -718,11 +725,17 @@ async def exchange_code_for_identity(
 
         id_token: str = token_data.get("id_token", "")
         access_token_oidc: str = token_data.get("access_token", "")
+        if not id_token:
+            raise jwt.InvalidTokenError("The token response has no id_token")
 
-        username = ""
-        groups: list[str] = []
+        # Step 3 — id_token, always verified (it carries the nonce)
+        claims = await _verify_id_token(
+            client, id_token, discovery, merged, normalized_issuer, nonce
+        )
+        username = _extract_username(claims) or str(claims["sub"])
+        groups = _collect_groups(claims, merged)
 
-        # Step 3 — userinfo endpoint (preferred)
+        # Step 4 — userinfo endpoint (preferred source of the profile)
         if userinfo_endpoint and access_token_oidc:
             userinfo_resp = await _oidc_request(
                 client,
@@ -732,16 +745,10 @@ async def exchange_code_for_identity(
                 timeout=DEFAULT_TIMEOUT,
             )
             userinfo = userinfo_resp.json()
-            username = _extract_username(userinfo)
-            groups = _collect_groups(userinfo, merged)
-
-        # Step 4 — fall back to id_token claims (for username and/or groups)
-        if id_token and (not username or not groups):
-            claims = await _verify_id_token(client, id_token, discovery, merged, normalized_issuer)
-            if not username:
-                username = _extract_username(claims) or claims.get("sub", "oidc-user")
-            if not groups:
-                groups = _collect_groups(claims, merged)
+            if str(userinfo.get("sub", "")) != str(claims["sub"]):
+                raise jwt.InvalidTokenError("The userinfo sub does not match the id_token")
+            username = _extract_username(userinfo) or username
+            groups = _collect_groups(userinfo, merged) or groups
 
     logger.debug(
         "OIDC identity resolved: username=%s groups=%s",
