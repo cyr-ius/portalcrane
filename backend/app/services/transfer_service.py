@@ -261,7 +261,7 @@ async def _run_transfer_pipeline(
             _update(TransferStatus.SCANNING, "Running Trivy vulnerability scan...", 50)
 
             trivy_stdout, trivy_stderr, trivy_returncode = await trivy_raw_scan(
-                str(oci_dir), severities
+                str(oci_dir), severities, local_layout=True
             )
             if trivy_returncode != 0:
                 raise RuntimeError(

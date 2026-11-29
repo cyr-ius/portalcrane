@@ -223,7 +223,7 @@ async def run_pull_pipeline(
             jobs_list[job_id]["message"] = "Running Trivy vulnerability scan..."
 
             trivy_stdout, trivy_stderr, trivy_returncode = await trivy_raw_scan(
-                str(oci_dir), severities
+                str(oci_dir), severities, local_layout=True
             )
             if trivy_returncode != 0:
                 raise RuntimeError(

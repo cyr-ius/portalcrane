@@ -107,7 +107,9 @@ async def force_trivy_update(
 
 @router.get("/scan")
 async def scan(
-    image: str = Query(..., description="Full image ref with explicit tag or digest"),
+    image: str = Query(
+        ..., max_length=512, description="Full image ref with explicit tag or digest"
+    ),
     severity: list[str] = Query(default=["HIGH", "CRITICAL"]),
     ignore_unfixed: bool = Query(default=False),
     settings: Settings = Depends(get_settings),
@@ -120,7 +122,7 @@ async def scan(
     if not settings.trivy_enabled:
         raise HTTPException(status_code=503, detail="Trivy is disabled")
 
-    if not has_explicit_tag_or_digest(image):
+    if image.startswith("-") or not has_explicit_tag_or_digest(image):
         raise HTTPException(
             status_code=400,
             detail=(
