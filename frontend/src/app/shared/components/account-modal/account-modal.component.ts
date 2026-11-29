@@ -83,9 +83,10 @@ export class AccountModalComponent {
         this.passwordSuccess.set(true);
         f().reset({ ...this.passwordInit });
       } catch (err: unknown) {
-        const httpErr = err as { error?: { detail?: string } };
+        // A 422 carries a list of validation errors in detail: only show a string.
+        const detail = (err as { error?: { detail?: unknown } })?.error?.detail;
         this.passwordError.set(
-          httpErr?.error?.detail ?? this.translate.instant('ACCOUNT.PASSWORD_ERROR')
+          typeof detail === 'string' ? detail : this.translate.instant('ACCOUNT.PASSWORD_ERROR')
         );
       } finally {
         this.changingPassword.set(false);
