@@ -76,6 +76,12 @@
             "proxyConfig": "proxy.conf.json",
             "allowedHosts": ["test.ipocus.net"]
           }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "tsconfig.spec.json"
+          }
         }
       }
     }

@@ -25,4 +25,5 @@ jobs:
       backend-run: cd "$GITHUB_WORKSPACE" && SKIP=prettier uv run --project backend prek run --all-files --show-diff-on-failure
       frontend-run: |
         npm run prettier:check
+        npm test
         npm run build
