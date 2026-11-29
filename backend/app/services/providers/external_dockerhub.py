@@ -132,12 +132,8 @@ class DockerHubProvider(BaseRegistryProvider):
                 resp = await client.get(_AUTH_URL, params=params, auth=auth)
                 if resp.status_code == 200:
                     data: dict[str, Any] = resp.json()
-                    return cast(
-                        "str | None", data.get("token") or data.get("access_token")
-                    )
-                logger.warning(
-                    "_get_v2_token: status=%s repo=%s", resp.status_code, repository
-                )
+                    return cast("str | None", data.get("token") or data.get("access_token"))
+                logger.warning("_get_v2_token: status=%s repo=%s", resp.status_code, repository)
         except Exception as exc:
             logger.warning("_get_v2_token error repo=%s: %s", repository, exc)
         return None
@@ -149,9 +145,7 @@ class DockerHubProvider(BaseRegistryProvider):
             "Content-Type": "application/json",
         }
 
-    def _v2_headers(
-        self, token: str, extra: dict[str, str] | None = None
-    ) -> dict[str, str]:
+    def _v2_headers(self, token: str, extra: dict[str, str] | None = None) -> dict[str, str]:
         """Return headers for registry-1.docker.io V2 API calls."""
         headers: dict[str, str] = {"Authorization": f"Bearer {token}"}
         if extra:
@@ -186,11 +180,7 @@ class DockerHubProvider(BaseRegistryProvider):
             Dict with keys: reachable (bool), auth_ok (bool), message (str).
         """
         has_credentials = bool(self.username and self.password)
-        auth = (
-            {"username": self.username, "password": self.password}
-            if has_credentials
-            else None
-        )
+        auth = {"username": self.username, "password": self.password} if has_credentials else None
 
         try:
             async with httpx.AsyncClient(
@@ -216,8 +206,7 @@ class DockerHubProvider(BaseRegistryProvider):
                         "reachable": True,
                         "auth_ok": True,
                         "message": (
-                            "Registry reachable — credentials accepted"
-                            " (catalog access restricted)"
+                            "Registry reachable — credentials accepted (catalog access restricted)"
                         ),
                     }
 
@@ -255,9 +244,7 @@ class DockerHubProvider(BaseRegistryProvider):
                 "message": "Connection timed out",
             }
         except Exception as exc:
-            logger.warning(
-                "test_dockerhub_connection failed host=%s: %s", self.host, exc
-            )
+            logger.warning("test_dockerhub_connection failed host=%s: %s", self.host, exc)
             return {
                 "reachable": False,
                 "auth_ok": False,
@@ -265,9 +252,7 @@ class DockerHubProvider(BaseRegistryProvider):
             }
 
     async def check_catalog(self) -> bool:
-        has_creds = bool(
-            (self.username or "").strip() and (self.password or "").strip()
-        )
+        has_creds = bool((self.username or "").strip() and (self.password or "").strip())
         logger.debug(
             "check_catalog_browsable: Docker Hub — browsable=%s (creds present=%s)",
             has_creds,
@@ -312,9 +297,7 @@ class DockerHubProvider(BaseRegistryProvider):
                     if isinstance(pkg, dict) and "name" in pkg
                 ]
             except httpx.HTTPStatusError as exc:
-                logger.warning(
-                    "HTTP %s for host=%s", exc.response.status_code, self.host
-                )
+                logger.warning("HTTP %s for host=%s", exc.response.status_code, self.host)
             except Exception as exc:
                 logger.warning("Unknown Error host=%s: %s", self.host, exc)
 
@@ -326,7 +309,7 @@ class DockerHubProvider(BaseRegistryProvider):
             *[self.browse_tags(repo) for repo in repositories],
             return_exceptions=False,
         )
-        return [repo for repo, tags in zip(repositories, tags_results) if tags]
+        return [repo for repo, tags in zip(repositories, tags_results, strict=True) if tags]
 
     async def browse_tags(self, repository: str) -> list[str]:
         """
@@ -412,9 +395,7 @@ class DockerHubProvider(BaseRegistryProvider):
         normalized = self._normalize_repository(repository)
         token = await self._get_v2_token(normalized, actions="pull")
         if not token:
-            logger.warning(
-                "get_manifest: V2 token acquisition failed repo=%s", repository
-            )
+            logger.warning("get_manifest: V2 token acquisition failed repo=%s", repository)
             return {}
 
         headers = self._v2_headers(token, extra={"Accept": _MANIFEST_ACCEPT})
@@ -436,9 +417,7 @@ class DockerHubProvider(BaseRegistryProvider):
                 return manifest
 
         except Exception as exc:
-            logger.warning(
-                "get_manifest error repo=%s ref=%s: %s", repository, reference, exc
-            )
+            logger.warning("get_manifest error repo=%s ref=%s: %s", repository, reference, exc)
             return {}
 
     async def get_image_config(self, repository: str, digest: str) -> dict[str, Any]:
@@ -458,9 +437,7 @@ class DockerHubProvider(BaseRegistryProvider):
         normalized = self._normalize_repository(repository)
         token = await self._get_v2_token(normalized, actions="pull")
         if not token:
-            logger.warning(
-                "get_image_config: V2 token acquisition failed repo=%s", repository
-            )
+            logger.warning("get_image_config: V2 token acquisition failed repo=%s", repository)
             return {}
 
         headers = self._v2_headers(token)
@@ -525,9 +502,7 @@ class DockerHubProvider(BaseRegistryProvider):
         if config_digest:
             config = await self.get_image_config(repository, config_digest)
 
-        container_config: dict[str, Any] = config.get(
-            "config", config.get("container_config", {})
-        )
+        container_config: dict[str, Any] = config.get("config", config.get("container_config", {}))
 
         return {
             "name": repository,
@@ -545,9 +520,7 @@ class DockerHubProvider(BaseRegistryProvider):
             "exposed_ports": container_config.get("ExposedPorts", {}) or {},
         }
 
-    async def add_tag(
-        self, repository: str, source_tag: str, new_tag: str
-    ) -> dict[str, Any]:
+    async def add_tag(self, repository: str, source_tag: str, new_tag: str) -> dict[str, Any]:
         """Create a new tag by copying a manifest on registry-1.docker.io.
 
         Requires a push-scoped token from auth.docker.io.
@@ -606,12 +579,8 @@ class DockerHubProvider(BaseRegistryProvider):
 
                 # Step 2 — PUT raw manifest bytes under the new tag name
                 put_url = f"{_HUB_REGISTRY}/v2/{normalized}/manifests/{new_tag}"
-                put_headers = self._v2_headers(
-                    push_token, extra={"Content-Type": content_type}
-                )
-                put_resp = await client.put(
-                    put_url, content=raw_manifest, headers=put_headers
-                )
+                put_headers = self._v2_headers(push_token, extra={"Content-Type": content_type})
+                put_resp = await client.put(put_url, content=raw_manifest, headers=put_headers)
 
                 if put_resp.status_code in (200, 201):
                     return {

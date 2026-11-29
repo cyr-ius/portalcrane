@@ -23,6 +23,11 @@ export interface UserInfo {
   api_keys_enabled?: boolean;
   /** Whether this account has a local password it can change (false for OIDC). */
   can_change_password?: boolean;
+  /**
+   * The password was set by someone else (CLI reset, administrator): the API
+   * refuses everything but the password change until it is changed.
+   */
+  must_change_password?: boolean;
 }
 
 // ── OIDC ──────────────────────────────────────────────────────────────────────

@@ -1,48 +1,68 @@
 <!-- Portalcrane - Settings Template -->
 <div class="p-4">
-  <h2 class="fw-bold mb-1">{{ "SETTINGS.TITLE" | translate }}</h2>
-  <p class="text-muted small mb-4">{{ "SETTINGS.SUBTITLE" | translate }}</p>
+  <h2 class="fw-bold mb-1">{{ 'SETTINGS.TITLE' | translate }}</h2>
+  <p class="text-muted small mb-4">{{ 'SETTINGS.SUBTITLE' | translate }}</p>
 
   <!-- ── Tab nav ─────────────────────────────────────────────────────────── -->
   <ul class="nav nav-tabs mb-4">
     <li class="nav-item">
-      <button class="nav-link" [class.active]="activeTab() === 'vulnerabilities'" (click)="setTab('vulnerabilities')">
-        <i class="bi bi-sliders me-1"></i>{{ "SETTINGS.TAB_VULN" | translate }}
+      <button
+        class="nav-link"
+        [class.active]="activeTab() === 'vulnerabilities'"
+        (click)="setTab('vulnerabilities')"
+      >
+        <i class="bi bi-sliders me-1"></i>{{ 'SETTINGS.TAB_VULN' | translate }}
       </button>
     </li>
     <li class="nav-item">
-      <button class="nav-link" [class.active]="activeTab() === 'accounts'" (click)="setTab('accounts')">
-        <i class="bi bi-shield-lock me-1"></i>{{ "SETTINGS.TAB_ACCOUNTS" | translate }}
+      <button
+        class="nav-link"
+        [class.active]="activeTab() === 'accounts'"
+        (click)="setTab('accounts')"
+      >
+        <i class="bi bi-shield-lock me-1"></i>{{ 'SETTINGS.TAB_ACCOUNTS' | translate }}
       </button>
     </li>
     <li class="nav-item">
-      <button class="nav-link" [class.active]="activeTab() === 'folders'" (click)="setTab('folders')">
-        <i class="bi bi-folder2-open me-1"></i>{{ "SETTINGS.TAB_FOLDERS" | translate }}
+      <button
+        class="nav-link"
+        [class.active]="activeTab() === 'folders'"
+        (click)="setTab('folders')"
+      >
+        <i class="bi bi-folder2-open me-1"></i>{{ 'SETTINGS.TAB_FOLDERS' | translate }}
       </button>
     </li>
     <li class="nav-item">
-      <button class="nav-link" [class.active]="activeTab() === 'registries'" (click)="setTab('registries')">
-        <i class="bi bi-globe me-1"></i>{{ "SETTINGS.TAB_REGISTRIES" | translate }}
+      <button
+        class="nav-link"
+        [class.active]="activeTab() === 'registries'"
+        (click)="setTab('registries')"
+      >
+        <i class="bi bi-globe me-1"></i>{{ 'SETTINGS.TAB_REGISTRIES' | translate }}
       </button>
     </li>
     <li class="nav-item">
       <button class="nav-link" [class.active]="activeTab() === 'audit'" (click)="setTab('audit')">
-        <i class="bi bi-journal-text me-1"></i>{{ "SETTINGS.TAB_AUDIT" | translate }}
+        <i class="bi bi-journal-text me-1"></i>{{ 'SETTINGS.TAB_AUDIT' | translate }}
       </button>
     </li>
     <li class="nav-item">
       <button class="nav-link" [class.active]="activeTab() === 'oidc'" (click)="setTab('oidc')">
-        <i class="bi bi-shield-lock me-1"></i>{{ "SETTINGS.TAB_OIDC" | translate }}
+        <i class="bi bi-shield-lock me-1"></i>{{ 'SETTINGS.TAB_OIDC' | translate }}
       </button>
     </li>
     <li class="nav-item">
-      <button class="nav-link" [class.active]="activeTab() === 'network'" (click)="setTab('network')">
-        <i class="bi bi-hdd-network me-1"></i>{{ "SETTINGS.TAB_NETWORK" | translate }}
+      <button
+        class="nav-link"
+        [class.active]="activeTab() === 'network'"
+        (click)="setTab('network')"
+      >
+        <i class="bi bi-hdd-network me-1"></i>{{ 'SETTINGS.TAB_NETWORK' | translate }}
       </button>
     </li>
     <li class="nav-item">
       <button class="nav-link" [class.active]="activeTab() === 'about'" (click)="setTab('about')">
-        <i class="bi bi-info-circle me-1"></i>{{ "SETTINGS.TAB_ABOUT" | translate }}
+        <i class="bi bi-info-circle me-1"></i>{{ 'SETTINGS.TAB_ABOUT' | translate }}
       </button>
     </li>
   </ul>
@@ -50,56 +70,56 @@
   <!-- ═══════════════════════════════════════════════════════════════════════ -->
   <!-- TAB: External Registries                                               -->
   <!-- ═══════════════════════════════════════════════════════════════════════ -->
-  @if (activeTab() === "registries") {
+  @if (activeTab() === 'registries') {
     <app-external-registries-config-panel />
   }
 
   <!-- ═══════════════════════════════════════════════════════════════════════ -->
   <!-- TAB: Vulnerabilities                                                    -->
   <!-- ═══════════════════════════════════════════════════════════════════════ -->
-  @if (activeTab() === "vulnerabilities") {
+  @if (activeTab() === 'vulnerabilities') {
     <app-vuln-config-panel />
   }
 
   <!-- ═══════════════════════════════════════════════════════════════════════ -->
   <!-- TAB: Audit                                                              -->
   <!-- ═══════════════════════════════════════════════════════════════════════ -->
-  @if (activeTab() === "audit") {
+  @if (activeTab() === 'audit') {
     <app-audit-config-panel />
   }
 
   <!-- ═══════════════════════════════════════════════════════════════════════ -->
   <!-- TAB: OIDC                                                              -->
   <!-- ═══════════════════════════════════════════════════════════════════════ -->
-  @if (activeTab() === "oidc") {
+  @if (activeTab() === 'oidc') {
     <app-oidc-config-panel />
   }
 
   <!-- ═══════════════════════════════════════════════════════════════════════ -->
   <!-- TAB: Accounts                                                           -->
   <!-- ═══════════════════════════════════════════════════════════════════════ -->
-  @if (activeTab() === "accounts") {
+  @if (activeTab() === 'accounts') {
     <app-accounts-config-panel />
   }
 
   <!-- ═══════════════════════════════════════════════════════════════════════ -->
   <!-- TAB: Folders                                                            -->
   <!-- ═══════════════════════════════════════════════════════════════════════ -->
-  @if (activeTab() === "folders") {
+  @if (activeTab() === 'folders') {
     <app-folders-config-panel />
   }
 
   <!-- ═══════════════════════════════════════════════════════════════════════ -->
   <!-- TAB: Network (Proxy + Syslog)                                          -->
   <!-- ═══════════════════════════════════════════════════════════════════════ -->
-  @if (activeTab() === "network") {
+  @if (activeTab() === 'network') {
     <app-network-config-panel />
   }
 
   <!-- ═══════════════════════════════════════════════════════════════════════ -->
   <!-- TAB: About                                                             -->
   <!-- ═══════════════════════════════════════════════════════════════════════ -->
-  @if (activeTab() === "about") {
+  @if (activeTab() === 'about') {
     <app-about-config-panel />
   }
 </div>

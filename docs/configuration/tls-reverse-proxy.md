@@ -21,8 +21,11 @@ docker run -d \
   cyrius44/portalcrane:latest
 ```
 
-Uvicorn then serves HTTPS directly, using `--ssl-keyfile=/certs/privkey.pem
---ssl-certfile=/certs/fullchain.pem`. `docker login` / `pull` / `push` (which
+Uvicorn then serves HTTPS directly with this key and certificate. The
+backend does not run as root: on start, the entrypoint copies both files to
+`/run/portalcrane/tls/` (key in mode `0600`), readable only by the
+`portalcrane` user, so the mounted files can stay owned by root and
+read-only. Restart the container after renewing the certificate. `docker login` / `pull` / `push` (which
 all go through the same port) will then use `https://` as their transport.
 
 ## Option B — reverse proxy termination

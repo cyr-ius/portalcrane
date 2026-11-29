@@ -16,9 +16,9 @@
   <!-- ── Page header ─────────────────────────────────────────────────────── -->
   <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
-      <h2 class="fw-bold mb-1">{{ "IMAGES.TITLE" | translate }}</h2>
+      <h2 class="fw-bold mb-1">{{ 'IMAGES.TITLE' | translate }}</h2>
       <p class="text-muted small mb-0">
-        {{ "IMAGES.SUBTITLE" | translate }}
+        {{ 'IMAGES.SUBTITLE' | translate }}
       </p>
     </div>
 
@@ -26,7 +26,7 @@
     @if (isExternalSource() && !isDockerHubMode()) {
       <span class="badge bg-info-subtle text-info px-3 py-2 d-flex align-items-center gap-2">
         <i class="bi bi-github"></i>
-        {{ activeSourceLabel() }} — {{ "IMAGES.READ_ONLY" | translate }}
+        {{ activeSourceLabel() }} — {{ 'IMAGES.READ_ONLY' | translate }}
       </span>
     }
   </div>
@@ -37,7 +37,7 @@
       <div class="card-body py-2">
         <div class="d-flex align-items-center gap-2 text-muted small">
           <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-          <span>{{ "IMAGES.CHECKING_SOURCES" | translate }}</span>
+          <span>{{ 'IMAGES.CHECKING_SOURCES' | translate }}</span>
         </div>
       </div>
     </div>
@@ -46,7 +46,7 @@
       <div class="card-body py-2">
         <div class="d-flex align-items-center gap-2 flex-wrap">
           <span class="text-muted small fw-semibold me-1">
-            <i class="bi bi-hdd-network me-1"></i>{{ "IMAGES.SOURCE" | translate }}
+            <i class="bi bi-hdd-network me-1"></i>{{ 'IMAGES.SOURCE' | translate }}
           </span>
           @for (reg of externalRegistries(); track reg.id) {
             <button
@@ -56,12 +56,14 @@
               (click)="selectSource(reg.id)"
               [title]="reg.host"
             >
-              @if (reg.id === "__local__") {
+              @if (reg.id === '__local__') {
                 <i class="bi bi-hdd me-1"></i>
-              } @else if (reg.host === "ghcr.io" || reg.host.includes("ghcr.io")) {
+              } @else if (reg.host === 'ghcr.io' || reg.host.includes('ghcr.io')) {
                 <i class="bi bi-github me-1"></i>
               } @else if (
-                reg.host === "docker.io" || reg.host === "index.docker.io" || reg.host === "registry-1.docker.io"
+                reg.host === 'docker.io' ||
+                reg.host === 'index.docker.io' ||
+                reg.host === 'registry-1.docker.io'
               ) {
                 <span class="me-1">🐳</span>
               } @else {
@@ -115,7 +117,7 @@
               [class.btn-outline-secondary]="tagFilter() !== 'all'"
               (click)="setTagFilter('all')"
             >
-              {{ "IMAGES.FILTER_ALL" | translate }}
+              {{ 'IMAGES.FILTER_ALL' | translate }}
             </button>
             <button
               class="btn btn-sm"
@@ -123,7 +125,7 @@
               [class.btn-outline-secondary]="tagFilter() !== 'single'"
               (click)="setTagFilter('single')"
             >
-              {{ "IMAGES.FILTER_SINGLE" | translate }}
+              {{ 'IMAGES.FILTER_SINGLE' | translate }}
             </button>
             <button
               class="btn btn-sm"
@@ -131,7 +133,7 @@
               [class.btn-outline-secondary]="tagFilter() !== 'multi'"
               (click)="setTagFilter('multi')"
             >
-              {{ "IMAGES.FILTER_MULTI" | translate }}
+              {{ 'IMAGES.FILTER_MULTI' | translate }}
             </button>
           </div>
         }
@@ -147,7 +149,7 @@
                 (click)="setViewMode('flat')"
                 [title]="'IMAGES.VIEW_LIST_TITLE' | translate"
               >
-                <i class="bi bi-list-ul me-1"></i>{{ "IMAGES.VIEW_LIST" | translate }}
+                <i class="bi bi-list-ul me-1"></i>{{ 'IMAGES.VIEW_LIST' | translate }}
               </button>
               <button
                 class="btn"
@@ -156,7 +158,7 @@
                 (click)="setViewMode('tree')"
                 [title]="'IMAGES.VIEW_FOLDER_TITLE' | translate"
               >
-                <i class="bi bi-folder2-open me-1"></i>{{ "IMAGES.VIEW_FOLDERS" | translate }}
+                <i class="bi bi-folder2-open me-1"></i>{{ 'IMAGES.VIEW_FOLDERS' | translate }}
               </button>
             </div>
           </div>
@@ -170,24 +172,28 @@
             [title]="'IMAGES.TRANSFER_TITLE' | translate"
           >
             <i class="bi bi-arrow-left-right"></i>
-            {{ "IMAGES.TRANSFER" | translate }}
+            {{ 'IMAGES.TRANSFER' | translate }}
           </button>
         </div>
 
         <!-- Page size -->
         <div class="col-auto">
-          <select class="form-select form-select-sm" [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()">
+          <select
+            class="form-select form-select-sm"
+            [(ngModel)]="pageSize"
+            (ngModelChange)="onPageSizeChange()"
+          >
             <option [value]="10">
-              {{ "IMAGES.PER_PAGE" | translate: { count: 10 } }}
+              {{ 'IMAGES.PER_PAGE' | translate: { count: 10 } }}
             </option>
             <option [value]="20">
-              {{ "IMAGES.PER_PAGE" | translate: { count: 20 } }}
+              {{ 'IMAGES.PER_PAGE' | translate: { count: 20 } }}
             </option>
             <option [value]="50">
-              {{ "IMAGES.PER_PAGE" | translate: { count: 50 } }}
+              {{ 'IMAGES.PER_PAGE' | translate: { count: 50 } }}
             </option>
             <option [value]="100">
-              {{ "IMAGES.PER_PAGE" | translate: { count: 100 } }}
+              {{ 'IMAGES.PER_PAGE' | translate: { count: 100 } }}
             </option>
           </select>
         </div>
@@ -206,12 +212,12 @@
       </div>
 
       <!-- Active filter summary: local only -->
-      @if (tagFilter() !== "all" && !isExternalSource()) {
+      @if (tagFilter() !== 'all' && !isExternalSource()) {
         <div class="mt-2 d-flex align-items-center gap-2">
           <span class="text-muted small">
             <i class="bi bi-funnel me-1"></i>
             {{
-              "IMAGES.SHOWING_FILTERED"
+              'IMAGES.SHOWING_FILTERED'
                 | translate
                   : {
                       shown: filteredItems().length,
@@ -220,7 +226,7 @@
             }}
           </span>
           <button class="btn btn-link btn-sm p-0 text-muted" (click)="setTagFilter('all')">
-            {{ "IMAGES.CLEAR_FILTER" | translate }}
+            {{ 'IMAGES.CLEAR_FILTER' | translate }}
           </button>
         </div>
       }
@@ -233,19 +239,19 @@
       <div class="d-flex justify-content-center py-5">
         <div class="spinner-border text-primary"></div>
       </div>
-    } @else if (viewMode() === "flat" || (isExternalSource() && isGithubMode())) {
+    } @else if (viewMode() === 'flat' || (isExternalSource() && isGithubMode())) {
       <!-- ════════════════════════════════════════════ FLAT LIST ═══════════ -->
       @if (filteredItems().length === 0) {
         <div class="text-center py-5 text-muted">
           <i class="bi bi-inbox display-4 d-block mb-3"></i>
-          @if (tagFilter() !== "all") {
-            {{ "IMAGES.NONE_FILTER" | translate }}
+          @if (tagFilter() !== 'all') {
+            {{ 'IMAGES.NONE_FILTER' | translate }}
           } @else if (isExternalSource() && isGithubMode()) {
-            {{ "IMAGES.NONE_GITHUB" | translate }}
+            {{ 'IMAGES.NONE_GITHUB' | translate }}
           } @else if (isExternalSource()) {
-            {{ "IMAGES.NONE_EXTERNAL" | translate }}
+            {{ 'IMAGES.NONE_EXTERNAL' | translate }}
           } @else {
-            {{ "IMAGES.NONE_LOCAL" | translate }}
+            {{ 'IMAGES.NONE_LOCAL' | translate }}
           }
         </div>
       } @else {
@@ -269,9 +275,9 @@
                     (click)="toggleSort('name')"
                   >
                     @if (isExternalSource() && isGithubMode()) {
-                      {{ "IMAGES.COL_PACKAGE" | translate }}
+                      {{ 'IMAGES.COL_PACKAGE' | translate }}
                     } @else {
-                      {{ "IMAGES.COL_REPOSITORY" | translate }}
+                      {{ 'IMAGES.COL_REPOSITORY' | translate }}
                     }
                     <i [class]="'bi ' + sortIcon('name')"></i>
                   </button>
@@ -285,7 +291,7 @@
                     style="font-size: 0.75rem; font-weight: 600; color: var(--bs-secondary-color)"
                     (click)="toggleSort('tag_count')"
                   >
-                    {{ "IMAGES.COL_TAGS" | translate }}
+                    {{ 'IMAGES.COL_TAGS' | translate }}
                     <i [class]="'bi ' + sortIconNumeric('tag_count')"></i>
                   </button>
                 </th>
@@ -293,13 +299,13 @@
                   class="border-0 py-2"
                   style="font-size: 0.75rem; font-weight: 600; color: var(--bs-secondary-color)"
                 >
-                  {{ "IMAGES.COL_TAG_LIST" | translate }}
+                  {{ 'IMAGES.COL_TAG_LIST' | translate }}
                 </th>
                 <th
                   class="border-0 py-2 text-end"
                   style="font-size: 0.75rem; font-weight: 600; color: var(--bs-secondary-color)"
                 >
-                  {{ "COMMON.ACTIONS" | translate }}
+                  {{ 'COMMON.ACTIONS' | translate }}
                 </th>
               </tr>
             </thead>
@@ -321,7 +327,10 @@
                         style="font-size: 0.875rem"
                         (click)="goToDetail(image.name)"
                         [title]="
-                          (isExternalSource() ? 'IMAGES.VIEW_EXTERNAL_DETAILS' : 'IMAGES.VIEW_DETAILS') | translate
+                          (isExternalSource()
+                            ? 'IMAGES.VIEW_EXTERNAL_DETAILS'
+                            : 'IMAGES.VIEW_DETAILS'
+                          ) | translate
                         "
                       >
                         {{ image.name }}
@@ -353,12 +362,12 @@
                                 : 'badge bg-secondary-subtle text-secondary font-monospace'
                           "
                         >
-                          {{ tag === "latest" ? "★ " + tag : tag }}
+                          {{ tag === 'latest' ? '★ ' + tag : tag }}
                         </span>
                       }
                       @if (image.tags.length > 4) {
                         <span class="badge bg-secondary-subtle text-muted">
-                          {{ "IMAGES.MORE" | translate: { count: image.tags.length - 4 } }}
+                          {{ 'IMAGES.MORE' | translate: { count: image.tags.length - 4 } }}
                         </span>
                       }
                     </div>
@@ -409,7 +418,7 @@
         <div class="card-footer border-0 d-flex align-items-center justify-content-between py-2">
           <span class="text-muted small">
             {{
-              "IMAGES.SHOWING_RANGE"
+              'IMAGES.SHOWING_RANGE'
                 | translate
                   : {
                       start: pageStart(),
@@ -447,9 +456,9 @@
         <div class="text-center py-5 text-muted">
           <i class="bi bi-inbox display-4 d-block mb-3"></i>
           @if (isExternalSource()) {
-            {{ "IMAGES.NONE_EXTERNAL" | translate }}
+            {{ 'IMAGES.NONE_EXTERNAL' | translate }}
           } @else {
-            {{ "IMAGES.NONE_LOCAL" | translate }}
+            {{ 'IMAGES.NONE_LOCAL' | translate }}
           }
         </div>
       } @else {
@@ -467,7 +476,11 @@
                 style="transition: transform 0.15s"
               ></i>
               <i
-                [class]="isFolderExpanded(folder.name) ? 'bi bi-folder2-open text-primary' : 'bi bi-folder2 text-muted'"
+                [class]="
+                  isFolderExpanded(folder.name)
+                    ? 'bi bi-folder2-open text-primary'
+                    : 'bi bi-folder2 text-muted'
+                "
               ></i>
               <span class="fw-semibold small font-monospace">
                 {{ folder.name }}
@@ -503,12 +516,15 @@
                           "
                           style="font-size: 0.65rem"
                         >
-                          {{ tag === "latest" ? "★ " + tag : tag }}
+                          {{ tag === 'latest' ? '★ ' + tag : tag }}
                         </span>
                       }
                       @if (image.tags.length > 5) {
-                        <span class="badge bg-secondary-subtle text-muted" style="font-size: 0.65rem">
-                          {{ "IMAGES.MORE" | translate: { count: image.tags.length - 5 } }}
+                        <span
+                          class="badge bg-secondary-subtle text-muted"
+                          style="font-size: 0.65rem"
+                        >
+                          {{ 'IMAGES.MORE' | translate: { count: image.tags.length - 5 } }}
                         </span>
                       }
                     </div>
@@ -521,7 +537,10 @@
                       class="btn btn-sm btn-outline-primary"
                       (click)="goToDetail(image.name)"
                       [title]="
-                        (isExternalSource() ? 'IMAGES.VIEW_EXTERNAL_DETAILS' : 'IMAGES.VIEW_DETAILS') | translate
+                        (isExternalSource()
+                          ? 'IMAGES.VIEW_EXTERNAL_DETAILS'
+                          : 'IMAGES.VIEW_DETAILS'
+                        ) | translate
                       "
                     >
                       <i class="bi bi-eye"></i>
@@ -559,7 +578,7 @@
         <div class="card-footer border-0 d-flex align-items-center justify-content-between py-2">
           <span class="text-muted small">
             {{
-              "IMAGES.SHOWING_RANGE"
+              'IMAGES.SHOWING_RANGE'
                 | translate
                   : {
                       start: pageStart(),
@@ -636,21 +655,30 @@
         <div class="modal-content">
           <div class="modal-header">
             @if (isExternalSource() && isGithubMode()) {
-              <h5 class="modal-title"><i class="bi bi-github me-2"></i>{{ "IMAGES.GH_PKG_DETAILS" | translate }}</h5>
+              <h5 class="modal-title">
+                <i class="bi bi-github me-2"></i>{{ 'IMAGES.GH_PKG_DETAILS' | translate }}
+              </h5>
             } @else {
-              <h5 class="modal-title"><i class="bi bi-eye me-2"></i>{{ "IMAGES.IMAGE_DETAILS" | translate }}</h5>
+              <h5 class="modal-title">
+                <i class="bi bi-eye me-2"></i>{{ 'IMAGES.IMAGE_DETAILS' | translate }}
+              </h5>
             }
             <button class="btn-close" (click)="viewTarget.set(null)"></button>
           </div>
           <div class="modal-body">
             <div class="mb-2 d-flex align-items-center gap-2">
               <span class="text-muted small fw-semibold">
-                {{ (isExternalSource() && isGithubMode() ? "IMAGES.PACKAGE" : "IMAGES.REPOSITORY") | translate }}:
+                {{
+                  (isExternalSource() && isGithubMode() ? 'IMAGES.PACKAGE' : 'IMAGES.REPOSITORY')
+                    | translate
+                }}:
               </span>
               <code class="small">{{ viewTarget()?.name }}</code>
             </div>
             <div class="mb-3">
-              <span class="text-muted small fw-semibold">{{ "IMAGES.TAGS_LABEL" | translate }} </span>
+              <span class="text-muted small fw-semibold"
+                >{{ 'IMAGES.TAGS_LABEL' | translate }}
+              </span>
               <strong>{{ viewTarget()?.tag_count }}</strong>
             </div>
             <div class="d-flex flex-wrap gap-1">
@@ -661,7 +689,7 @@
               }
               @if ((viewTarget()?.tags?.length ?? 0) > 20) {
                 <span class="badge bg-secondary-subtle text-muted">
-                  {{ "IMAGES.MORE" | translate: { count: (viewTarget()?.tags?.length ?? 0) - 20 } }}
+                  {{ 'IMAGES.MORE' | translate: { count: (viewTarget()?.tags?.length ?? 0) - 20 } }}
                 </span>
               }
             </div>
@@ -674,7 +702,7 @@
                   class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2"
                 >
                   <i class="bi bi-github"></i>
-                  {{ "IMAGES.VIEW_ON_GHCR" | translate }}
+                  {{ 'IMAGES.VIEW_ON_GHCR' | translate }}
                   <i class="bi bi-box-arrow-up-right" style="font-size: 0.7rem"></i>
                 </a>
               </div>
@@ -682,7 +710,7 @@
           </div>
           <div class="modal-footer">
             <button class="btn btn-secondary btn-sm" (click)="viewTarget.set(null)">
-              {{ "COMMON.CLOSE" | translate }}
+              {{ 'COMMON.CLOSE' | translate }}
             </button>
           </div>
         </div>
@@ -703,39 +731,40 @@
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title text-danger">
-            <i class="bi bi-trash me-2"></i>{{ "IMAGES.DELETE_IMAGE_TITLE" | translate }}
+            <i class="bi bi-trash me-2"></i>{{ 'IMAGES.DELETE_IMAGE_TITLE' | translate }}
           </h5>
           <button class="btn-close" (click)="deleteTarget.set(null)"></button>
         </div>
         <div class="modal-body">
           <p>
             @if (isExternalSource() && isGithubMode()) {
-              {{ "IMAGES.DELETE_CONFIRM_GH_PRE" | translate }}
+              {{ 'IMAGES.DELETE_CONFIRM_GH_PRE' | translate }}
               <strong class="font-monospace">{{ deleteTarget()?.name }}</strong>
-              {{ "IMAGES.DELETE_CONFIRM_GH_POST" | translate }}
+              {{ 'IMAGES.DELETE_CONFIRM_GH_POST' | translate }}
               <br />
               <span class="text-muted small">
-                {{ "IMAGES.DELETE_GH_NOTE_PRE" | translate }}
+                {{ 'IMAGES.DELETE_GH_NOTE_PRE' | translate }}
                 <code>delete:packages</code>
-                {{ "IMAGES.DELETE_GH_NOTE_POST" | translate }}
+                {{ 'IMAGES.DELETE_GH_NOTE_POST' | translate }}
               </span>
             } @else if (isExternalSource()) {
-              {{ "IMAGES.DELETE_CONFIRM_EXT_PRE" | translate }}
+              {{ 'IMAGES.DELETE_CONFIRM_EXT_PRE' | translate }}
               <strong class="font-monospace">{{ deleteTarget()?.name }}</strong>
-              {{ "IMAGES.DELETE_CONFIRM_EXT_POST" | translate }}
+              {{ 'IMAGES.DELETE_CONFIRM_EXT_POST' | translate }}
             } @else {
-              {{ "IMAGES.DELETE_CONFIRM_LOCAL_PRE" | translate }}
-              <strong class="font-monospace">{{ deleteTarget()?.name }}</strong
-              >{{ "IMAGES.DELETE_CONFIRM_LOCAL_POST" | translate }}
+              {{ 'IMAGES.DELETE_CONFIRM_LOCAL_PRE' | translate }}
+              <strong class="font-monospace">{{ deleteTarget()?.name }}</strong>{{
+                'IMAGES.DELETE_CONFIRM_LOCAL_POST' | translate
+              }}
             }
           </p>
           <p class="text-danger small mb-0">
-            {{ "IMAGES.UNDONE" | translate }}
+            {{ 'IMAGES.UNDONE' | translate }}
           </p>
         </div>
         <div class="modal-footer">
           <button class="btn btn-secondary btn-sm" (click)="deleteTarget.set(null)">
-            {{ "COMMON.CANCEL" | translate }}
+            {{ 'COMMON.CANCEL' | translate }}
           </button>
           <button class="btn btn-danger btn-sm" (click)="deleteImage()" [disabled]="deleting()">
             @if (deleting()) {
@@ -743,7 +772,7 @@
             } @else {
               <i class="bi bi-trash me-1"></i>
             }
-            {{ "COMMON.DELETE" | translate }}
+            {{ 'COMMON.DELETE' | translate }}
           </button>
         </div>
       </div>

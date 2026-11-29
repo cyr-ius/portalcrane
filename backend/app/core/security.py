@@ -15,8 +15,21 @@ from ..config import DATA_DIR, Settings
 
 _USERS_FILE = Path(f"{DATA_DIR}/local_users.json")
 
-# Bcrypt hash of the built-in admin password, resolved at startup by
-# core/bootstrap.py. Never read from the environment.
+# Bcrypt hash of the built-in admin password, written by the CLI
+# (``portalcrane-admin reset-password``) and by the password change endpoint.
+# Never read from the environment.
+ADMIN_HASH_FILE = Path(f"{DATA_DIR}/admin_password.hash")
+
+# Present while the built-in admin must change its password: created with a
+# password it did not choose (CLI reset, change by another administrator),
+# removed when the admin changes it itself.
+ADMIN_MUST_CHANGE_FILE = Path(f"{DATA_DIR}/admin_password.must_change")
+
+# Key of the same flag in a local user record (local_users.json).
+MUST_CHANGE_PASSWORD_KEY = "must_change_password"
+
+# Last hash set in this process: used only when the file cannot be read
+# (e.g. a read-only volume), so that a change made here still applies.
 _admin_password_hash: str = ""
 
 
@@ -36,6 +49,21 @@ def _load_users() -> list[dict[str, Any]]:
 # ─── Public API ───────────────────────────────────────────────────────────────
 
 
+def must_change_password(username: str, settings: Settings) -> bool:
+    """Return True when *username* must change its password before anything else.
+
+    Set when the password was chosen by someone else (CLI reset, user created or
+    password reset by an administrator), cleared when the user changes it.
+    OIDC accounts have no local password and never carry the flag.
+    """
+    if username == settings.admin_username:
+        return ADMIN_MUST_CHANGE_FILE.exists()
+    for user in _load_users():
+        if user["username"] == username:
+            return bool(user.get(MUST_CHANGE_PASSWORD_KEY, False))
+    return False
+
+
 def set_admin_password_hash(hashed: str) -> None:
     """Set the resolved admin password hash (called by core/bootstrap.py)."""
     global _admin_password_hash
@@ -43,8 +71,17 @@ def set_admin_password_hash(hashed: str) -> None:
 
 
 def get_admin_password_hash() -> str:
-    """Return the bcrypt hash of the built-in admin password."""
-    return _admin_password_hash
+    """Return the bcrypt hash of the built-in admin password.
+
+    The hash is read from ADMIN_HASH_FILE on every call, so a password set by
+    the CLI or by another worker applies without a restart. An empty string
+    means that no admin password is set: the admin account cannot log in.
+    """
+    try:
+        stored = ADMIN_HASH_FILE.read_text().strip()
+    except OSError:
+        stored = ""
+    return stored or _admin_password_hash
 
 
 def hash_password(password: str) -> str:
@@ -81,8 +118,8 @@ def verify_user(username: str, password: str, settings: Settings) -> bool:
 
     Used by both the login endpoint and the registry proxy Basic Auth handler.
     """
-    # Primary: built-in admin — verified against the bootstrapped bcrypt hash
-    # of the auto-generated first-launch password (see core/bootstrap.py).
+    # Primary: built-in admin — verified against the bcrypt hash set by the
+    # CLI or the password change endpoint (see core/bootstrap.py).
     if username == settings.admin_username:
         return verify_password(password, get_admin_password_hash())
     # Secondary: local users stored as bcrypt hashes

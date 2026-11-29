@@ -4,20 +4,20 @@
  * Delegates all HTTP calls to OidcService.
  */
 
-import { Component, computed, inject, OnInit, signal } from "@angular/core";
-import { form, FormField, required, submit } from "@angular/forms/signals";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
-import { firstValueFrom } from "rxjs";
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { form, FormField, required, submit } from '@angular/forms/signals';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
 
-import { OidcAdminSettings, OidcTestResult } from "../../../core/models/auth.models";
-import { OidcService } from "../../../core/services/oidc.service";
-import { UsersService } from "../../../core/services/users.service";
+import { OidcAdminSettings, OidcTestResult } from '../../../core/models/auth.models';
+import { OidcService } from '../../../core/services/oidc.service';
+import { UsersService } from '../../../core/services/users.service';
 
 @Component({
-  selector: "app-oidc-config-panel",
+  selector: 'app-oidc-config-panel',
   imports: [FormField, TranslatePipe],
-  templateUrl: "./oidc-config-panel.html",
-  styleUrl: "./oidc-config-panel.css",
+  templateUrl: './oidc-config-panel.html',
+  styleUrl: './oidc-config-panel.css',
 })
 export class OidcConfigPanel implements OnInit {
   private readonly oidc = inject(OidcService);
@@ -44,18 +44,18 @@ export class OidcConfigPanel implements OnInit {
   readonly hasOidcAdmin = signal(false);
   readonly oidcModel = signal<OidcAdminSettings>({
     enabled: false,
-    issuer: "",
-    client_id: "",
-    client_secret: "",
-    redirect_uri: "",
-    post_logout_redirect_uri: "",
-    response_type: "code",
-    scope: "openid profile email groups",
+    issuer: '',
+    client_id: '',
+    client_secret: '',
+    redirect_uri: '',
+    post_logout_redirect_uri: '',
+    response_type: 'code',
+    scope: 'openid profile email groups',
     oidc_only: false,
-    admin_group_claim: "",
-    admin_group: "",
-    user_group_claim: "",
-    user_group: "",
+    admin_group_claim: '',
+    admin_group: '',
+    user_group_claim: '',
+    user_group: '',
     restrict_to_groups: false,
   });
 
@@ -72,7 +72,7 @@ export class OidcConfigPanel implements OnInit {
     return !hasAdminGroup && !this.hasOidcAdmin();
   });
 
-  oidcForm = form(this.oidcModel, (p) => {
+  oidcForm = form(this.oidcModel, p => {
     required(p.issuer);
     required(p.client_id);
     required(p.redirect_uri);
@@ -88,13 +88,13 @@ export class OidcConfigPanel implements OnInit {
     this.loading.set(true);
     this.error.set(null);
     this.oidc.getAdminSettings().subscribe({
-      next: (s) => {
+      next: s => {
         this.oidcModel.set(s);
         this.groupMappingEnabled.set(this.hasAnyMapping(s));
         this.loading.set(false);
       },
-      error: (err) => {
-        this.error.set(err?.error?.detail ?? this.translate.instant("OIDC.ERR_LOAD"));
+      error: err => {
+        this.error.set(err?.error?.detail ?? this.translate.instant('OIDC.ERR_LOAD'));
         this.loading.set(false);
       },
     });
@@ -102,8 +102,8 @@ export class OidcConfigPanel implements OnInit {
     // be enabled without the group mapping. A failure here just leaves the
     // stricter guard in place.
     this.users.getUser().subscribe({
-      next: (list) => {
-        this.hasOidcAdmin.set(list.some((u) => u.auth_source === "oidc" && u.is_admin));
+      next: list => {
+        this.hasOidcAdmin.set(list.some(u => u.auth_source === 'oidc' && u.is_admin));
       },
       error: () => this.hasOidcAdmin.set(false),
     });
@@ -114,7 +114,7 @@ export class OidcConfigPanel implements OnInit {
     this.saved.set(false);
     this.error.set(null);
 
-    submit(this.oidcForm, async (f) => {
+    submit(this.oidcForm, async f => {
       const formData = f().value() as OidcAdminSettings;
       try {
         await firstValueFrom(this.oidc.saveAdminSettings(formData));
@@ -122,14 +122,20 @@ export class OidcConfigPanel implements OnInit {
         setTimeout(() => this.saved.set(false), 3000);
       } catch (err: unknown) {
         const httpErr = err as { error?: { detail?: string } };
-        this.error.set(httpErr?.error?.detail ?? this.translate.instant("OIDC.ERR_SAVE"));
+        this.error.set(httpErr?.error?.detail ?? this.translate.instant('OIDC.ERR_SAVE'));
       }
     });
   }
 
   /** True when any group-mapping field carries a value. */
   private hasAnyMapping(m: OidcAdminSettings): boolean {
-    return !!(m.admin_group_claim || m.admin_group || m.user_group_claim || m.user_group || m.restrict_to_groups);
+    return !!(
+      m.admin_group_claim ||
+      m.admin_group ||
+      m.user_group_claim ||
+      m.user_group ||
+      m.restrict_to_groups
+    );
   }
 
   /**
@@ -141,12 +147,12 @@ export class OidcConfigPanel implements OnInit {
     const checked = (event.target as HTMLInputElement).checked;
     this.groupMappingEnabled.set(checked);
     if (!checked) {
-      this.oidcModel.update((m) => ({
+      this.oidcModel.update(m => ({
         ...m,
-        admin_group_claim: "",
-        admin_group: "",
-        user_group_claim: "",
-        user_group: "",
+        admin_group_claim: '',
+        admin_group: '',
+        user_group_claim: '',
+        user_group: '',
         restrict_to_groups: false,
       }));
     }
@@ -155,7 +161,7 @@ export class OidcConfigPanel implements OnInit {
   /** Persist OIDC enable/disable once the checkbox value has been applied. */
   onEnabledToggle(event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
-    this.oidcModel.update((m) => ({ ...m, enabled: checked }));
+    this.oidcModel.update(m => ({ ...m, enabled: checked }));
     queueMicrotask(() => this.save());
   }
 
@@ -170,12 +176,12 @@ export class OidcConfigPanel implements OnInit {
 
     const payload = this.oidcForm().value() as OidcAdminSettings;
     this.oidc.testConnection(payload).subscribe({
-      next: (result) => {
+      next: result => {
         this.testResult.set(result);
         this.testing.set(false);
       },
-      error: (err) => {
-        this.error.set(err?.error?.detail ?? this.translate.instant("OIDC.ERR_TEST"));
+      error: err => {
+        this.error.set(err?.error?.detail ?? this.translate.instant('OIDC.ERR_TEST'));
         this.testing.set(false);
       },
     });

@@ -366,8 +366,6 @@
     "CURRENT_PASSWORD": "Current password",
     "NEW_PASSWORD": "New password",
     "CONFIRM_PASSWORD": "Confirm new password",
-    "PASSWORD_MIN": "Password must be at least 8 characters.",
-    "PASSWORD_MISMATCH": "The new passwords do not match.",
     "PASSWORD_CHANGED": "Password changed successfully.",
     "PASSWORD_ERROR": "Could not change the password.",
     "LANGUAGE": "Language",
@@ -553,7 +551,6 @@
     "INFO_POST": "serve as default values and are overridden by the values saved here."
   },
   "ACCOUNTS": {
-    "PWD_MIN": "Password must be at least 8 characters",
     "PWD_REQUIRED": "A new password is required",
     "ERR_LOAD": "Failed to load users",
     "ERR_CREATE": "Failed to create user",
@@ -564,8 +561,6 @@
     "ADD_USER": "Add User",
     "LOADING": "Loading users…",
     "NEW_USER": "New Local User",
-    "MIN_8": "Min. 8 characters",
-    "AT_LEAST_8": "At least 8 characters required",
     "ADMIN": "Admin",
     "PERMS_INFO": "Pull and push permissions are granted in the Folders tab after creating the user.",
     "CREATING": "Creating…",
@@ -594,7 +589,8 @@
     "VULN_BYPASS": "CVE bypass",
     "VULN_BYPASS_HINT": "Allows this account to push an image even when the Trivy scan detects blocking-severity vulnerabilities.",
     "VULN_BYPASS_ADMIN_HINT": "Administrators always have this bypass, regardless of this setting.",
-    "LEGEND": "The built-in admin account (badge ENV) has a password that is auto-generated on first launch and shown once in the server logs — you can change it here, but the account is always an administrator and cannot be deleted. OIDC accounts are provisioned automatically on first SSO login — deleting one revokes future access."
+    "LEGEND": "The built-in admin account (badge ENV) has a password that is auto-generated on first launch and shown once in the server logs — you can change it here, but the account is always an administrator and cannot be deleted. OIDC accounts are provisioned automatically on first SSO login — deleting one revokes future access.",
+    "MUST_CHANGE_HINT": "The user will have to change this password at the next login."
   },
   "NETWORK": {
     "LOADING": "Loading network settings…",
@@ -702,5 +698,25 @@
     "ERR_CREATE": "Failed to create group",
     "ERR_DELETE": "Failed to delete group",
     "ERR_MEMBER": "Failed to update members"
+  },
+  "PASSWORD_POLICY": {
+    "TITLE": "The password must contain:",
+    "MIN_LENGTH": "at least {{min}} characters",
+    "LOWERCASE": "a lowercase letter",
+    "UPPERCASE": "an uppercase letter",
+    "DIGIT": "a digit",
+    "SYMBOL": "a non-alphanumeric character (e.g. - _ . ! @)",
+    "MAX_BYTES": "at most {{max}} bytes (accented letters count double)",
+    "MET": "Met:",
+    "NOT_MET": "Not met:",
+    "MATCH": "The passwords match.",
+    "MISMATCH": "The passwords do not match.",
+    "INVALID": "The password does not meet the requirements."
+  },
+  "PASSWORD_CHANGE": {
+    "TITLE": "Change your password",
+    "DESC": "The password of {{username}} was set by an administrator. Choose your own to continue.",
+    "SUBMIT": "Change password and continue",
+    "LOGOUT": "Log out"
   }
 }

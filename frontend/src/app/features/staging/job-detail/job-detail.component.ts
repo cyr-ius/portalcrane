@@ -1,25 +1,25 @@
-import { Component, computed, inject, input, signal } from "@angular/core";
-import { TranslatePipe } from "@ngx-translate/core";
-import { AuthService } from "../../../core/services/auth.service";
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { AuthService } from '../../../core/services/auth.service';
 import {
   ExternalRegistry,
   ExternalRegistryService,
-} from "../../../core/services/external-registry.service";
-import { FolderService } from "../../../core/services/folder.service";
+} from '../../../core/services/external-registry.service';
+import { FolderService } from '../../../core/services/folder.service';
 import {
   ACTIVE_STATUSES,
   JobService,
   StagingJob,
   TERMINATE_STATUSES,
-} from "../../../core/services/job.service";
+} from '../../../core/services/job.service';
 
-export type PushMode = "local" | "external";
+export type PushMode = 'local' | 'external';
 
 @Component({
-  selector: "app-job-detail",
+  selector: 'app-job-detail',
   imports: [TranslatePipe],
-  templateUrl: "./job-detail.component.html",
-  styleUrl: "./job-detail.component.css",
+  templateUrl: './job-detail.component.html',
+  styleUrl: './job-detail.component.css',
 })
 export class JobDetailComponent {
   job = input<StagingJob>();
@@ -39,30 +39,25 @@ export class JobDetailComponent {
   pushExtRegistryId = signal<Record<string, string>>({});
 
   readonly externalRegistries = computed<ExternalRegistry[]>(() =>
-    this.extRegistrySvc.externalRegistries(),
+    this.extRegistrySvc.externalRegistries()
   );
   // Push destinations for the "External" mode. The local embedded registry is a
   // hidden system entry with its own dedicated "Local" push button, so it must be
   // excluded here to avoid offering it twice.
   readonly pushableRegistries = computed<ExternalRegistry[]>(() =>
-    this.externalRegistries().filter((r) => !r.system),
+    this.externalRegistries().filter(r => !r.system)
   );
-  readonly isAdmin = computed(
-    () => this.authService.currentUser()?.is_admin ?? false,
-  );
+  readonly isAdmin = computed(() => this.authService.currentUser()?.is_admin ?? false);
   readonly canBypassVuln = computed(
-    () => this.authService.currentUser()?.can_bypass_vuln_block ?? false,
+    () => this.authService.currentUser()?.can_bypass_vuln_block ?? false
   );
-  readonly pushFolderOptions = computed(() =>
-    this.folderSvc.allowedPushFolders(),
-  );
+  readonly pushFolderOptions = computed(() => this.folderSvc.allowedPushFolders());
 
   // Coarse gate for the "External" push destination. Admins always qualify;
   // otherwise the user must hold can_push_external on at least one folder. The
   // backend enforces the precise per-folder rule at push time.
   readonly canExternalPush = computed(
-    () =>
-      this.isAdmin() || this.folderSvc.allowedExternalPushFolders().length > 0,
+    () => this.isAdmin() || this.folderSvc.allowedExternalPushFolders().length > 0
   );
 
   /**
@@ -74,27 +69,27 @@ export class JobDetailComponent {
   }
 
   getPushMode(job: StagingJob): PushMode {
-    return this.pushModes()[job.job_id] ?? "local";
+    return this.pushModes()[job.job_id] ?? 'local';
   }
 
   setPushMode(job: StagingJob, mode: PushMode): void {
-    this.pushModes.update((m) => ({ ...m, [job.job_id]: mode }));
+    this.pushModes.update(m => ({ ...m, [job.job_id]: mode }));
   }
 
   getExtRegistryId(job: StagingJob): string {
-    return this.pushExtRegistryId()[job.job_id] ?? "";
+    return this.pushExtRegistryId()[job.job_id] ?? '';
   }
 
   setExtRegistryId(job: StagingJob, id: string): void {
-    this.pushExtRegistryId.update((m) => ({ ...m, [job.job_id]: id }));
+    this.pushExtRegistryId.update(m => ({ ...m, [job.job_id]: id }));
   }
 
   getPushTarget(job: StagingJob, field: string): string {
-    return this.pushTargets()[`${job.job_id}_${field}`] ?? "";
+    return this.pushTargets()[`${job.job_id}_${field}`] ?? '';
   }
 
   updatePushTarget(job: StagingJob, field: string, value: string): void {
-    this.pushTargets.update((t) => ({
+    this.pushTargets.update(t => ({
       ...t,
       [`${job.job_id}_${field}`]: value,
     }));
@@ -104,50 +99,42 @@ export class JobDetailComponent {
    * Compute the effective image name for a push to an external registry.
    * User override always takes precedence over the computed name.
    */
-  private computeExternalImageName(
-    job: StagingJob,
-    rawImg: string,
-    username: string,
-  ): string {
-    const userOverriddenImg = this.getPushTarget(job, "img").trim();
+  private computeExternalImageName(job: StagingJob, rawImg: string, username: string): string {
+    const userOverriddenImg = this.getPushTarget(job, 'img').trim();
     if (userOverriddenImg) return userOverriddenImg;
     if (!username) return rawImg;
-    const bareName = rawImg.includes("/")
-      ? rawImg.split("/").slice(1).join("/")
-      : rawImg;
+    const bareName = rawImg.includes('/') ? rawImg.split('/').slice(1).join('/') : rawImg;
     return `${username}/${bareName}`;
   }
 
   getImageNamePlaceholder(job: StagingJob): string {
     const mode = this.getPushMode(job);
     const rawImg = job.image.trim();
-    if (mode === "local") return rawImg;
+    if (mode === 'local') return rawImg;
     const regId = this.getExtRegistryId(job);
-    const reg = this.externalRegistries().find((r) => r.id === regId);
-    const username = reg?.username ?? "";
+    const reg = this.externalRegistries().find(r => r.id === regId);
+    const username = reg?.username ?? '';
     return this.computeExternalImageName(job, rawImg, username);
   }
 
   pushPreview(job: StagingJob): string {
     const mode = this.getPushMode(job);
-    let folder = this.getPushTarget(job, "folder").trim();
+    let folder = this.getPushTarget(job, 'folder').trim();
     if (!folder && job.folder) {
       folder = job.folder;
     }
-    const rawImg = (this.getPushTarget(job, "img") || job.image).trim();
-    const tag = (this.getPushTarget(job, "tag") || job.tag).trim();
+    const rawImg = (this.getPushTarget(job, 'img') || job.image).trim();
+    const tag = (this.getPushTarget(job, 'tag') || job.tag).trim();
 
-    if (mode === "local") {
+    if (mode === 'local') {
       const path = folder ? `${folder}/${rawImg}` : rawImg;
       return `${path}:${tag}`;
     }
 
     const regId = this.getExtRegistryId(job);
-    const reg = this.externalRegistries().find((r) => r.id === regId);
-    const host = reg
-      ? reg.host
-      : this.getPushTarget(job, "ext_host") || "<registry>";
-    const username = reg?.username ?? "";
+    const reg = this.externalRegistries().find(r => r.id === regId);
+    const host = reg ? reg.host : this.getPushTarget(job, 'ext_host') || '<registry>';
+    const username = reg?.username ?? '';
     const effectiveImg = this.computeExternalImageName(job, rawImg, username);
     const path = folder ? `${folder}/${effectiveImg}` : effectiveImg;
     return `${host}/${path}:${tag}`;
@@ -173,28 +160,22 @@ export class JobDetailComponent {
     this.jobSvc.startPushing(job.job_id);
 
     const mode = this.getPushMode(job);
-    const isExternal = mode === "external";
+    const isExternal = mode === 'external';
     const regId = this.getExtRegistryId(job) || null;
 
     this.jobSvc
       .pushImage({
         job_id: job.job_id,
-        target_image: this.getPushTarget(job, "img") || null,
-        target_tag: this.getPushTarget(job, "tag") || null,
-        folder: this.getPushTarget(job, "folder") || null,
+        target_image: this.getPushTarget(job, 'img') || null,
+        target_tag: this.getPushTarget(job, 'tag') || null,
+        folder: this.getPushTarget(job, 'folder') || null,
         external_registry_id: isExternal ? regId : null,
         external_registry_host:
-          isExternal && !regId
-            ? this.getPushTarget(job, "ext_host") || null
-            : null,
+          isExternal && !regId ? this.getPushTarget(job, 'ext_host') || null : null,
         external_registry_username:
-          isExternal && !regId
-            ? this.getPushTarget(job, "ext_user") || null
-            : null,
+          isExternal && !regId ? this.getPushTarget(job, 'ext_user') || null : null,
         external_registry_password:
-          isExternal && !regId
-            ? this.getPushTarget(job, "ext_pass") || null
-            : null,
+          isExternal && !regId ? this.getPushTarget(job, 'ext_pass') || null : null,
       })
       .subscribe({
         next: () => {
@@ -227,17 +208,17 @@ export class JobDetailComponent {
 
   getStatusBadgeClass(status: string): string {
     const map: Record<string, string> = {
-      pending: "badge bg-secondary-subtle text-secondary",
-      pulling: "badge bg-info-subtle text-info",
-      scan_skipped: "badge bg-secondary-subtle text-secondary",
-      vuln_scanning: "badge bg-warning-subtle text-warning",
-      scan_clean: "badge bg-success-subtle text-success",
-      scan_vulnerable: "badge bg-danger text-white",
-      pushing: "badge bg-primary-subtle text-primary",
-      done: "badge bg-success text-white",
-      failed: "badge bg-danger text-white",
+      pending: 'badge bg-secondary-subtle text-secondary',
+      pulling: 'badge bg-info-subtle text-info',
+      scan_skipped: 'badge bg-secondary-subtle text-secondary',
+      vuln_scanning: 'badge bg-warning-subtle text-warning',
+      scan_clean: 'badge bg-success-subtle text-success',
+      scan_vulnerable: 'badge bg-danger text-white',
+      pushing: 'badge bg-primary-subtle text-primary',
+      done: 'badge bg-success text-white',
+      failed: 'badge bg-danger text-white',
     };
-    return map[status] ?? "badge bg-secondary";
+    return map[status] ?? 'badge bg-secondary';
   }
 
   formatCount(n: number): string {
@@ -251,11 +232,14 @@ export class JobDetailComponent {
   }
 
   sourceRegistryIcon(host: string | null | undefined): string {
-    if (!host) return "🐳";
-    if (host.includes("ghcr.io")) return "🐙";
-    if (host.includes("quay.io")) return "🔴";
-    if (host.includes("gcr.io") || host.includes("pkg.dev")) return "☁️";
-    if (host.includes("amazonaws.com")) return "🟠";
-    return "🏢";
+    if (!host) return '🐳';
+    // Match the host name itself or a subdomain, never a substring of it.
+    const hostname = host.toLowerCase().split(':')[0];
+    const isDomain = (domain: string) => hostname === domain || hostname.endsWith(`.${domain}`);
+    if (isDomain('ghcr.io')) return '🐙';
+    if (isDomain('quay.io')) return '🔴';
+    if (isDomain('gcr.io') || isDomain('pkg.dev')) return '☁️';
+    if (isDomain('amazonaws.com')) return '🟠';
+    return '🏢';
   }
 }

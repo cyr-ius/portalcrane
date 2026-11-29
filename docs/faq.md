@@ -2,26 +2,27 @@
 
 ## I lost the admin password — how do I get back in?
 
-If you have a persistent volume on `/var/lib/portalcrane` (you should —
-see [Installation](getting-started/installation.md#data-persistence)),
-delete the stored hash and restart:
+Generate a new one with the CLI; it is printed once, on the command's output,
+and applies at once (no restart needed):
 
 ```bash
-docker exec portalcrane rm /var/lib/portalcrane/admin_password.hash
-docker restart portalcrane
-docker logs portalcrane | grep -A5 "initial admin account"
+docker exec -u portalcrane portalcrane portalcrane-admin reset-password
 ```
 
-A new password is generated and printed in the logs. If you **don't** have
-a persistent volume, this happens automatically on every restart — which
-is exactly why one is required for any real deployment.
+Run it as the `portalcrane` user (`-u portalcrane`): the command refuses to run
+as root, whose file would be unreadable by the backend. Without a persistent
+volume on `/var/lib/portalcrane` (see
+[Installation](getting-started/installation.md#data-persistence)), the
+password is lost on every restart — which is why one is required for any real
+deployment.
 
 ## Why did my admin password and secret key change after a restart?
 
 You didn't mount a volume on `/var/lib/portalcrane` (`DATA_DIR`). Without
-it, the admin password hash and JWT `SECRET_KEY` are regenerated on every
-container start, invalidating every existing session and Personal Access
-Token. Add `-v /portalcrane_data:/var/lib/portalcrane` (or the Compose
+it, the admin password hash is lost (the admin cannot log in until you run
+`portalcrane-admin reset-password` again) and the JWT `SECRET_KEY` is
+regenerated on every container start, invalidating every existing session and
+Personal Access Token. Add `-v /portalcrane_data:/var/lib/portalcrane` (or the Compose
 equivalent) and restart once — from then on both values persist.
 
 ## `docker login` fails against Portalcrane — where do I start?

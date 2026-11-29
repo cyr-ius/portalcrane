@@ -136,18 +136,14 @@ def resolve_vuln_config(settings: Settings) -> dict[str, Any]:
         return {
             "trivy_enabled": True,
             "vuln_scan_override": True,
-            "vuln_scan_enabled": override.get(
-                "vuln_scan_enabled", settings.vuln_scan_enabled
-            ),
+            "vuln_scan_enabled": override.get("vuln_scan_enabled", settings.vuln_scan_enabled),
             "vuln_scan_severities": override.get(
                 "vuln_scan_severities", settings.vuln_scan_severities
             ),
             "vuln_ignore_unfixed": override.get(
                 "vuln_ignore_unfixed", settings.vuln_ignore_unfixed
             ),
-            "vuln_scan_timeout": override.get(
-                "vuln_scan_timeout", settings.vuln_scan_timeout
-            ),
+            "vuln_scan_timeout": override.get("vuln_scan_timeout", settings.vuln_scan_timeout),
             "trivy_url": trivy_url,
         }
     return {
@@ -209,9 +205,7 @@ async def get_trivy_db_info() -> dict[str, Any]:
                 last_dt = datetime.fromisoformat(last.replace("Z", "+00:00"))
                 next_dt = last_dt + timedelta(hours=24)
                 info["next_update"] = next_dt.isoformat()
-                info["up_to_date"] = (
-                    datetime.now(UTC) - last_dt
-                ).total_seconds() < 86400
+                info["up_to_date"] = (datetime.now(UTC) - last_dt).total_seconds() < 86400
     except Exception as exc:
         info["error"] = str(exc)
     return info
@@ -347,8 +341,15 @@ async def trivy_raw_scan(
     image: str,
     severity: list[str] | None = None,
     ignore_unfixed: bool = False,
+    *,
+    local_layout: bool = False,
 ) -> tuple[bytes, bytes, int]:
     """Run a Trivy vulnerability scan and return (stdout, stderr, returncode).
+
+    *local_layout* is set only by internal callers (staging jobs, transfers)
+    that pass a directory they created. A reference coming from a request
+    (scan_image) is never read as a local path: otherwise any user could have
+    Trivy read a directory of the server, such as another user's staging.
 
     Scan mode selection:
       - Local OCI layout directory (produced by skopeo copy): uses the
@@ -373,20 +374,24 @@ async def trivy_raw_scan(
     # Determine whether the target is a local OCI layout directory.
     # skopeo produces directories with an "index.json" at their root;
     # Trivy's filesystem scanner handles them natively via --input.
+    if not local_layout and image.startswith("-"):
+        # Would be parsed by Trivy as an option, not as the image reference.
+        raise ValueError("The image reference must not start with '-'")
+
     path_candidate = Path(image)
-    is_oci_dir = path_candidate.is_dir() and (path_candidate / "index.json").exists()
+    is_oci_dir = (
+        local_layout and path_candidate.is_dir() and (path_candidate / "index.json").exists()
+    )
 
     # Also handle the legacy "oci:<path>:tag" format that may be passed by
     # internal callers — strip the scheme and tag so we get a plain path.
-    if not is_oci_dir and image.startswith("oci:"):
+    if local_layout and not is_oci_dir and image.startswith("oci:"):
         # Strip leading "oci:" prefix and trailing ":tag" if present
         stripped = image[4:]  # remove "oci:"
         if ":" in stripped:
             stripped = stripped.rsplit(":", 1)[0]
         path_candidate = Path(stripped)
-        is_oci_dir = (
-            path_candidate.is_dir() and (path_candidate / "index.json").exists()
-        )
+        is_oci_dir = path_candidate.is_dir() and (path_candidate / "index.json").exists()
         if is_oci_dir:
             image = stripped  # use the plain path for --input
 

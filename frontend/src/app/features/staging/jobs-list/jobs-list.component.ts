@@ -8,16 +8,16 @@
  * This component calls startPolling() on init (idempotent) and does NOT own
  * or manage any polling subscription itself.
  */
-import { Component, inject, OnInit } from "@angular/core";
-import { TranslatePipe } from "@ngx-translate/core";
-import { JobService } from "../../../core/services/job.service";
-import { JobDetailComponent } from "../job-detail/job-detail.component";
+import { Component, inject, OnInit } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { JobService } from '../../../core/services/job.service';
+import { JobDetailComponent } from '../job-detail/job-detail.component';
 
 @Component({
-  selector: "app-jobs-list",
+  selector: 'app-jobs-list',
   imports: [JobDetailComponent, TranslatePipe],
-  templateUrl: "./jobs-list.component.html",
-  styleUrl: "./jobs-list.component.css",
+  templateUrl: './jobs-list.component.html',
+  styleUrl: './jobs-list.component.css',
 })
 export class JobsListComponent implements OnInit {
   readonly jobSvc = inject(JobService);

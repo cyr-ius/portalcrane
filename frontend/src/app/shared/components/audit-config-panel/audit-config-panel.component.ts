@@ -1,6 +1,6 @@
-import { Component, computed, inject, OnInit, signal } from "@angular/core";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
-import { AuditEvent, SystemService } from "../../../core/services/system.service";
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { AuditEvent, SystemService } from '../../../core/services/system.service';
 
 /** A pull or push made of several registry requests, collapsed into one row. */
 export interface AuditGroup {
@@ -21,40 +21,28 @@ export interface AuditGroup {
 
 /** Sortable/filterable columns of the audit table, in display order. */
 export type AuditColumn =
-  | "timestamp"
-  | "username"
-  | "clientIp"
-  | "event"
-  | "image"
-  | "count"
-  | "httpStatus";
+  'timestamp' | 'username' | 'clientIp' | 'event' | 'image' | 'count' | 'httpStatus';
 
 export const AUDIT_COLUMNS: AuditColumn[] = [
-  "timestamp",
-  "username",
-  "clientIp",
-  "event",
-  "image",
-  "count",
-  "httpStatus",
+  'timestamp',
+  'username',
+  'clientIp',
+  'event',
+  'image',
+  'count',
+  'httpStatus',
 ];
 
-type SortDirection = "asc" | "desc";
+type SortDirection = 'asc' | 'desc';
 
-const GROUPABLE_EVENTS = new Set(["registry_pull", "registry_push"]);
-const IMAGE_PATH_MARKERS = [
-  "/manifests/",
-  "/blobs/",
-  "/tags/",
-  "/uploads/",
-  "/uploads",
-];
+const GROUPABLE_EVENTS = new Set(['registry_pull', 'registry_push']);
+const IMAGE_PATH_MARKERS = ['/manifests/', '/blobs/', '/tags/', '/uploads/', '/uploads'];
 
 @Component({
-  selector: "app-audit-config-panel",
+  selector: 'app-audit-config-panel',
   imports: [TranslatePipe],
-  templateUrl: "./audit-config-panel.component.html",
-  styleUrl: "./audit-config-panel.component.css",
+  templateUrl: './audit-config-panel.component.html',
+  styleUrl: './audit-config-panel.component.css',
 })
 export class AuditConfigPanelComponent implements OnInit {
   private systemService = inject(SystemService);
@@ -68,22 +56,22 @@ export class AuditConfigPanelComponent implements OnInit {
   auditGroups = computed<AuditGroup[]>(() => this.groupEvents(this.auditLogs()));
 
   readonly columns = AUDIT_COLUMNS;
-  sortColumn = signal<AuditColumn>("timestamp");
-  sortDirection = signal<SortDirection>("desc");
+  sortColumn = signal<AuditColumn>('timestamp');
+  sortDirection = signal<SortDirection>('desc');
   /** Per-column substring filters, keyed by column. */
   filters = signal<Record<AuditColumn, string>>({
-    timestamp: "",
-    username: "",
-    clientIp: "",
-    event: "",
-    image: "",
-    count: "",
-    httpStatus: "",
+    timestamp: '',
+    username: '',
+    clientIp: '',
+    event: '',
+    image: '',
+    count: '',
+    httpStatus: '',
   });
 
   /** Groups after per-column filtering and sorting are applied. */
   displayedGroups = computed<AuditGroup[]>(() =>
-    this.sortGroups(this.filterGroups(this.auditGroups())),
+    this.sortGroups(this.filterGroups(this.auditGroups()))
   );
 
   ngOnInit(): void {
@@ -93,38 +81,36 @@ export class AuditConfigPanelComponent implements OnInit {
   /** Toggle direction when re-selecting a column, else sort by the new one. */
   toggleSort(column: AuditColumn): void {
     if (this.sortColumn() === column) {
-      this.sortDirection.update((d) => (d === "asc" ? "desc" : "asc"));
+      this.sortDirection.update(d => (d === 'asc' ? 'desc' : 'asc'));
       return;
     }
     this.sortColumn.set(column);
     // Numeric and time columns feel more useful newest/highest first.
     this.sortDirection.set(
-      column === "timestamp" || column === "count" || column === "httpStatus"
-        ? "desc"
-        : "asc",
+      column === 'timestamp' || column === 'count' || column === 'httpStatus' ? 'desc' : 'asc'
     );
   }
 
   setFilter(column: AuditColumn, value: string): void {
-    this.filters.update((f) => ({ ...f, [column]: value }));
+    this.filters.update(f => ({ ...f, [column]: value }));
   }
 
   /** Displayable text of a column, used for both filtering and text sorting. */
   columnText(group: AuditGroup, column: AuditColumn): string {
     switch (column) {
-      case "timestamp":
+      case 'timestamp':
         return this.formatAuditTimestamp(group.timestamp);
-      case "username":
-        return group.username ?? "";
-      case "clientIp":
-        return group.clientIp ?? "";
-      case "event":
+      case 'username':
+        return group.username ?? '';
+      case 'clientIp':
+        return group.clientIp ?? '';
+      case 'event':
         return `${this.eventLabel(group.event)} ${group.event}`;
-      case "image":
+      case 'image':
         return group.image;
-      case "count":
+      case 'count':
         return String(group.count);
-      case "httpStatus":
+      case 'httpStatus':
         return String(group.httpStatus);
     }
   }
@@ -132,35 +118,31 @@ export class AuditConfigPanelComponent implements OnInit {
   private filterGroups(groups: AuditGroup[]): AuditGroup[] {
     const active = (Object.entries(this.filters()) as [AuditColumn, string][])
       .map(([column, value]) => [column, value.trim().toLowerCase()] as const)
-      .filter(([, value]) => value !== "");
+      .filter(([, value]) => value !== '');
     if (active.length === 0) return groups;
-    return groups.filter((group) =>
+    return groups.filter(group =>
       active.every(([column, value]) =>
-        this.columnText(group, column).toLowerCase().includes(value),
-      ),
+        this.columnText(group, column).toLowerCase().includes(value)
+      )
     );
   }
 
   private sortGroups(groups: AuditGroup[]): AuditGroup[] {
     const column = this.sortColumn();
-    const factor = this.sortDirection() === "asc" ? 1 : -1;
+    const factor = this.sortDirection() === 'asc' ? 1 : -1;
     return [...groups].sort((a, b) => factor * this.compareGroups(a, b, column));
   }
 
   private compareGroups(a: AuditGroup, b: AuditGroup, column: AuditColumn): number {
     switch (column) {
-      case "count":
+      case 'count':
         return a.count - b.count;
-      case "httpStatus":
+      case 'httpStatus':
         return a.httpStatus - b.httpStatus;
-      case "timestamp":
-        return (
-          new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-        );
+      case 'timestamp':
+        return new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime();
       default:
-        return this.columnText(a, column).localeCompare(
-          this.columnText(b, column),
-        );
+        return this.columnText(a, column).localeCompare(this.columnText(b, column));
     }
   }
 
@@ -171,7 +153,7 @@ export class AuditConfigPanelComponent implements OnInit {
       const logs = await this.systemService.getAuditLogs(200);
       this.auditLogs.set(logs);
     } catch {
-      this.auditLogError.set(this.translate.instant("AUDIT.ERR_LOAD"));
+      this.auditLogError.set(this.translate.instant('AUDIT.ERR_LOAD'));
     } finally {
       this.loadingAuditLogs.set(false);
     }
@@ -204,7 +186,7 @@ export class AuditConfigPanelComponent implements OnInit {
         entries: group.entries,
       },
       null,
-      2,
+      2
     );
   }
 

@@ -26,13 +26,14 @@
  * in front of a dead backend).
  */
 
-import { HttpErrorResponse, HttpInterceptorFn } from "@angular/common/http";
-import { inject } from "@angular/core";
-import { catchError, throwError } from "rxjs";
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
 
-import { AuthService } from "../services/auth.service";
-import { BackendAvailabilityService } from "../services/backend-availability.service";
-import { SessionExpiredService } from "../services/session-expired.service";
+import { AuthService } from '../services/auth.service';
+import { BackendAvailabilityService } from '../services/backend-availability.service';
+import { SessionExpiredService } from '../services/session-expired.service';
 
 /**
  * True when the error carries our FastAPI backend's JSON error payload
@@ -41,27 +42,36 @@ import { SessionExpiredService } from "../services/session-expired.service";
  */
 function isBackendErrorBody(error: HttpErrorResponse): boolean {
   const body = error.error;
-  return typeof body === "object" && body !== null && "detail" in body;
+  return typeof body === 'object' && body !== null && 'detail' in body;
 }
+
+/** Detail of the backend 403 while the password must be changed (core/jwt.py). */
+export const PASSWORD_CHANGE_REQUIRED = 'Password change required';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
+  const router = inject(Router);
   const sessionExpired = inject(SessionExpiredService);
   const backendAvailability = inject(BackendAvailabilityService);
 
   // The auth travels in an HttpOnly cookie; ensure it is sent with API calls.
-  const authReq = req.url.includes("/api/")
-    ? req.clone({ withCredentials: true })
-    : req;
+  const authReq = req.url.includes('/api/') ? req.clone({ withCredentials: true }) : req;
 
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
       // Handle expired or invalid token — skip the auth endpoints themselves.
       // A 401 on /api/auth/* is expected when simply not logged in (e.g. the
       // startup /me probe or /login) and must not surface as "session expired".
-      if (error.status === 401 && !req.url.includes("/api/auth/")) {
+      if (error.status === 401 && !req.url.includes('/api/auth/')) {
         auth.clearSession();
         sessionExpired.show();
+      }
+
+      // The password was set by someone else (e.g. reset by an administrator
+      // during the session): the API refuses everything until it is changed.
+      if (error.status === 403 && error.error?.detail === PASSWORD_CHANGE_REQUIRED) {
+        auth.markPasswordChangeRequired();
+        router.navigate(['/password-change']);
       }
 
       // Detect backend down for all /api/ requests except the health check
@@ -74,17 +84,16 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       const isNetworkError = error.status === 0;
       const isGatewayError = [502, 503, 504].includes(error.status);
       const fromBackend = isBackendErrorBody(error);
-      const isBackendDownError =
-        isNetworkError || (isGatewayError && !fromBackend);
+      const isBackendDownError = isNetworkError || (isGatewayError && !fromBackend);
 
-      const isApiRequest = req.url.includes("/api/");
-      const isHealthCheck = req.url.includes("/api/health");
+      const isApiRequest = req.url.includes('/api/');
+      const isHealthCheck = req.url.includes('/api/health');
 
       if (isBackendDownError && isApiRequest && !isHealthCheck) {
         backendAvailability.markBackendUnavailable();
       }
 
       return throwError(() => error);
-    }),
+    })
   );
 };

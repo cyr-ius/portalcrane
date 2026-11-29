@@ -44,14 +44,14 @@
   <div class="text-muted small mb-2">{{ job()!.message }}</div>
 
   <!-- scan_vulnerable → CVE table replaces push panel -->
-  @if (job()!.status === "scan_vulnerable" && job()!.vuln_result) {
+  @if (job()!.status === 'scan_vulnerable' && job()!.vuln_result) {
     <div class="mt-2 pt-2 border-top">
       <!-- Header: blocked notice + severity badges -->
       <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
         <span class="small fw-semibold text-danger">
-          <i class="bi bi-shield-x me-1"></i>{{ "STAGING.VULN_PUSH_BLOCKED" | translate }}
+          <i class="bi bi-shield-x me-1"></i>{{ 'STAGING.VULN_PUSH_BLOCKED' | translate }}
         </span>
-        @for (sev of ["CRITICAL", "HIGH", "MEDIUM", "LOW"]; track sev) {
+        @for (sev of ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']; track sev) {
           @if (getCveCount(job()!, sev) > 0) {
             <span
               class="badge"
@@ -72,12 +72,12 @@
           <table class="table table-sm table-hover mb-0" style="font-size: 0.75rem">
             <thead class="sticky-top table-light">
               <tr>
-                <th>{{ "TRANSFER.CVE_ID" | translate }}</th>
-                <th>{{ "TRANSFER.SEV" | translate }}</th>
-                <th>{{ "TRANSFER.PACKAGE" | translate }}</th>
-                <th>{{ "TRANSFER.INSTALLED" | translate }}</th>
-                <th>{{ "TRANSFER.FIXED" | translate }}</th>
-                <th>{{ "TRANSFER.CVSS" | translate }}</th>
+                <th>{{ 'TRANSFER.CVE_ID' | translate }}</th>
+                <th>{{ 'TRANSFER.SEV' | translate }}</th>
+                <th>{{ 'TRANSFER.PACKAGE' | translate }}</th>
+                <th>{{ 'TRANSFER.INSTALLED' | translate }}</th>
+                <th>{{ 'TRANSFER.FIXED' | translate }}</th>
+                <th>{{ 'TRANSFER.CVSS' | translate }}</th>
               </tr>
             </thead>
             <tbody>
@@ -108,8 +108,8 @@
                     {{ vuln.package }}
                   </td>
                   <td>{{ vuln.installed_version }}</td>
-                  <td>{{ vuln.fixed_version ?? "—" }}</td>
-                  <td>{{ vuln.cvss_score ?? "—" }}</td>
+                  <td>{{ vuln.fixed_version ?? '—' }}</td>
+                  <td>{{ vuln.cvss_score ?? '—' }}</td>
                 </tr>
               }
             </tbody>
@@ -122,20 +122,21 @@
   <!-- Push panel — shown when scan passed/was skipped, or when the current
        user holds the CVE-block bypass right despite blocking vulnerabilities -->
   @if (
-    job()!.status === "scan_clean" ||
-    job()!.status === "scan_skipped" ||
-    (job()!.status === "scan_vulnerable" && canBypassVuln())
+    job()!.status === 'scan_clean' ||
+    job()!.status === 'scan_skipped' ||
+    (job()!.status === 'scan_vulnerable' && canBypassVuln())
   ) {
     <div class="mt-2 pt-2 border-top">
-      @if (job()!.status === "scan_vulnerable") {
+      @if (job()!.status === 'scan_vulnerable') {
         <div class="alert alert-warning py-1 px-2 small mb-2">
-          <i class="bi bi-exclamation-triangle me-1"></i>{{ "STAGING.VULN_PUSH_BYPASS_WARNING" | translate }}
+          <i class="bi bi-exclamation-triangle me-1"></i
+          >{{ 'STAGING.VULN_PUSH_BYPASS_WARNING' | translate }}
         </div>
       }
 
       <!-- Push mode toggle -->
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="small text-muted">{{ "STAGING.PUSH_TO" | translate }}</span>
+        <span class="small text-muted">{{ 'STAGING.PUSH_TO' | translate }}</span>
         <div class="btn-group btn-group-sm" role="group">
           <button
             type="button"
@@ -144,7 +145,7 @@
             [class.btn-outline-secondary]="getPushMode(job()!) !== 'local'"
             (click)="setPushMode(job()!, 'local')"
           >
-            <i class="bi bi-hdd me-1"></i>{{ "STAGING.LOCAL" | translate }}
+            <i class="bi bi-hdd me-1"></i>{{ 'STAGING.LOCAL' | translate }}
           </button>
           @if (canExternalPush()) {
             <button
@@ -154,14 +155,14 @@
               [class.btn-outline-secondary]="getPushMode(job()!) !== 'external'"
               (click)="setPushMode(job()!, 'external')"
             >
-              <i class="bi bi-cloud-upload me-1"></i>{{ "STAGING.EXTERNAL" | translate }}
+              <i class="bi bi-cloud-upload me-1"></i>{{ 'STAGING.EXTERNAL' | translate }}
             </button>
           }
         </div>
       </div>
 
       <!-- External registry selector -->
-      @if (getPushMode(job()!) === "external") {
+      @if (getPushMode(job()!) === 'external') {
         <div class="mb-2">
           @if (pushableRegistries().length > 0) {
             <select
@@ -170,7 +171,7 @@
               (change)="setExtRegistryId(job()!, $any($event.target).value)"
             >
               <option value="">
-                {{ "STAGING.ADHOC_BELOW" | translate }}
+                {{ 'STAGING.ADHOC_BELOW' | translate }}
               </option>
               @for (reg of pushableRegistries(); track reg.id) {
                 <option [value]="reg.id">{{ reg.name }} ({{ reg.host }})</option>
@@ -215,8 +216,8 @@
       <div class="row g-2 mb-2 align-items-end">
         <div class="col">
           <label class="form-label small text-muted" style="font-size: 0.7rem">
-            {{ "STAGING.FOLDER" | translate }}
-            <span class="opacity-50">{{ "STAGING.OPTIONAL" | translate }}</span>
+            {{ 'STAGING.FOLDER' | translate }}
+            <span class="opacity-50">{{ 'STAGING.OPTIONAL' | translate }}</span>
           </label>
           <!-- if push folders are restricted and user not admin, show
                 a select; otherwise fall back to free text -->
@@ -228,7 +229,7 @@
               disabled
             />
             <div class="form-text text-danger small">
-              {{ "STAGING.NO_PUSH_PERMS_MSG" | translate }}
+              {{ 'STAGING.NO_PUSH_PERMS_MSG' | translate }}
             </div>
           } @else if (pushFolderOptions().length > 0 && !isAdmin()) {
             <select
@@ -236,7 +237,7 @@
               [value]="getPushTarget(job()!, 'folder')"
               (change)="updatePushTarget(job()!, 'folder', $any($event.target).value)"
             >
-              <option value="">{{ "STAGING.ROOT" | translate }}</option>
+              <option value="">{{ 'STAGING.ROOT' | translate }}</option>
               @for (f of pushFolderOptions(); track f) {
                 <option [value]="f">{{ f }}</option>
               }
@@ -253,7 +254,7 @@
         </div>
         <div class="col">
           <label class="form-label small text-muted" style="font-size: 0.7rem">{{
-            "STAGING.IMAGE_NAME" | translate
+            'STAGING.IMAGE_NAME' | translate
           }}</label>
           <input
             type="text"
@@ -264,7 +265,9 @@
           />
         </div>
         <div class="col-auto" style="min-width: 90px">
-          <label class="form-label small text-muted" style="font-size: 0.7rem">{{ "STAGING.TAG" | translate }}</label>
+          <label class="form-label small text-muted" style="font-size: 0.7rem">{{
+            'STAGING.TAG' | translate
+          }}</label>
           <input
             type="text"
             class="form-control form-control-sm font-monospace"
@@ -277,7 +280,9 @@
 
       <!-- Preview + push button -->
       <div class="d-flex align-items-center gap-2 justify-content-between flex-wrap">
-        <code class="small text-muted text-truncate" style="max-width: 60%"> → {{ pushPreview(job()!) }} </code>
+        <code class="small text-muted text-truncate" style="max-width: 60%">
+          → {{ pushPreview(job()!) }}
+        </code>
         <button
           class="btn btn-sm btn-success"
           (click)="pushImage(job()!)"
@@ -286,16 +291,18 @@
             (getPushMode(job()!) === 'local' &&
               ((!isAdmin() &&
                 pushFolderOptions().length > 0 &&
-                !pushFolderOptions().includes(getPushTarget(job()!, 'folder') || job()!.folder || '')) ||
+                !pushFolderOptions().includes(
+                  getPushTarget(job()!, 'folder') || job()!.folder || ''
+                )) ||
                 (!isAdmin() && pushFolderOptions().length === 0)))
           "
           type="button"
         >
           @if (isPushing(job()!.job_id)) {
             <span class="spinner-border spinner-border-sm me-1"></span>
-            {{ "STAGING.PUSHING" | translate }}
+            {{ 'STAGING.PUSHING' | translate }}
           } @else {
-            <i class="bi bi-cloud-upload me-1"></i>{{ "STAGING.PUSH" | translate }}
+            <i class="bi bi-cloud-upload me-1"></i>{{ 'STAGING.PUSH' | translate }}
           }
         </button>
       </div>
@@ -303,10 +310,10 @@
   }
 
   <!-- Re-push button for completed jobs -->
-  @if (job()!.status === "done") {
+  @if (job()!.status === 'done') {
     <div class="mt-2 pt-2 border-top d-flex justify-content-end">
       <button class="btn btn-sm btn-outline-secondary" (click)="allowRePush(job()!)" type="button">
-        <i class="bi bi-arrow-repeat me-1"></i>{{ "STAGING.PUSH_AGAIN" | translate }}
+        <i class="bi bi-arrow-repeat me-1"></i>{{ 'STAGING.PUSH_AGAIN' | translate }}
       </button>
     </div>
   }

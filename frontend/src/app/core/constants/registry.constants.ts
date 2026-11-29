@@ -19,4 +19,4 @@
  * local registry via the unified V2 provider infrastructure.
  * It is filtered out of the External Registries settings panel (system=true).
  */
-export const LOCAL_REGISTRY_SYSTEM_ID = "__local__";
+export const LOCAL_REGISTRY_SYSTEM_ID = '__local__';

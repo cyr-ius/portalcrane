@@ -1,8 +1,8 @@
 // frontend/src/app/shared/components/vuln-config-panel/vuln-config-panel.component.ts
-import { Component, computed, inject, OnInit, signal } from "@angular/core";
-import { TranslatePipe } from "@ngx-translate/core";
-import { LOCAL_REGISTRY_SYSTEM_ID } from "../../../core/constants/registry.constants";
-import { RegistryService } from "../../../core/services/registry.service";
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { LOCAL_REGISTRY_SYSTEM_ID } from '../../../core/constants/registry.constants';
+import { RegistryService } from '../../../core/services/registry.service';
 import {
   ScanResult,
   TRIVY_SEVERITIES,
@@ -10,13 +10,13 @@ import {
   TrivyDbInfo,
   TrivyService,
   TrivySeverity,
-} from "../../../core/services/trivy.service";
+} from '../../../core/services/trivy.service';
 
 @Component({
-  selector: "app-vuln-config-panel",
+  selector: 'app-vuln-config-panel',
   imports: [TranslatePipe],
-  templateUrl: "./vuln-config-panel.component.html",
-  styleUrl: "./vuln-config-panel.component.css",
+  templateUrl: './vuln-config-panel.component.html',
+  styleUrl: './vuln-config-panel.component.css',
 })
 export class VulnConfigPanelComponent implements OnInit {
   private registryService = inject(RegistryService);
@@ -29,11 +29,11 @@ export class VulnConfigPanelComponent implements OnInit {
 
   // ── Image scan ────────────────────────────────────────────────────────────
 
-  selectedImage = signal("");
-  selectedTag = signal("");
+  selectedImage = signal('');
+  selectedTag = signal('');
   scanning = signal(false);
   scanResult = signal<ScanResult | null>(null);
-  severityFilter = signal<string[]>(["HIGH", "CRITICAL"]);
+  severityFilter = signal<string[]>(['HIGH', 'CRITICAL']);
   ignoreUnfixed = signal(false);
 
   // Registry image/tag lists for the scan dropdowns.
@@ -46,13 +46,13 @@ export class VulnConfigPanelComponent implements OnInit {
   readonly imageToScan = computed(() => {
     const image = this.selectedImage().trim();
     const tag = this.selectedTag().trim();
-    return image && tag ? `localhost:5000/${image}:${tag}` : "";
+    return image && tag ? `localhost:5000/${image}:${tag}` : '';
   });
 
   readonly imagePreview = computed(() => {
     const image = this.selectedImage().trim();
     const tag = this.selectedTag().trim();
-    return image && tag ? `${image}:${tag}` : "";
+    return image && tag ? `${image}:${tag}` : '';
   });
 
   // ── Constants used in the template ───────────────────────────────────────
@@ -97,8 +97,8 @@ export class VulnConfigPanelComponent implements OnInit {
   loadRegistryImages(): void {
     this.loadingImages.set(true);
     this.registryService.getExternalImages(LOCAL_REGISTRY_SYSTEM_ID, 1, 100).subscribe({
-      next: (res) => {
-        this.registryImages.set(res.items.map((i) => i.name));
+      next: res => {
+        this.registryImages.set(res.items.map(i => i.name));
         if (res.items.length > 0 && !this.selectedImage()) {
           this.onImageSelected(res.items[0].name);
         }
@@ -110,23 +110,21 @@ export class VulnConfigPanelComponent implements OnInit {
 
   onImageSelected(image: string): void {
     this.selectedImage.set(image);
-    this.selectedTag.set("");
+    this.selectedTag.set('');
     this.scanResult.set(null);
     if (!image) return;
 
     this.loadingTags.set(true);
     // Uses getExternalImageTags via __local__ which replaces getImageTags()
-    this.registryService
-      .getExternalImageTags(LOCAL_REGISTRY_SYSTEM_ID, image)
-      .subscribe({
-        next: (res) => {
-          const tags = res.tags ?? [];
-          this.availableTags.set(tags);
-          if (tags.length > 0) this.selectedTag.set(tags[0]);
-          this.loadingTags.set(false);
-        },
-        error: () => this.loadingTags.set(false),
-      });
+    this.registryService.getExternalImageTags(LOCAL_REGISTRY_SYSTEM_ID, image).subscribe({
+      next: res => {
+        const tags = res.tags ?? [];
+        this.availableTags.set(tags);
+        if (tags.length > 0) this.selectedTag.set(tags[0]);
+        this.loadingTags.set(false);
+      },
+      error: () => this.loadingTags.set(false),
+    });
   }
 
   // ── Manual image scan ─────────────────────────────────────────────────────
@@ -141,7 +139,7 @@ export class VulnConfigPanelComponent implements OnInit {
       const result = await this.trivySvc.scanImage(
         ref,
         this.severityFilter(),
-        this.ignoreUnfixed(),
+        this.ignoreUnfixed()
       );
       this.scanResult.set(result);
     } finally {
@@ -154,24 +152,24 @@ export class VulnConfigPanelComponent implements OnInit {
   getSevBtnClass(sev: TrivySeverity): string {
     const active = this.trivySvc.vulnSeverities().includes(sev);
     const map: Record<TrivySeverity, string> = {
-      CRITICAL: active ? "btn-danger" : "btn-outline-danger",
-      HIGH: active ? "btn-warning" : "btn-outline-warning",
-      MEDIUM: active ? "btn-primary" : "btn-outline-primary",
-      LOW: active ? "btn-info" : "btn-outline-info",
-      UNKNOWN: active ? "btn-secondary" : "btn-outline-secondary",
+      CRITICAL: active ? 'btn-danger' : 'btn-outline-danger',
+      HIGH: active ? 'btn-warning' : 'btn-outline-warning',
+      MEDIUM: active ? 'btn-primary' : 'btn-outline-primary',
+      LOW: active ? 'btn-info' : 'btn-outline-info',
+      UNKNOWN: active ? 'btn-secondary' : 'btn-outline-secondary',
     };
-    return map[sev] ?? "btn-outline-secondary";
+    return map[sev] ?? 'btn-outline-secondary';
   }
 
   severityBadgeClass(sev: string): string {
     const map: Record<string, string> = {
-      CRITICAL: "badge bg-danger",
-      HIGH: "badge bg-warning text-dark",
-      MEDIUM: "badge bg-primary",
-      LOW: "badge bg-info text-dark",
-      UNKNOWN: "badge bg-secondary",
+      CRITICAL: 'badge bg-danger',
+      HIGH: 'badge bg-warning text-dark',
+      MEDIUM: 'badge bg-primary',
+      LOW: 'badge bg-info text-dark',
+      UNKNOWN: 'badge bg-secondary',
     };
-    return map[sev.toUpperCase()] ?? "badge bg-secondary";
+    return map[sev.toUpperCase()] ?? 'badge bg-secondary';
   }
 
   getSeverityCount(sev: string): number {
@@ -179,7 +177,7 @@ export class VulnConfigPanelComponent implements OnInit {
   }
 
   formatUtcDate(value: string | null): string {
-    if (!value) return "Unknown";
+    if (!value) return 'Unknown';
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return value;
     return date.toLocaleString();

@@ -16,11 +16,18 @@ import logging
 import time
 
 import httpx
+import jwt
 from fastapi import APIRouter, Request, Response, status
-from jose import JWTError, jwt
+from jwt import PyJWTError
 
 from ..config import REGISTRY_URL, get_settings
-from ..core.jwt import ALGORITHM, is_admin_user, is_user_disabled
+from ..core.jwt import (
+    ALGORITHM,
+    PASSWORD_CHANGE_REQUIRED,
+    is_admin_user,
+    is_user_disabled,
+)
+from ..core.security import must_change_password
 from ..routers.folders import check_folder_access
 from ..routers.personal_tokens import SCOPE_DOCKER, verify_personal_token
 from ..security import client_ip
@@ -62,9 +69,7 @@ def _filter_headers(headers: dict[str, str]) -> dict[str, str]:
     return {k: v for k, v in headers.items() if k.lower() not in _HOP_BY_HOP}
 
 
-def _ensure_oci_accept_for_manifests(
-    v2_path: str, method: str, headers: dict[str, str]
-) -> None:
+def _ensure_oci_accept_for_manifests(v2_path: str, method: str, headers: dict[str, str]) -> None:
     """Ensure manifest requests advertise OCI media types to the upstream registry."""
     if method not in _PULL_METHODS or "/manifests/" not in v2_path:
         return
@@ -117,7 +122,7 @@ def _decode_bearer_username(auth_header: str) -> str | None:
         payload = jwt.decode(token, settings.secret_key, algorithms=[ALGORITHM])
         sub = payload.get("sub")
         return str(sub) if sub is not None else None
-    except JWTError:
+    except PyJWTError:
         return None
 
 
@@ -218,6 +223,10 @@ async def _authorize_registry_proxy(
     # Reject deactivated accounts regardless of the credential type used above.
     if is_user_disabled(username, settings):
         return await _unauthorized_response("Account disabled")
+    # Same rule as the API (core.jwt.get_current_user): nothing but the password
+    # change until a password set by someone else has been changed.
+    if must_change_password(username, settings):
+        return await _forbidden_response(PASSWORD_CHANGE_REQUIRED)
 
     # An authenticated /v2/ ping (empty path) is what `docker login` performs,
     # so we surface it as a distinct `registry_login` event. For actual
@@ -250,9 +259,7 @@ async def _authorize_registry_proxy(
 
     if folder_result is False:
         action = "pull" if is_pull else "push"
-        return await _forbidden_response(
-            f"Folder access denied: {action} permission required"
-        )
+        return await _forbidden_response(f"Folder access denied: {action} permission required")
 
     # folder_result is None → __root__ not configured → fail-secure
     action = "pull" if is_pull else "push"
@@ -284,17 +291,13 @@ async def _proxy(request: Request, v2_path: str) -> Response:
 
     req_headers = _filter_headers(dict(request.headers))
     req_headers.pop("host", None)
-    _ensure_oci_accept_for_manifests(
-        v2_path=v2_path, method=method, headers=req_headers
-    )
+    _ensure_oci_accept_for_manifests(v2_path=v2_path, method=method, headers=req_headers)
 
     body = await request.body()
     t0 = time.monotonic()
 
     try:
-        async with httpx.AsyncClient(
-            timeout=_PROXY_TIMEOUT, follow_redirects=False
-        ) as client:
+        async with httpx.AsyncClient(timeout=_PROXY_TIMEOUT, follow_redirects=False) as client:
             upstream = await client.request(
                 method=method,
                 url=upstream_url,

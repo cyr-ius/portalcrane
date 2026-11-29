@@ -132,9 +132,7 @@ async def remove_image(registry_id: str, repository: str) -> dict[str, Any]:
     }
 
 
-async def metadata_by_tag(
-    registry_id: str, repository: str, tag: str
-) -> dict[str, Any]:
+async def metadata_by_tag(registry_id: str, repository: str, tag: str) -> dict[str, Any]:
     """Return full image metadata for a specific tag in an external V2 registry.
 
     Works for both external registries and the local system registry (__local__).

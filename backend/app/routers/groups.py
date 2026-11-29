@@ -221,9 +221,7 @@ async def update_group(
     groups = _load_groups()
     target = next((g for g in groups if g["id"] == group_id), None)
     if target is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Group not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Group not found")
 
     if payload.name is not None and payload.name != target["name"]:
         if any(g["name"] == payload.name and g["id"] != group_id for g in groups):
@@ -247,9 +245,7 @@ async def delete_group(
     """Delete a group and purge its folder permissions. Requires admin."""
     groups = _load_groups()
     if not any(g["id"] == group_id for g in groups):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Group not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Group not found")
 
     # Cascade: remove this group's permission entries from every folder.
     # Local import avoids a circular import at module load time.

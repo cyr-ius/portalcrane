@@ -16,9 +16,9 @@
  * The LOCAL_REGISTRY_SYSTEM_ID constant ('__local__') is the canonical
  * identifier for the embedded local registry across all Angular services.
  */
-import { HttpClient, HttpParams } from "@angular/common/http";
-import { inject, Injectable } from "@angular/core";
-import { Observable } from "rxjs";
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
 
 // ── Shared interfaces ─────────────────────────────────────────────────────────
 
@@ -85,11 +85,11 @@ export interface GCStatus {
 
 // ── Service ────────────────────────────────────────────────────────────────
 
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class RegistryService {
-  private readonly FOLDERS = "/api/folders";
-  private readonly IMAGES = "/api/images";
-  private readonly SYSTEM = "/api/system";
+  private readonly FOLDERS = '/api/folders';
+  private readonly IMAGES = '/api/images';
+  private readonly SYSTEM = '/api/system';
 
   private http = inject(HttpClient);
 
@@ -107,18 +107,13 @@ export class RegistryService {
     registryId: string,
     page = 1,
     pageSize = 20,
-    search = "",
+    search = ''
   ): Observable<ExternalPaginatedImages> {
-    let params = new HttpParams()
-      .set("page", page)
-      .set("page_size", pageSize);
+    let params = new HttpParams().set('page', page).set('page_size', pageSize);
     if (search?.trim()) {
-      params = params.set("search", search.trim());
+      params = params.set('search', search.trim());
     }
-    return this.http.get<ExternalPaginatedImages>(
-      `${this.IMAGES}/${registryId}`,
-      { params },
-    );
+    return this.http.get<ExternalPaginatedImages>(`${this.IMAGES}/${registryId}`, { params });
   }
 
   // ── Tags ────────────────────────────────────────────────────────────────
@@ -131,12 +126,12 @@ export class RegistryService {
    */
   getExternalImageTags(
     registryId: string,
-    repository: string,
+    repository: string
   ): Observable<{ repository: string; tags: string[] }> {
-    const params = new HttpParams().set("repository", repository);
+    const params = new HttpParams().set('repository', repository);
     return this.http.get<{ repository: string; tags: string[] }>(
       `${this.IMAGES}/${registryId}/tags`,
-      { params },
+      { params }
     );
   }
 
@@ -150,15 +145,10 @@ export class RegistryService {
   getExternalTagDetail(
     registryId: string,
     repository: string,
-    tag: string,
+    tag: string
   ): Observable<ImageDetail> {
-    const params = new HttpParams()
-      .set("repository", repository)
-      .set("tag", tag);
-    return this.http.get<ImageDetail>(
-      `${this.IMAGES}/${registryId}/tags/detail`,
-      { params },
-    );
+    const params = new HttpParams().set('repository', repository).set('tag', tag);
+    return this.http.get<ImageDetail>(`${this.IMAGES}/${registryId}/tags/detail`, { params });
   }
 
   /**
@@ -173,13 +163,13 @@ export class RegistryService {
     registryId: string,
     repository: string,
     sourceTag: string,
-    newTag: string,
+    newTag: string
   ): Observable<{ success: boolean; message: string }> {
-    const params = new HttpParams().set("repository", repository);
+    const params = new HttpParams().set('repository', repository);
     return this.http.post<{ success: boolean; message: string }>(
       `${this.IMAGES}/${registryId}/tags`,
       { source_tag: sourceTag, new_tag: newTag },
-      { params },
+      { params }
     );
   }
 
@@ -193,14 +183,12 @@ export class RegistryService {
   deleteExternalTag(
     registryId: string,
     repository: string,
-    tag: string,
+    tag: string
   ): Observable<{ success: boolean; message: string }> {
-    const params = new HttpParams()
-      .set("repository", repository)
-      .set("tag", tag);
+    const params = new HttpParams().set('repository', repository).set('tag', tag);
     return this.http.delete<{ success: boolean; message: string }>(
       `${this.IMAGES}/${registryId}/tags`,
-      { params },
+      { params }
     );
   }
 
@@ -214,14 +202,14 @@ export class RegistryService {
    */
   deleteExternalImage(
     registryId: string,
-    repository: string,
+    repository: string
   ): Observable<{
     repository: string;
     deleted_tags: string[];
     failed_tags: string[];
     message: string;
   }> {
-    const params = new HttpParams().set("repository", repository);
+    const params = new HttpParams().set('repository', repository);
     return this.http.delete<{
       repository: string;
       deleted_tags: string[];
@@ -242,7 +230,7 @@ export class RegistryService {
     sourceRepository: string,
     sourceTag: string,
     destRepository: string,
-    destTag?: string,
+    destTag?: string
   ): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(`${this.IMAGES}/copy`, {
       source_repository: sourceRepository,
@@ -301,7 +289,7 @@ export class RegistryService {
    * @param dryRun  When true, runs without actually deleting blobs.
    */
   startGarbageCollect(dryRun = false): Observable<GCStatus> {
-    const params = new HttpParams().set("dry_run", dryRun);
+    const params = new HttpParams().set('dry_run', dryRun);
     return this.http.post<GCStatus>(`${this.SYSTEM}/gc`, null, { params });
   }
 
@@ -315,7 +303,7 @@ export class RegistryService {
     count: number;
   }> {
     return this.http.get<{ empty_repositories: string[]; count: number }>(
-      `${this.IMAGES}/__local__/empty`,
+      `${this.IMAGES}/__local__/empty`
     );
   }
 

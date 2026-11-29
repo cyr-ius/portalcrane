@@ -1,8 +1,8 @@
-import { HttpClient } from "@angular/common/http";
-import { inject, Injectable } from "@angular/core";
-import { Observable } from "rxjs";
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
 
-export type AuthSource = "local" | "oidc";
+export type AuthSource = 'local' | 'oidc';
 
 export interface LocalUser {
   id: string;
@@ -21,22 +21,22 @@ export interface UpdateUser {
   can_bypass_vuln_block?: boolean;
 }
 
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class UsersService {
   private http = inject(HttpClient);
 
   /** Fetch user */
   getUser(): Observable<LocalUser[]> {
-    return this.http.get<LocalUser[]>("/api/auth/users");
+    return this.http.get<LocalUser[]>('/api/auth/users');
   }
 
   createUser(
     username: string,
     password: string,
     is_admin: boolean,
-    can_bypass_vuln_block: boolean,
+    can_bypass_vuln_block: boolean
   ): Observable<LocalUser> {
-    return this.http.post<LocalUser>("/api/auth/users", {
+    return this.http.post<LocalUser>('/api/auth/users', {
       username: username.trim(),
       password: password,
       is_admin: is_admin,

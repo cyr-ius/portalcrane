@@ -1,16 +1,31 @@
 {
   "name": "Portalcrane Dev",
-  "image": "mcr.microsoft.com/devcontainers/base:trixie",
+  "image": "mcr.microsoft.com/devcontainers/python:3-3.14-trixie",
   "features": {
-    "ghcr.io/devcontainers/features/python:1": {},
     "ghcr.io/devcontainers-extra/features/prek:1": {},
     "ghcr.io/devcontainers-extra/features/uv:1": {},
-    "ghcr.io/devcontainers/features/node:2.1.0": {}
+    "ghcr.io/devcontainers/features/node:2.1.2": {},
+    // Docker daemon inside the devcontainer (build and run the image), isolated
+    // from the host: the host's Docker socket is not mounted.
+    // "moby": false installs Docker CE: moby packages are not available on Debian trixie
+    "ghcr.io/devcontainers/features/docker-in-docker:4": { "moby": false }
   },
-  "mounts": [
-    "source=${env:HOME}/.claude,target=/home/vscode/.claude,type=bind,consistency=cached",
-    "target=${containerWorkspaceFolder}/.data_env,type=volume,consistency=cached"
-  ],
+  "mounts": ["target=${containerWorkspaceFolder}/.data_env,type=volume,consistency=cached"],
+  "onCreateCommand": "bash .devcontainer/scripts/install-trivy-registry.sh ${containerWorkspaceFolder}",
+  "postCreateCommand": "git config --global --add safe.directory ${containerWorkspaceFolder} && sudo apt-get update -qq && prek install --overwrite && uv sync --directory backend/ --link-mode=copy && npm --prefix frontend ci --no-audit --no-fund",
+  "forwardPorts": [4200, 8000],
+  "portsAttributes": {
+    "4200": {
+      "label": "Angular Frontend",
+      "onAutoForward": "notify",
+      "host": "0.0.0.0"
+    },
+    "8000": {
+      "label": "FastAPI Backend",
+      "onAutoForward": "notify",
+      "host": "0.0.0.0"
+    }
+  },
   "customizations": {
     "vscode": {
       "extensions": [
@@ -23,7 +38,6 @@
         "ms-azuretools.vscode-docker",
         "streetsidesoftware.code-spell-checker",
         "editorconfig.editorconfig",
-        "anthropic.claude-code",
         "humao.rest-client"
       ],
       "settings": {
@@ -62,30 +76,12 @@
         "editor.insertSpaces": true,
         "files.eol": "\n",
         "files.insertFinalNewline": true,
-        "files.trimTrailingWhitespace": true,
-        "prettier.printWidth": 120
+        "files.trimTrailingWhitespace": true
       }
-    }
-  },
-  "onCreateCommand": "bash .devcontainer/scripts/install-trivy-registry.sh ${containerWorkspaceFolder}",
-  "postCreateCommand": "bash .devcontainer/scripts/post-create.sh ${containerWorkspaceFolder}",
-  "appPort": ["0.0.0.0:4200:4200", "0.0.0.0:8000:8000"],
-  "portsAttributes": {
-    "4200": {
-      "label": "Angular Frontend",
-      "onAutoForward": "notify",
-      "host": "0.0.0.0"
-    },
-    "8000": {
-      "label": "FastAPI Backend",
-      "onAutoForward": "notify",
-      "host": "0.0.0.0"
     }
   },
   "containerEnv": {
     "DATA_DIR": "${containerWorkspaceFolder}/.data_env", // (db, configuration files, etc...)
-    "NG_FORCE_TTY": "false",
-    "UV_LINK_MODE": "copy",
     "REGISTRY_LOG_LEVEL": "info"
   },
 

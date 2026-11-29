@@ -167,9 +167,7 @@ def delete_transfer_job(job_id: str) -> bool:
         if oci_dir.exists():
             shutil.rmtree(oci_dir)
     except Exception as exc:
-        logger.warning(
-            "Failed to clean up OCI dir for transfer job %s: %s", job_id, exc
-        )
+        logger.warning("Failed to clean up OCI dir for transfer job %s: %s", job_id, exc)
     del _transfer_jobs[job_id]
     return True
 
@@ -216,11 +214,7 @@ async def _run_transfer_pipeline(
     severities: list[str] = (
         [s.strip().upper() for s in vuln_severities_override.split(",") if s.strip()]
         if vuln_severities_override is not None
-        else [
-            s.strip().upper()
-            for s in vuln_cfg["vuln_scan_severities"].split(",")
-            if s.strip()
-        ]
+        else [s.strip().upper() for s in vuln_cfg["vuln_scan_severities"].split(",") if s.strip()]
     )
 
     def _update(status: TransferStatus, message: str, progress: int = 0) -> None:
@@ -267,7 +261,7 @@ async def _run_transfer_pipeline(
             _update(TransferStatus.SCANNING, "Running Trivy vulnerability scan...", 50)
 
             trivy_stdout, trivy_stderr, trivy_returncode = await trivy_raw_scan(
-                str(oci_dir), severities
+                str(oci_dir), severities, local_layout=True
             )
             if trivy_returncode != 0:
                 raise RuntimeError(
@@ -297,9 +291,7 @@ async def _run_transfer_pipeline(
             _update(TransferStatus.SCAN_SKIPPED, "Scan skipped. Pushing...", 70)
 
         # ── Step 3: Push to destination registry ──────────────────────────────
-        _update(
-            TransferStatus.PUSHING, f"Pushing to {dest_repository}:{dest_tag}...", 80
-        )
+        _update(TransferStatus.PUSHING, f"Pushing to {dest_repository}:{dest_tag}...", 80)
 
         dest_host, dest_user, dest_pass, dest_tls = _get_registry_info(dest_registry_id)
 
@@ -399,15 +391,11 @@ async def start_transfer_jobs(
             # External registry: replace namespace with the registry username
             # when one is configured; otherwise keep the full source path.
             dest_registry = get_registry_by_id(request.dest_registry_id)
-            dest_username = (
-                dest_registry.get("username", "").strip() if dest_registry else ""
-            )
+            dest_username = dest_registry.get("username", "").strip() if dest_registry else ""
             leaf = repository.split("/")[-1] if "/" in repository else repository
             dest_name = f"{dest_username}/{leaf}" if dest_username else repository
 
-        dest_repo = (
-            f"{request.dest_folder}/{dest_name}" if request.dest_folder else dest_name
-        )
+        dest_repo = f"{request.dest_folder}/{dest_name}" if request.dest_folder else dest_name
 
         # Tag override only valid for single image
         dest_tag = (

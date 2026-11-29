@@ -1,6 +1,6 @@
-import { HttpClient } from "@angular/common/http";
-import { inject, Injectable } from "@angular/core";
-import { Observable } from "rxjs";
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
 
 export interface DashboardStats {
   total_images: number;
@@ -23,9 +23,9 @@ export interface DashboardStats {
   trivy_db_last_update: string | null;
 }
 
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class DashboardService {
-  private readonly BASE = "/api/dashboard";
+  private readonly BASE = '/api/dashboard';
 
   private http = inject(HttpClient);
 

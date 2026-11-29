@@ -11,15 +11,17 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import jwt
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import (
     HTTPAuthorizationCredentials,
     HTTPBearer,
 )
-from jose import JWTError, jwt
+from jwt import PyJWTError
 from pydantic import BaseModel
 
 from ..config import DATA_DIR, Settings, get_settings
+from .security import must_change_password
 
 # Personal Access Token (API key) scheme. Rendered as the "Authorize" entry in
 # Swagger UI: paste a raw PAT (pct_…) or a session JWT and it is sent as
@@ -57,6 +59,10 @@ class UserInfo(BaseModel):
     username: str
     is_admin: bool = False
     can_bypass_vuln_block: bool = False
+    # The password was set by someone else and must be changed first: until
+    # then, get_current_user refuses every route (403) but /me and the
+    # password change.
+    must_change_password: bool = False
 
 
 # ─── Internal helpers ─────────────────────────────────────────────────────────
@@ -122,7 +128,7 @@ def create_access_token(data: dict[str, Any], settings: Settings) -> str:
     return str(jwt.encode(to_encode, settings.secret_key, algorithm=ALGORITHM))
 
 
-async def get_current_user(
+async def get_current_user_allow_password_change(
     request: Request,
     api_key: HTTPAuthorizationCredentials | None = Depends(api_key_scheme),
     settings: Settings = Depends(get_settings),
@@ -162,7 +168,7 @@ async def get_current_user(
 
     try:
         payload = jwt.decode(token, settings.secret_key, algorithms=[ALGORITHM])
-    except JWTError:
+    except PyJWTError:
         payload = None
 
     is_pat = token.startswith(_TOKEN_PREFIX) or bool(payload and payload.get("pat"))
@@ -181,6 +187,7 @@ async def get_current_user(
             username=username,
             is_admin=is_admin_user(username, settings),
             can_bypass_vuln_block=can_bypass_vuln_block(username, settings),
+            must_change_password=must_change_password(username, settings),
         )
 
     # Session JWT path.
@@ -197,7 +204,30 @@ async def get_current_user(
         username=username,
         is_admin=is_admin_user(username, settings),
         can_bypass_vuln_block=can_bypass_vuln_block(username, settings),
+        must_change_password=must_change_password(username, settings),
     )
+
+
+# Detail of the 403 returned while the password must be changed: the frontend
+# recognises it and opens the password change page.
+PASSWORD_CHANGE_REQUIRED = "Password change required"
+
+
+async def get_current_user(
+    current_user: UserInfo = Depends(get_current_user_allow_password_change),
+) -> UserInfo:
+    """FastAPI dependency: the authenticated user, once its password is its own.
+
+    Raises 403 PASSWORD_CHANGE_REQUIRED while the user must change a password
+    set by someone else (see UserInfo.must_change_password). Only /me and the
+    password change use get_current_user_allow_password_change instead.
+    """
+    if current_user.must_change_password:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=PASSWORD_CHANGE_REQUIRED,
+        )
+    return current_user
 
 
 def require_admin(current_user: UserInfo = Depends(get_current_user)) -> UserInfo:

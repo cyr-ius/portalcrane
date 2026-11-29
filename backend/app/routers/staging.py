@@ -181,7 +181,7 @@ async def pull_image(
     try:
         src_ref, src_creds, display_host = _resolve_pull_source(request, current_user)
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
     # folder check uses image name (no tag). Two distinct permissions apply:
     #  * pulling FROM the local embedded registry is governed by can_pull;
@@ -190,9 +190,7 @@ async def pull_image(
     #    on the folder the pulled image lands in.
     if not is_admin_user(current_user.username, settings):
         if display_host and display_host == REGISTRY_HOST:
-            access = check_folder_access(
-                current_user.username, request.image, is_pull=True
-            )
+            access = check_folder_access(current_user.username, request.image, is_pull=True)
             if access is not True:
                 # False or None both treated as forbidden
                 raise HTTPException(
@@ -252,25 +250,17 @@ async def push_image(
     Non-admin users can only push their own jobs.
     """
     if request.job_id not in jobs_list:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Job not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
 
     job = jobs_list[request.job_id]
     # remember folder in job record for auditing/debugging
     job["folder"] = request.folder or ""
 
     if not current_user.is_admin and job.get("owner") != current_user.username:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Access denied"
-        )
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
 
     vuln_result = job.get("vuln_result")
-    if (
-        vuln_result
-        and vuln_result.get("blocked")
-        and not current_user.can_bypass_vuln_block
-    ):
+    if vuln_result and vuln_result.get("blocked") and not current_user.can_bypass_vuln_block:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Push denied: blocking vulnerabilities detected",
@@ -279,7 +269,7 @@ async def push_image(
     try:
         oci_dir = safe_job_path(request.job_id)
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
     target_image = request.target_image or job["image"]
     target_tag = request.target_tag or job["tag"]
@@ -328,14 +318,8 @@ async def push_image(
                 # local-push branch below must be enforced here — otherwise a
                 # pull-only user could push simply by choosing
                 # External → Local Registry.
-                full_path = (
-                    f"{folder}/{external_target_image}"
-                    if folder
-                    else external_target_image
-                )
-                access = check_folder_access(
-                    current_user.username, full_path, is_pull=False
-                )
+                full_path = f"{folder}/{external_target_image}" if folder else external_target_image
+                access = check_folder_access(current_user.username, full_path, is_pull=False)
                 if access is not True:
                     raise HTTPException(
                         status_code=status.HTTP_403_FORBIDDEN,
@@ -417,9 +401,7 @@ async def search_dockerhub(
         "page_size": 25,
     }
     try:
-        async with httpx.AsyncClient(
-            timeout=DEFAULT_TIMEOUT, follow_redirects=True
-        ) as client:
+        async with httpx.AsyncClient(timeout=DEFAULT_TIMEOUT, follow_redirects=True) as client:
 
             async def _search() -> httpx.Response:
                 return await client.get(
@@ -431,10 +413,11 @@ async def search_dockerhub(
             resp.raise_for_status()
             data = resp.json()
     except Exception as exc:
+        _logger.exception("Docker Hub search failed")
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Docker Hub search failed: {exc}",
-        )
+            detail="Docker Hub search failed",
+        ) from exc
 
     raw_results = data.get("results") or data.get("summaries") or []
 
@@ -468,19 +451,16 @@ async def get_dockerhub_tags(
     namespace, name = image.split("/", 1) if "/" in image else ("library", image)
     url = f"{_DOCKERHUB_API_URL}/v2/repositories/{namespace}/{name}/tags/"
     try:
-        async with httpx.AsyncClient(
-            timeout=DEFAULT_TIMEOUT, follow_redirects=True
-        ) as client:
-            resp = await client.get(
-                url, params={"page_size": 50, "ordering": "-last_updated"}
-            )
+        async with httpx.AsyncClient(timeout=DEFAULT_TIMEOUT, follow_redirects=True) as client:
+            resp = await client.get(url, params={"page_size": 50, "ordering": "-last_updated"})
             resp.raise_for_status()
             data = resp.json()
     except Exception as exc:
+        _logger.exception("Docker Hub tags fetch failed")
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Docker Hub tags fetch failed: {exc}",
-        )
+            detail="Docker Hub tags fetch failed",
+        ) from exc
 
     # Sort defensively by last_updated (most recent first) in case the
     # upstream API ignores the ordering param.
@@ -503,27 +483,17 @@ async def list_jobs(
     """Return all staging jobs visible to the current user."""
     if current_user.is_admin:
         return [StagingJob(**j) for j in jobs_list.values()]
-    return [
-        StagingJob(**j)
-        for j in jobs_list.values()
-        if j.get("owner") == current_user.username
-    ]
+    return [StagingJob(**j) for j in jobs_list.values() if j.get("owner") == current_user.username]
 
 
 @router.get("/jobs/{job_id}", response_model=StagingJob)
-async def get_job(
-    job_id: str, current_user: UserInfo = Depends(require_pull_access)
-) -> StagingJob:
+async def get_job(job_id: str, current_user: UserInfo = Depends(require_pull_access)) -> StagingJob:
     """Return a specific staging job."""
     if job_id not in jobs_list:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Job not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
     job = jobs_list[job_id]
     if not current_user.is_admin and job.get("owner") != current_user.username:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Access denied"
-        )
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
     return StagingJob(**job)
 
 
@@ -533,14 +503,10 @@ async def delete_job(
 ) -> dict[str, str]:
     """Delete a staging job and its OCI layout directory."""
     if job_id not in jobs_list:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Job not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
     job = jobs_list[job_id]
     if not current_user.is_admin and job.get("owner") != current_user.username:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Access denied"
-        )
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
 
     try:
         oci_dir = safe_job_path(job_id)

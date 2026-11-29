@@ -14,11 +14,12 @@ OIDC user provisioning strategy (just-in-time):
   - Subsequent logins perform an upsert to keep the record up-to-date.
 """
 
+import logging
 import uuid
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 from ..config import Settings, get_settings
 from ..core.cookies import set_auth_cookie
@@ -52,6 +53,8 @@ from ..services.oidc_service import (
     test_oidc_connection,
 )
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter()
 
 
@@ -66,6 +69,24 @@ class OidcConfig(BaseModel):
     oidc_post_logout_redirect_uri: str
     oidc_response_type: str
     oidc_scope: str
+
+
+# RFC 7636 §4.1: a code_verifier is 43 to 128 characters from the unreserved set.
+_PKCE_VERIFIER_PATTERN = r"^[A-Za-z0-9._~-]{43,128}$"
+
+
+class OidcCallbackRequest(BaseModel):
+    """Body of POST /oidc/callback: the code and the proofs bound to the flow.
+
+    Sent in the body, not the query string, so that access logs never record
+    the authorization code nor its PKCE verifier.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    code: str = Field(min_length=1, max_length=4096)
+    code_verifier: str = Field(pattern=_PKCE_VERIFIER_PATTERN)
+    nonce: str = Field(min_length=22, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")
 
 
 # ── Just-in-time provisioning ─────────────────────────────────────────────────
@@ -95,9 +116,7 @@ def _provision_oidc_user(identity: OidcIdentity, settings: Settings) -> None:
     if is_oidc_revoked(username):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=(
-                "Your account has been revoked. Please contact your administrator."
-            ),
+            detail=("Your account has been revoked. Please contact your administrator."),
         )
 
     # Anti-usurpation: never let an OIDC identity resolve to the env-admin.
@@ -127,9 +146,7 @@ def _provision_oidc_user(identity: OidcIdentity, settings: Settings) -> None:
     if existing is not None and existing.get("disabled"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=(
-                "Your account has been disabled. Please contact your administrator."
-            ),
+            detail=("Your account has been disabled. Please contact your administrator."),
         )
 
     merged = resolve_oidc_settings(settings)
@@ -138,11 +155,7 @@ def _provision_oidc_user(identity: OidcIdentity, settings: Settings) -> None:
 
     # Access allowlist: when restrict_to_groups is enabled, only admins or users
     # matching the regular-user mapping may log in.
-    if (
-        not is_admin
-        and has_user_restriction(merged)
-        and not is_oidc_user_allowed(identity, merged)
-    ):
+    if not is_admin and has_user_restriction(merged) and not is_oidc_user_allowed(identity, merged):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=(
@@ -191,7 +204,7 @@ async def get_oidc_public_config(
 
 @router.post("/callback", response_model=Token)
 async def oidc_callback(
-    code: str,
+    payload: OidcCallbackRequest,
     request: Request,
     response: Response,
     settings: Settings = Depends(get_settings),
@@ -199,21 +212,25 @@ async def oidc_callback(
     """Exchange an OIDC authorization code for a Portalcrane JWT.
 
     Flow:
-    1. Exchange the authorization code for an identity (username + groups).
+    1. Exchange the authorization code (with its PKCE code_verifier) for an
+       identity (username + groups); the id_token must carry the nonce.
     2. Provision (or verify) the user in local_users.json (just-in-time).
        Raises 403 when the account has been revoked, collides with a local
        account, or matches the env-admin username (anti-usurpation).
     3. Issue a local Portalcrane JWT and store it in the HttpOnly auth cookie.
     """
     try:
-        identity = await exchange_code_for_identity(code, settings)
+        identity = await exchange_code_for_identity(
+            payload.code, settings, payload.code_verifier, payload.nonce
+        )
     except HTTPException:
         raise
     except Exception as exc:
+        logger.exception("OIDC callback failed")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=f"OIDC callback failed: {exc}",
-        )
+            detail="OIDC authentication failed",
+        ) from exc
 
     # Provision, check revocation and anti-usurpation collisions — may raise 403
     _provision_oidc_user(identity, settings)
@@ -267,9 +284,7 @@ async def update_oidc_settings(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="OIDC-only mode requires OIDC to be enabled.",
             )
-        has_admin_group = bool(
-            payload.admin_group_claim.strip() and payload.admin_group.strip()
-        )
+        has_admin_group = bool(payload.admin_group_claim.strip() and payload.admin_group.strip())
         has_oidc_admin = any(
             u.get("auth_source") == AUTH_SOURCE_OIDC and u.get("is_admin", False)
             for u in _load_users()

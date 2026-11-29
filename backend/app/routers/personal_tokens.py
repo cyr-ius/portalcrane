@@ -42,8 +42,8 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
 
+import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
-from jose import jwt
 from pydantic import BaseModel
 
 from ..config import DATA_DIR, Settings, get_settings
@@ -207,9 +207,7 @@ def verify_personal_token(
         token_to_decode = raw_token
         if raw_token.startswith(_TOKEN_PREFIX):
             token_to_decode = raw_token[len(_TOKEN_PREFIX) :]
-        payload = jwt.decode(
-            token_to_decode, settings.secret_key, algorithms=[ALGORITHM]
-        )
+        payload = jwt.decode(token_to_decode, settings.secret_key, algorithms=[ALGORITHM])
     except Exception:
         payload = None
 
@@ -249,9 +247,7 @@ def verify_personal_token(
         return None
 
     for token in tokens:
-        if expected_scope is not None and (
-            token.get("scope", SCOPE_DOCKER) != expected_scope
-        ):
+        if expected_scope is not None and (token.get("scope", SCOPE_DOCKER) != expected_scope):
             continue
         short_hash = token.get("short_token_hash", "")
         if not short_hash:
@@ -287,9 +283,7 @@ async def list_tokens(
 ) -> list[PersonalTokenPublic]:
     """Return all personal access tokens owned by the current user."""
     tokens = _load_tokens()
-    return [
-        _token_to_public(t) for t in tokens if t["username"] == current_user.username
-    ]
+    return [_token_to_public(t) for t in tokens if t["username"] == current_user.username]
 
 
 @router.post(
@@ -342,9 +336,7 @@ async def create_token(
         "iat": now,
         "jti": jti,
     }
-    raw_token = _TOKEN_PREFIX + jwt.encode(
-        claims, settings.secret_key, algorithm=ALGORITHM
-    )
+    raw_token = _TOKEN_PREFIX + jwt.encode(claims, settings.secret_key, algorithm=ALGORITHM)
 
     token_id = str(uuid.uuid4())
     entry = {
@@ -397,9 +389,7 @@ async def revoke_token(
     target = next((t for t in tokens if t["id"] == token_id), None)
 
     if target is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Token not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Token not found")
 
     # Non-admin users can only revoke their own tokens
     if not current_user.is_admin and target["username"] != current_user.username:

@@ -13,36 +13,23 @@
  *     (stats + gcStatus + ghost + orphan), using a simple counter tracked by
  *     _refreshPending signal.
  */
-import { DatePipe, SlicePipe } from "@angular/common";
-import {
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  OnInit,
-  signal
-} from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { RouterLink } from "@angular/router";
-import { TranslatePipe } from "@ngx-translate/core";
-import { Subject, switchMap, takeWhile, timer } from "rxjs";
-import { formatBytes } from "../../core/helpers/storage";
-import { AuthService } from "../../core/services/auth.service";
-import {
-  DashboardService,
-  DashboardStats,
-} from "../../core/services/dashboard.service";
-import {
-  GCStatus,
-  RegistryService,
-} from "../../core/services/registry.service";
-import { StagingService } from "../../core/services/staging.service";
+import { DatePipe, SlicePipe } from '@angular/common';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { Subject, switchMap, takeWhile, timer } from 'rxjs';
+import { formatBytes } from '../../core/helpers/storage';
+import { AuthService } from '../../core/services/auth.service';
+import { DashboardService, DashboardStats } from '../../core/services/dashboard.service';
+import { GCStatus, RegistryService } from '../../core/services/registry.service';
+import { StagingService } from '../../core/services/staging.service';
 
 @Component({
-  selector: "app-dashboard",
+  selector: 'app-dashboard',
   imports: [SlicePipe, DatePipe, RouterLink, TranslatePipe],
-  templateUrl: "./dashboard.component.html",
-  styleUrl: "./dashboard.component.css",
+  templateUrl: './dashboard.component.html',
+  styleUrl: './dashboard.component.css',
 })
 export class DashboardComponent implements OnInit {
   private dashboardService = inject(DashboardService);
@@ -54,7 +41,7 @@ export class DashboardComponent implements OnInit {
   stats = signal<DashboardStats | null>(null);
   loading = signal(false);
 
-  readonly formatBytes = formatBytes
+  readonly formatBytes = formatBytes;
 
   refreshing = signal(false);
   private _refreshPending = signal(0);
@@ -71,7 +58,7 @@ export class DashboardComponent implements OnInit {
   // Orphan OCI layout directories in staging
   orphanOciDirs = signal<string[]>([]);
   readonly orphanOciCount = computed(() => this.orphanOciDirs().length);
-  orphanOciSize = signal("");
+  orphanOciSize = signal('');
   orphanOciChecked = signal(false);
   purgingOrphanOci = signal(false);
   orphanOciRefreshing = signal(false);
@@ -81,7 +68,7 @@ export class DashboardComponent implements OnInit {
   ngOnInit(): void {
     this.setupGCPolling();
     this.loadStats(this.stats() === null);
-    this.registryService.getGCStatus().subscribe({ next: (s) => this.gcStatus.set(s) });
+    this.registryService.getGCStatus().subscribe({ next: s => this.gcStatus.set(s) });
     this.checkGhostRepos();
     this.checkOrphanOci();
   }
@@ -98,14 +85,14 @@ export class DashboardComponent implements OnInit {
         switchMap(() =>
           timer(0, 2000).pipe(
             switchMap(() => this.registryService.getGCStatus()),
-            takeWhile((s) => s.status === "running", /* inclusive */ true),
-          ),
+            takeWhile(s => s.status === 'running', /* inclusive */ true)
+          )
         ),
-        takeUntilDestroyed(this.destroyRef),
+        takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe((s) => {
+      .subscribe(s => {
         this.gcStatus.set(s);
-        if (s.status === "done" && !this.gcDryStatus()) {
+        if (s.status === 'done' && !this.gcDryStatus()) {
           this.loadStats(false);
           this.purgeGhostRepos();
           this.checkGhostRepos();
@@ -120,7 +107,7 @@ export class DashboardComponent implements OnInit {
    * Call once per sub-request started during a manual refresh.
    */
   private _refreshStart(): void {
-    this._refreshPending.update((n) => n + 1);
+    this._refreshPending.update(n => n + 1);
     this.refreshing.set(true);
   }
 
@@ -129,7 +116,7 @@ export class DashboardComponent implements OnInit {
    * When it reaches 0, all sub-requests have settled and refreshing is cleared.
    */
   private _refreshDone(): void {
-    this._refreshPending.update((n) => Math.max(0, n - 1));
+    this._refreshPending.update(n => Math.max(0, n - 1));
     if (this._refreshPending() === 0) {
       this.refreshing.set(false);
     }
@@ -145,7 +132,7 @@ export class DashboardComponent implements OnInit {
     // Stats — silent reload (no full-page spinner), but tracked for refreshing.
     this._refreshStart();
     this.dashboardService.getStats().subscribe({
-      next: (data) => {
+      next: data => {
         this.stats.set(data);
         this._refreshDone();
       },
@@ -159,7 +146,7 @@ export class DashboardComponent implements OnInit {
     // GC status
     this._refreshStart();
     this.registryService.getGCStatus().subscribe({
-      next: (s) => {
+      next: s => {
         this.gcStatus.set(s);
         this._refreshDone();
       },
@@ -169,7 +156,7 @@ export class DashboardComponent implements OnInit {
     // Ghost repos
     this._refreshStart();
     this.registryService.getEmptyRepositories().subscribe({
-      next: (res) => {
+      next: res => {
         this.ghostRepos.set(res.empty_repositories);
         this.ghostsChecked.set(true);
         this._refreshDone();
@@ -184,7 +171,7 @@ export class DashboardComponent implements OnInit {
     this._refreshStart();
     this.orphanOciRefreshing.set(true);
     this.stagingService.getOrphanOci().subscribe({
-      next: (res) => {
+      next: res => {
         this.orphanOciDirs.set(res.dirs);
         this.orphanOciSize.set(res.total_size_human);
         this.orphanOciChecked.set(true);
@@ -212,7 +199,7 @@ export class DashboardComponent implements OnInit {
       this.loading.set(true);
     }
     this.dashboardService.getStats().subscribe({
-      next: (data) => {
+      next: data => {
         this.stats.set(data);
         if (showSpinner) {
           this.loading.set(false);
@@ -229,7 +216,7 @@ export class DashboardComponent implements OnInit {
   startGC(dryRun: boolean): void {
     this.gcDryStatus.set(dryRun);
     this.registryService.startGarbageCollect(dryRun).subscribe({
-      next: (s) => {
+      next: s => {
         this.gcStatus.set(s);
         this.gcPollTrigger$.next();
       },
@@ -240,7 +227,7 @@ export class DashboardComponent implements OnInit {
 
   checkGhostRepos(): void {
     this.registryService.getEmptyRepositories().subscribe({
-      next: (res) => {
+      next: res => {
         this.ghostRepos.set(res.empty_repositories);
         this.ghostsChecked.set(true);
       },
@@ -266,7 +253,7 @@ export class DashboardComponent implements OnInit {
   checkOrphanOci(): void {
     this.orphanOciRefreshing.set(true);
     this.stagingService.getOrphanOci().subscribe({
-      next: (res) => {
+      next: res => {
         this.orphanOciDirs.set(res.dirs);
         this.orphanOciSize.set(res.total_size_human);
         this.orphanOciChecked.set(true);
@@ -295,12 +282,11 @@ export class DashboardComponent implements OnInit {
 
   getGCBadgeClass(status: string): string {
     const map: Record<string, string> = {
-      running: "badge bg-warning-subtle text-warning",
-      done: "badge bg-success-subtle text-success",
-      failed: "badge bg-danger-subtle text-danger",
-      idle: "badge bg-secondary-subtle text-secondary",
+      running: 'badge bg-warning-subtle text-warning',
+      done: 'badge bg-success-subtle text-success',
+      failed: 'badge bg-danger-subtle text-danger',
+      idle: 'badge bg-secondary-subtle text-secondary',
     };
-    return map[status] ?? "badge bg-secondary-subtle text-secondary";
+    return map[status] ?? 'badge bg-secondary-subtle text-secondary';
   }
-
 }

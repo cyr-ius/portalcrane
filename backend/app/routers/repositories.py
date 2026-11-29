@@ -101,7 +101,7 @@ async def list_images(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Registry temporarily unreachable",
-        )
+        ) from exc
     return result
 
 
@@ -113,9 +113,7 @@ async def delete_image(
     _: dict[str, Any] = Depends(resolve_owned_registry),
 ) -> dict[str, Any]:
     """Delete all tags of a repository in an external registry."""
-    _ensure_folder_permission(
-        current_user=current_user, image_path=repository, is_pull=False
-    )
+    _ensure_folder_permission(current_user=current_user, image_path=repository, is_pull=False)
     try:
         result = await remove_image(registry_id=registry_id, repository=repository)
     except _REGISTRY_ERRORS as exc:
@@ -123,12 +121,10 @@ async def delete_image(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Registry temporarily unreachable",
-        )
+        ) from exc
 
     if result.get("failed_tags") and not result.get("deleted_tags"):
-        raise HTTPException(
-            status_code=502, detail=result.get("message", "Delete failed")
-        )
+        raise HTTPException(status_code=502, detail=result.get("message", "Delete failed"))
     return result
 
 
@@ -141,26 +137,18 @@ async def get_tag_detail(
     _: dict[str, Any] = Depends(resolve_owned_registry),
 ) -> dict[str, Any]:
     """Return detailed metadata for a specific tag in an external V2 registry."""
-    _ensure_read_access(
-        current_user=current_user, registry_id=registry_id, repository=repository
-    )
+    _ensure_read_access(current_user=current_user, registry_id=registry_id, repository=repository)
     try:
-        detail = await metadata_by_tag(
-            registry_id=registry_id, repository=repository, tag=tag
-        )
+        detail = await metadata_by_tag(registry_id=registry_id, repository=repository, tag=tag)
     except _REGISTRY_ERRORS as exc:
-        logger.warning(
-            "get_tag_detail: registry unreachable id=%s: %s", registry_id, exc
-        )
+        logger.warning("get_tag_detail: registry unreachable id=%s: %s", registry_id, exc)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Registry temporarily unreachable",
-        )
+        ) from exc
 
     if not detail:
-        raise HTTPException(
-            status_code=404, detail="Tag not found or registry type unsupported"
-        )
+        raise HTTPException(status_code=404, detail="Tag not found or registry type unsupported")
     return detail
 
 
@@ -172,9 +160,7 @@ async def get_tags(
     _: dict[str, Any] = Depends(resolve_owned_registry),
 ) -> dict[str, Any]:
     """List tags for a specific repository in an external registry."""
-    _ensure_read_access(
-        current_user=current_user, registry_id=registry_id, repository=repository
-    )
+    _ensure_read_access(current_user=current_user, registry_id=registry_id, repository=repository)
     try:
         return await browse_tags(registry_id=registry_id, repository=repository)
     except _REGISTRY_ERRORS as exc:
@@ -182,7 +168,7 @@ async def get_tags(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Registry temporarily unreachable",
-        )
+        ) from exc
 
 
 @router.delete("/{registry_id}/tags")
@@ -194,24 +180,18 @@ async def delete_tag(
     _: dict[str, Any] = Depends(resolve_owned_registry),
 ) -> dict[str, Any]:
     """Delete a single tag from an external V2 registry."""
-    _ensure_folder_permission(
-        current_user=current_user, image_path=repository, is_pull=False
-    )
+    _ensure_folder_permission(current_user=current_user, image_path=repository, is_pull=False)
     try:
-        result = await remove_tag(
-            registry_id=registry_id, repository=repository, tag=tag
-        )
+        result = await remove_tag(registry_id=registry_id, repository=repository, tag=tag)
     except _REGISTRY_ERRORS as exc:
         logger.warning("delete_tag: registry unreachable id=%s: %s", registry_id, exc)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Registry temporarily unreachable",
-        )
+        ) from exc
 
     if not result.get("success"):
-        raise HTTPException(
-            status_code=400, detail=result.get("message", "Delete tag failed")
-        )
+        raise HTTPException(status_code=400, detail=result.get("message", "Delete tag failed"))
     return result
 
 
@@ -224,9 +204,7 @@ async def add_tag(
     _: dict[str, Any] = Depends(resolve_owned_registry),
 ) -> dict[str, Any]:
     """Create a new tag by copying a manifest in an external V2 registry."""
-    _ensure_folder_permission(
-        current_user=current_user, image_path=repository, is_pull=False
-    )
+    _ensure_folder_permission(current_user=current_user, image_path=repository, is_pull=False)
     try:
         result = await append_tag(
             registry_id=registry_id,
@@ -239,19 +217,15 @@ async def add_tag(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Registry temporarily unreachable",
-        )
+        ) from exc
 
     if not result.get("success"):
-        raise HTTPException(
-            status_code=400, detail=result.get("message", "Add tag failed")
-        )
+        raise HTTPException(status_code=400, detail=result.get("message", "Add tag failed"))
     return result
 
 
 @router.get("/{registry_id}/empty")
-async def list_empty(
-    registry_id: str, _: UserInfo = Depends(require_admin)
-) -> dict[str, Any]:
+async def list_empty(registry_id: str, _: UserInfo = Depends(require_admin)) -> dict[str, Any]:
     """List repositories that have no tags (ghost entries)."""
     registry = get_registry_by_id(registry_id)
     if not registry:
@@ -264,15 +238,13 @@ async def list_empty(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Registry temporarily unreachable",
-        )
+        ) from exc
 
     return {"empty_repositories": empty, "count": len(empty)}
 
 
 @router.delete("/{registry_id}/empty")
-async def purge_empty(
-    registry_id: str, _: UserInfo = Depends(require_admin)
-) -> dict[str, Any]:
+async def purge_empty(registry_id: str, _: UserInfo = Depends(require_admin)) -> dict[str, Any]:
     """Purge ghost repositories directly from the local filesystem."""
     registry = get_registry_by_id(registry_id)
     if not registry:
@@ -285,7 +257,7 @@ async def purge_empty(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Registry temporarily unreachable",
-        )
+        ) from exc
 
     return {
         "message": f"Purged {len(purged)} empty repositories",
@@ -313,9 +285,7 @@ async def copy_image(
     )
 
     dest_tag = request.dest_tag or request.source_tag
-    source = (
-        f"docker://{REGISTRY_HOST}/{request.source_repository}:{request.source_tag}"
-    )
+    source = f"docker://{REGISTRY_HOST}/{request.source_repository}:{request.source_tag}"
     dest = f"docker://{REGISTRY_HOST}/{request.dest_repository}:{dest_tag}"
 
     state, message = await skopeo_copy_image_image(
@@ -336,9 +306,7 @@ async def copy_image(
     return {"message": message}
 
 
-def _ensure_folder_permission(
-    *, current_user: UserInfo, image_path: str, is_pull: bool
-) -> None:
+def _ensure_folder_permission(*, current_user: UserInfo, image_path: str, is_pull: bool) -> None:
     """Enforce folder pull/push permission on a repository path for non-admins."""
     if current_user.is_admin:
         return
@@ -356,9 +324,7 @@ def _ensure_folder_permission(
     )
 
 
-def _ensure_read_access(
-    *, current_user: UserInfo, registry_id: str, repository: str
-) -> None:
+def _ensure_read_access(*, current_user: UserInfo, registry_id: str, repository: str) -> None:
     """Enforce read (pull) access for a repository in the given registry.
 
     Local registry: per-folder ``can_pull`` on the repository path.
@@ -369,9 +335,7 @@ def _ensure_read_access(
     if current_user.is_admin:
         return
     if registry_id == LOCAL_REGISTRY_SYSTEM_ID:
-        _ensure_folder_permission(
-            current_user=current_user, image_path=repository, is_pull=True
-        )
+        _ensure_folder_permission(current_user=current_user, image_path=repository, is_pull=True)
         return
     if not has_external_pull_access(current_user.username):
         raise HTTPException(

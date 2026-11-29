@@ -2,20 +2,25 @@
   <div class="card-header border-0 d-flex align-items-center justify-content-between">
     <div>
       <h6 class="fw-semibold mb-0">
-        <i class="bi bi-journal-text text-primary me-2"></i>{{ "AUDIT.TITLE" | translate }}
+        <i class="bi bi-journal-text text-primary me-2"></i>{{ 'AUDIT.TITLE' | translate }}
       </h6>
       <div class="text-muted small mt-1">
-        {{ "AUDIT.DESC" | translate }}
+        {{ 'AUDIT.DESC' | translate }}
       </div>
     </div>
-    <button class="btn btn-sm btn-outline-primary" (click)="loadAuditLogs()" [disabled]="loadingAuditLogs()">
+    <button
+      class="btn btn-sm btn-outline-primary"
+      (click)="loadAuditLogs()"
+      [disabled]="loadingAuditLogs()"
+    >
       <i class="bi bi-arrow-clockwise me-1" [class.spin]="loadingAuditLogs()"></i>
     </button>
   </div>
   <div class="card-body">
     @if (loadingAuditLogs()) {
       <div class="text-center py-5 text-muted">
-        <span class="spinner-border spinner-border-sm me-2"></span>{{ "AUDIT.FETCHING" | translate }}
+        <span class="spinner-border spinner-border-sm me-2"></span
+        >{{ 'AUDIT.FETCHING' | translate }}
       </div>
     } @else {
       @if (auditLogError()) {
@@ -25,7 +30,7 @@
       @if (!loadingAuditLogs() && auditLogs().length === 0) {
         <div class="text-center py-4 text-muted">
           <i class="bi bi-inbox display-6 d-block mb-2 opacity-25"></i>
-          {{ "AUDIT.EMPTY" | translate }}
+          {{ 'AUDIT.EMPTY' | translate }}
         </div>
       } @else {
         <div class="audit-table border rounded">
@@ -38,7 +43,7 @@
                 [class.fw-semibold]="sortColumn() === col"
                 (click)="toggleSort(col)"
               >
-                {{ "AUDIT.COL." + col | translate }}
+                {{ 'AUDIT.COL.' + col | translate }}
                 @if (sortColumn() === col) {
                   <i
                     class="bi"
@@ -62,7 +67,10 @@
               />
             }
           </div>
-          @for (group of displayedGroups(); track group.timestamp + group.image + group.event + $index) {
+          @for (
+            group of displayedGroups();
+            track group.timestamp + group.image + group.event + $index
+          ) {
             <details class="audit-log-item border-top px-3 py-2">
               <summary class="audit-row py-1" style="cursor: pointer; list-style: none">
                 <span class="text-muted small text-nowrap">
@@ -121,7 +129,7 @@
           } @empty {
             <div class="text-center py-4 text-muted small border-top">
               <i class="bi bi-funnel display-6 d-block mb-2 opacity-25"></i>
-              {{ "AUDIT.NO_MATCH" | translate }}
+              {{ 'AUDIT.NO_MATCH' | translate }}
             </div>
           }
         </div>

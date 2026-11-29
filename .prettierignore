@@ -1,0 +1,17 @@
+# Generated lock files: written by their tools, never formatted by hand
+package-lock.json
+.devcontainer/devcontainer-lock.json
+
+# Vendored Swagger UI bundle
+backend/app/static/swagger/
+
+# Agent skills, synced from another repository
+.agents/
+
+# docs/** relies on MkDocs' admonition syntax (`!!! note` + a 4-space indented body with no
+# preceding blank line), which is significant to python-markdown but not to CommonMark:
+# prettier's markdown formatter strips that indentation and breaks the callout boxes.
+docs/
+
+# Written by Release Please: its pull request must pass as generated
+CHANGELOG.md

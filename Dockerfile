@@ -3,9 +3,9 @@ FROM node:26-alpine AS frontend-builder
 
 WORKDIR /build/frontend
 
-# Install dependencies
-COPY frontend/package.json ./
-RUN npm install
+# Install the dependencies of the lockfile (reproducible, as scanned)
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
 
 # Copy source and build
 COPY frontend/ ./
@@ -35,6 +35,13 @@ RUN apk add --no-cache \
     skopeo \
     curl \
     ca-certificates
+
+# Unprivileged account that runs registry, trivy and the backend (supervisord
+# itself stays root only to start them under this account)
+ARG APP_UID=1000
+ARG APP_GID=1000
+RUN addgroup -S -g ${APP_GID} portalcrane && \
+    adduser -S -D -u ${APP_UID} -G portalcrane -h /home/portalcrane -s /sbin/nologin portalcrane
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
@@ -88,6 +95,9 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
 # Entrypoint generates registry config from env vars then starts supervisord
 COPY ./docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
+
+# Administration CLI (e.g. docker exec -u portalcrane <container> portalcrane-admin reset-password)
+COPY --chmod=755 ./docker/portalcrane-admin /usr/local/bin/portalcrane-admin
 
 # For staging pipeline (if needed)
 EXPOSE 8000

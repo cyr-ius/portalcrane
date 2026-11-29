@@ -17,7 +17,12 @@
   fields that are never null/undefined in the ImageDetail interface:
   layers, env, cmd, entrypoint (all typed as non-nullable arrays).
 -->
-<div class="modal fade show d-block" tabindex="-1" style="background: rgba(0, 0, 0, 0.45)" (click)="close()">
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  style="background: rgba(0, 0, 0, 0.45)"
+  (click)="close()"
+>
   <div class="modal-dialog modal-xl modal-dialog-scrollable" (click)="$event.stopPropagation()">
     <div class="modal-content border-0 shadow-lg">
       <!-- ── Header ─────────────────────────────────────────────────────── -->
@@ -38,9 +43,11 @@
           <!-- ══ Left: tag selector ═══════════════════════════════════════ -->
           <div class="col-12 col-md-4">
             <div class="card border-0 bg-body-secondary h-100">
-              <div class="card-header border-0 bg-transparent d-flex align-items-center justify-content-between py-2">
+              <div
+                class="card-header border-0 bg-transparent d-flex align-items-center justify-content-between py-2"
+              >
                 <span class="fw-semibold small">
-                  <i class="bi bi-tags me-1"></i>{{ "IMG_DETAIL.TAGS" | translate }}
+                  <i class="bi bi-tags me-1"></i>{{ 'IMG_DETAIL.TAGS' | translate }}
                   <span class="badge bg-primary-subtle text-primary ms-1">
                     {{ sortedTags().length }}
                   </span>
@@ -52,7 +59,7 @@
                     (click)="openAddForm()"
                     [title]="'IMG_DETAIL.ADD_TAG_TITLE' | translate"
                   >
-                    <i class="bi bi-plus-lg me-1"></i>{{ "IMG_DETAIL.ADD_TAG" | translate }}
+                    <i class="bi bi-plus-lg me-1"></i>{{ 'IMG_DETAIL.ADD_TAG' | translate }}
                   </button>
                 }
               </div>
@@ -61,12 +68,14 @@
               @if (showAddForm()) {
                 <div class="card-body border-top px-3 py-2">
                   <p class="text-muted small mb-2">
-                    {{ "IMG_DETAIL.COPY_MANIFEST" | translate }}
+                    {{ 'IMG_DETAIL.COPY_MANIFEST' | translate }}
                   </p>
 
                   <!-- Source tag selector -->
                   <div class="mb-2">
-                    <label class="form-label small mb-1">{{ "IMG_DETAIL.SOURCE_TAG" | translate }}</label>
+                    <label class="form-label small mb-1">{{
+                      'IMG_DETAIL.SOURCE_TAG' | translate
+                    }}</label>
                     <select
                       class="form-select form-select-sm"
                       [value]="addSourceTag()"
@@ -80,7 +89,9 @@
 
                   <!-- New tag name input -->
                   <div class="mb-2">
-                    <label class="form-label small mb-1">{{ "IMG_DETAIL.NEW_TAG_NAME" | translate }}</label>
+                    <label class="form-label small mb-1">{{
+                      'IMG_DETAIL.NEW_TAG_NAME' | translate
+                    }}</label>
                     <input
                       type="text"
                       class="form-control form-control-sm font-monospace"
@@ -111,10 +122,10 @@
                       @if (adding()) {
                         <span class="spinner-border spinner-border-sm me-1"></span>
                       }
-                      {{ "COMMON.ADD" | translate }}
+                      {{ 'COMMON.ADD' | translate }}
                     </button>
                     <button class="btn btn-sm btn-outline-secondary" (click)="cancelAddForm()">
-                      {{ "COMMON.CANCEL" | translate }}
+                      {{ 'COMMON.CANCEL' | translate }}
                     </button>
                   </div>
                 </div>
@@ -127,9 +138,8 @@
                   @if (deleteTarget() === tag) {
                     <li class="list-group-item bg-danger-subtle px-3 py-2">
                       <p class="small mb-2">
-                        {{ "IMG_DETAIL.DELETE_TAG_PRE" | translate }}
-                        <strong>{{ tag }}</strong
-                        >{{ "IMG_DETAIL.DELETE_TAG_POST" | translate }}
+                        {{ 'IMG_DETAIL.DELETE_TAG_PRE' | translate }}
+                        <strong>{{ tag }}</strong>{{ 'IMG_DETAIL.DELETE_TAG_POST' | translate }}
                       </p>
                       @if (deleteMessage()) {
                         <div
@@ -149,10 +159,10 @@
                           @if (deleting()) {
                             <span class="spinner-border spinner-border-sm me-1"></span>
                           }
-                          {{ "COMMON.DELETE" | translate }}
+                          {{ 'COMMON.DELETE' | translate }}
                         </button>
                         <button class="btn btn-sm btn-outline-secondary" (click)="cancelDelete()">
-                          {{ "COMMON.CANCEL" | translate }}
+                          {{ 'COMMON.CANCEL' | translate }}
                         </button>
                       </div>
                     </li>
@@ -165,10 +175,16 @@
                       style="cursor: pointer"
                     >
                       <span class="font-monospace small text-truncate me-2">
-                        @if (tag === "latest") {
-                          <i class="bi bi-star-fill text-warning me-1" style="font-size: 0.65rem"></i>
+                        @if (tag === 'latest') {
+                          <i
+                            class="bi bi-star-fill text-warning me-1"
+                            style="font-size: 0.65rem"
+                          ></i>
                         } @else {
-                          <i class="bi bi-tag-fill text-primary me-1" style="font-size: 0.65rem"></i>
+                          <i
+                            class="bi bi-tag-fill text-primary me-1"
+                            style="font-size: 0.65rem"
+                          ></i>
                         }
                         {{ tag }}
                       </span>
@@ -205,7 +221,7 @@
                 @if (sortedTags().length === 0) {
                   <li class="list-group-item text-center text-muted py-4">
                     <i class="bi bi-tags d-block mb-2"></i>
-                    {{ "IMG_DETAIL.NO_TAGS" | translate }}
+                    {{ 'IMG_DETAIL.NO_TAGS' | translate }}
                   </li>
                 }
               </ul>
@@ -219,7 +235,7 @@
               <div class="d-flex align-items-center justify-content-center h-100 text-muted">
                 <div class="text-center">
                   <i class="bi bi-cursor-fill display-5 d-block mb-2"></i>
-                  <span class="small">{{ "IMG_DETAIL.SELECT_TAG" | translate }}</span>
+                  <span class="small">{{ 'IMG_DETAIL.SELECT_TAG' | translate }}</span>
                 </div>
               </div>
             } @else if (loadingDetail()) {
@@ -227,7 +243,7 @@
               <div class="d-flex align-items-center justify-content-center h-100 text-muted">
                 <div class="text-center">
                   <span class="spinner-border text-primary mb-2 d-block mx-auto"></span>
-                  <span class="small">{{ "IMG_DETAIL.LOADING_META" | translate }}</span>
+                  <span class="small">{{ 'IMG_DETAIL.LOADING_META' | translate }}</span>
                 </div>
               </div>
             } @else if (detailError()) {
@@ -242,7 +258,7 @@
                 <div class="col-6 col-lg-3">
                   <div class="card border-0 bg-body-secondary text-center py-2 px-1">
                     <div class="text-muted small">
-                      {{ "IMG_DETAIL.SIZE" | translate }}
+                      {{ 'IMG_DETAIL.SIZE' | translate }}
                     </div>
                     <div class="fw-semibold">
                       {{ formatBytes(tagDetail()!.size) }}
@@ -252,7 +268,7 @@
                 <div class="col-6 col-lg-3">
                   <div class="card border-0 bg-body-secondary text-center py-2 px-1">
                     <div class="text-muted small">
-                      {{ "IMG_DETAIL.LAYERS" | translate }}
+                      {{ 'IMG_DETAIL.LAYERS' | translate }}
                     </div>
                     <div class="fw-semibold">
                       {{ tagDetail()!.layers.length }}
@@ -262,20 +278,20 @@
                 <div class="col-6 col-lg-3">
                   <div class="card border-0 bg-body-secondary text-center py-2 px-1">
                     <div class="text-muted small">
-                      {{ "IMG_DETAIL.ARCHITECTURE" | translate }}
+                      {{ 'IMG_DETAIL.ARCHITECTURE' | translate }}
                     </div>
                     <div class="fw-semibold font-monospace small">
-                      {{ tagDetail()!.architecture || "—" }}
+                      {{ tagDetail()!.architecture || '—' }}
                     </div>
                   </div>
                 </div>
                 <div class="col-6 col-lg-3">
                   <div class="card border-0 bg-body-secondary text-center py-2 px-1">
                     <div class="text-muted small">
-                      {{ "IMG_DETAIL.OS" | translate }}
+                      {{ 'IMG_DETAIL.OS' | translate }}
                     </div>
                     <div class="fw-semibold font-monospace small">
-                      {{ tagDetail()!.os || "—" }}
+                      {{ tagDetail()!.os || '—' }}
                     </div>
                   </div>
                 </div>
@@ -283,7 +299,9 @@
 
               <!-- Digest -->
               <div class="mb-3">
-                <label class="text-muted small d-block mb-1">{{ "IMG_DETAIL.DIGEST" | translate }}</label>
+                <label class="text-muted small d-block mb-1">{{
+                  'IMG_DETAIL.DIGEST' | translate
+                }}</label>
                 <code class="small text-break d-block p-2 bg-body-secondary rounded">
                   {{ tagDetail()!.digest }}
                 </code>
@@ -292,15 +310,19 @@
               <!-- Created date -->
               @if (tagDetail()!.created) {
                 <div class="mb-3">
-                  <label class="text-muted small d-block mb-1">{{ "IMG_DETAIL.CREATED" | translate }}</label>
-                  <span class="small">{{ tagDetail()!.created | date: "medium" }}</span>
+                  <label class="text-muted small d-block mb-1">{{
+                    'IMG_DETAIL.CREATED' | translate
+                  }}</label>
+                  <span class="small">{{ tagDetail()!.created | date: 'medium' }}</span>
                 </div>
               }
 
               <!-- Labels -->
               @if (objectKeys(tagDetail()!.labels).length > 0) {
                 <div class="mb-3">
-                  <label class="text-muted small d-block mb-1">{{ "IMG_DETAIL.LABELS" | translate }}</label>
+                  <label class="text-muted small d-block mb-1">{{
+                    'IMG_DETAIL.LABELS' | translate
+                  }}</label>
                   <div class="d-flex flex-wrap gap-1">
                     @for (key of objectKeys(tagDetail()!.labels); track key) {
                       <span class="badge bg-info-subtle text-info small font-monospace">
@@ -314,7 +336,9 @@
               <!-- Environment variables -->
               @if (tagDetail()!.env.length > 0) {
                 <div class="mb-3">
-                  <label class="text-muted small d-block mb-1">{{ "IMG_DETAIL.ENV_VARS" | translate }}</label>
+                  <label class="text-muted small d-block mb-1">{{
+                    'IMG_DETAIL.ENV_VARS' | translate
+                  }}</label>
                   <div class="p-2 bg-body-secondary rounded">
                     @for (env of tagDetail()!.env; track env) {
                       <div class="small font-monospace text-break">
@@ -328,18 +352,20 @@
               <!-- CMD / Entrypoint -->
               @if (tagDetail()!.entrypoint.length > 0 || tagDetail()!.cmd.length > 0) {
                 <div class="mb-3">
-                  <label class="text-muted small d-block mb-1">{{ "IMG_DETAIL.COMMAND" | translate }}</label>
+                  <label class="text-muted small d-block mb-1">{{
+                    'IMG_DETAIL.COMMAND' | translate
+                  }}</label>
                   <code class="small text-break d-block p-2 bg-body-secondary rounded">
                     @if (tagDetail()!.entrypoint.length > 0) {
                       <span class="text-warning">ENTRYPOINT</span>
-                      {{ tagDetail()!.entrypoint.join(" ") }}
+                      {{ tagDetail()!.entrypoint.join(' ') }}
                     }
                     @if (tagDetail()!.cmd.length > 0) {
                       @if (tagDetail()!.entrypoint.length > 0) {
                         &nbsp;
                       }
                       <span class="text-success">CMD</span>
-                      {{ tagDetail()!.cmd.join(" ") }}
+                      {{ tagDetail()!.cmd.join(' ') }}
                     }
                   </code>
                 </div>
@@ -348,10 +374,13 @@
               <!-- Advanced: layer list toggle -->
               @if (tagDetail()!.layers.length > 0) {
                 <div class="mb-2">
-                  <button class="btn btn-sm btn-outline-secondary" (click)="showAdvanced.set(!showAdvanced())">
+                  <button
+                    class="btn btn-sm btn-outline-secondary"
+                    (click)="showAdvanced.set(!showAdvanced())"
+                  >
                     <i class="bi bi-stack me-1"></i>
                     {{
-                      (showAdvanced() ? "IMG_DETAIL.HIDE_LAYERS" : "IMG_DETAIL.SHOW_LAYERS")
+                      (showAdvanced() ? 'IMG_DETAIL.HIDE_LAYERS' : 'IMG_DETAIL.SHOW_LAYERS')
                         | translate: { count: tagDetail()!.layers.length }
                     }}
                   </button>
@@ -384,7 +413,7 @@
       <!-- ── Footer ───────────────────────────────────────────────────────── -->
       <div class="modal-footer border-0 pt-0">
         <button class="btn btn-secondary btn-sm" (click)="close()">
-          {{ "COMMON.CLOSE" | translate }}
+          {{ 'COMMON.CLOSE' | translate }}
         </button>
       </div>
     </div>

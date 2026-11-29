@@ -1,7 +1,7 @@
-import { inject, Injectable, signal } from "@angular/core";
-import { TranslateService } from "@ngx-translate/core";
+import { inject, Injectable, signal } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 
-export type Language = "en" | "fr" | "es";
+export type Language = 'en' | 'fr' | 'es';
 
 interface LanguageOption {
   value: Language;
@@ -14,16 +14,16 @@ interface LanguageOption {
  * par ngx-translate depuis /i18n/{lang}.json (voir app.config.ts). La langue
  * choisie est persistée dans localStorage et réappliquée au démarrage.
  */
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class LanguageService {
-  private readonly LANG_KEY = "pc_lang";
+  private readonly LANG_KEY = 'pc_lang';
   private readonly translate = inject(TranslateService);
 
   /** Langues proposées dans le sélecteur. */
   readonly languages: readonly LanguageOption[] = [
-    { value: "en", label: "English", flag: "🇬🇧" },
-    { value: "fr", label: "Français", flag: "🇫🇷" },
-    { value: "es", label: "Español", flag: "🇪🇸" },
+    { value: 'en', label: 'English', flag: '🇬🇧' },
+    { value: 'fr', label: 'Français', flag: '🇫🇷' },
+    { value: 'es', label: 'Español', flag: '🇪🇸' },
   ];
 
   private _language = signal<Language>(this.resolveInitialLanguage());
@@ -41,8 +41,8 @@ export class LanguageService {
 
   private resolveInitialLanguage(): Language {
     const stored = localStorage.getItem(this.LANG_KEY);
-    const candidate = stored ?? navigator.language.split("-")[0];
-    const supported = this.languages.map((l) => l.value) as string[];
-    return supported.includes(candidate) ? (candidate as Language) : "en";
+    const candidate = stored ?? navigator.language.split('-')[0];
+    const supported = this.languages.map(l => l.value) as string[];
+    return supported.includes(candidate) ? (candidate as Language) : 'en';
   }
 }

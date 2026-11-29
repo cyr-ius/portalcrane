@@ -147,8 +147,7 @@ class GithubProvider(BaseRegistryProvider):
                         "reachable": True,
                         "auth_ok": True,
                         "message": (
-                            "Registry reachable — credentials accepted"
-                            " (catalog access restricted)"
+                            "Registry reachable — credentials accepted (catalog access restricted)"
                         ),
                     }
 
@@ -186,9 +185,7 @@ class GithubProvider(BaseRegistryProvider):
                 "message": "Connection timed out",
             }
         except Exception as exc:
-            logger.warning(
-                "test_dockerhub_connection failed host=%s: %s", self.host, exc
-            )
+            logger.warning("test_dockerhub_connection failed host=%s: %s", self.host, exc)
             return {
                 "reachable": False,
                 "auth_ok": False,
@@ -250,9 +247,7 @@ class GithubProvider(BaseRegistryProvider):
                         if isinstance(pkg, dict) and "name" in pkg
                     ]
                 except httpx.HTTPStatusError as exc:
-                    logger.warning(
-                        "HTTP %s for host=%s", exc.response.status_code, self.host
-                    )
+                    logger.warning("HTTP %s for host=%s", exc.response.status_code, self.host)
                 except Exception as exc:
                     logger.warning("Unknown Error host=%s: %s", self.host, exc)
 
@@ -264,7 +259,7 @@ class GithubProvider(BaseRegistryProvider):
             *[self.browse_tags(repo) for repo in repositories],
             return_exceptions=False,
         )
-        return [repo for repo, tags in zip(repositories, tags_results) if tags]
+        return [repo for repo, tags in zip(repositories, tags_results, strict=True) if tags]
 
     async def browse_repositories(
         self,
@@ -339,7 +334,7 @@ class GithubProvider(BaseRegistryProvider):
                 "tag_count": len(tags),
                 "total_size": 0,
             }
-            for repo, tags in zip(page_repos, tags_results)
+            for repo, tags in zip(page_repos, tags_results, strict=True)
         ]
 
         return {
@@ -419,9 +414,7 @@ class GithubProvider(BaseRegistryProvider):
                 return manifest
 
         except Exception as exc:
-            logger.warning(
-                "get_manifest error repo=%s ref=%s: %s", repository, reference, exc
-            )
+            logger.warning("get_manifest error repo=%s ref=%s: %s", repository, reference, exc)
             return {}
 
     async def get_image_config(self, repository: str, digest: str) -> dict[str, Any]:
@@ -498,9 +491,7 @@ class GithubProvider(BaseRegistryProvider):
         if config_digest:
             config = await self.get_image_config(repository, config_digest)
 
-        container_config: dict[str, Any] = config.get(
-            "config", config.get("container_config", {})
-        )
+        container_config: dict[str, Any] = config.get("config", config.get("container_config", {}))
 
         return {
             "name": repository,
@@ -518,9 +509,7 @@ class GithubProvider(BaseRegistryProvider):
             "exposed_ports": container_config.get("ExposedPorts", {}) or {},
         }
 
-    async def add_tag(
-        self, repository: str, source_tag: str, new_tag: str
-    ) -> dict[str, Any]:
+    async def add_tag(self, repository: str, source_tag: str, new_tag: str) -> dict[str, Any]:
         """Create a new tag by copying a manifest on GHCR native OCI V2 API.
 
         Fetches raw manifest bytes from the source tag and PUTs them under
@@ -562,12 +551,8 @@ class GithubProvider(BaseRegistryProvider):
 
                 # Step 2 — PUT raw manifest bytes under new tag name
                 put_url = f"{_GHCR_V2_BASE}/v2/{repository}/manifests/{new_tag}"
-                put_headers = self._ghcr_v2_headers(
-                    extra={"Content-Type": content_type}
-                )
-                put_resp = await client.put(
-                    put_url, content=raw_manifest, headers=put_headers
-                )
+                put_headers = self._ghcr_v2_headers(extra={"Content-Type": content_type})
+                put_resp = await client.put(put_url, content=raw_manifest, headers=put_headers)
 
                 if put_resp.status_code in (200, 201):
                     return {

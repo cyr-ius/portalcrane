@@ -21,7 +21,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import DATA_DIR, STAGING_DIR, TRIVY_SERVER_LOCAL, app_settings
 from .core.bootstrap import ensure_admin_credentials, ensure_secret_key
-from .helpers import resolve_safe_path
+from .helpers import SafeFormatter, resolve_safe_path
 from .routers import (
     about,
     auth,
@@ -53,10 +53,9 @@ from .services.proxy_service import (
 from .services.trivy_service import db_updater_loop
 
 logger = logging.getLogger(__name__)
-logging.basicConfig(
-    level=app_settings.log_level,
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-)
+_log_handler = logging.StreamHandler()
+_log_handler.setFormatter(SafeFormatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s"))
+logging.basicConfig(level=app_settings.log_level, handlers=[_log_handler])
 
 
 # ── Lifespan ──────────────────────────────────────────────────────────────────
@@ -116,9 +115,7 @@ app.include_router(groups.router, prefix="/api/groups", tags=["Groups"])
 app.include_router(repositories.router, prefix="/api/images", tags=["Images"])
 app.include_router(network.router, prefix="/api/network", tags=["Network"])
 app.include_router(oidc.router, prefix="/api/oidc", tags=["OIDC"])
-app.include_router(
-    personal_tokens.router, prefix="/api/auth", tags=["Personal Access Tokens"]
-)
+app.include_router(personal_tokens.router, prefix="/api/auth", tags=["Personal Access Tokens"])
 app.include_router(registries.router, prefix="/api/registries", tags=["Registries"])
 app.include_router(staging.router, prefix="/api/staging", tags=["Staging"])
 app.include_router(system.router, prefix="/api/system", tags=["System"])

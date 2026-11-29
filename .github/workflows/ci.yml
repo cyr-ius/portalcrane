@@ -20,5 +20,10 @@ jobs:
     uses: cyr-ius/.github/.github/workflows/web-ci.yml@v1
     with:
       backend-dir: backend
-      # pre-commit hooks (ruff, prettier, codespell...) on every file
-      backend-run: cd "$GITHUB_WORKSPACE" && uv run --project backend prek run --all-files --show-diff-on-failure
+      # pre-commit hooks (ruff, codespell...) on every file; prettier needs the frontend's
+      # node_modules, so it runs in the frontend job
+      backend-run: cd "$GITHUB_WORKSPACE" && SKIP=prettier uv run --project backend prek run --all-files --show-diff-on-failure
+      frontend-run: |
+        npm run prettier:check
+        npm test
+        npm run build

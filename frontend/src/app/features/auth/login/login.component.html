@@ -39,7 +39,7 @@
         <app-logo [size]="72" />
       </div>
       <h1 class="fw-bold mb-0 brand-title">Portalcrane</h1>
-      <p class="text-muted small mb-0">{{ "AUTH.TAGLINE" | translate }}</p>
+      <p class="text-muted small mb-0">{{ 'AUTH.TAGLINE' | translate }}</p>
     </div>
 
     <div class="card-body p-4">
@@ -52,19 +52,21 @@
             (click)="loginWithOidc()"
           >
             <i class="bi bi-person-badge-fill"></i>
-            {{ "AUTH.SIGN_IN_WITH" | translate: { provider: oidcConfig()?.issuer | slice: 8 : 40 } }}...
+            {{
+              'AUTH.SIGN_IN_WITH' | translate: { provider: oidcConfig()?.issuer | slice: 8 : 40 }
+            }}...
           </button>
         </div>
         @if (oidcAuthorizationUnavailable()) {
           <div class="alert alert-warning d-flex align-items-center gap-2 py-2" role="alert">
             <i class="bi bi-exclamation-triangle-fill"></i>
-            <small>{{ "AUTH.OIDC_DISCOVERY_FAILED" | translate }}</small>
+            <small>{{ 'AUTH.OIDC_DISCOVERY_FAILED' | translate }}</small>
           </div>
         }
         @if (localLoginEnabled()) {
           <div class="divider d-flex align-items-center my-3">
             <span class="divider-line"></span>
-            <span class="text-muted small px-2">{{ "AUTH.OR_ADMIN_LOGIN" | translate }}</span>
+            <span class="text-muted small px-2">{{ 'AUTH.OR_ADMIN_LOGIN' | translate }}</span>
             <span class="divider-line"></span>
           </div>
         }
@@ -81,7 +83,7 @@
       @if (localLoginEnabled()) {
         <form (submit)="onSubmit($event)">
           <div class="mb-3">
-            <label class="form-label fw-semibold small">{{ "AUTH.USERNAME" | translate }}</label>
+            <label class="form-label fw-semibold small">{{ 'AUTH.USERNAME' | translate }}</label>
             <div class="input-group">
               <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
               <input
@@ -95,7 +97,7 @@
           </div>
 
           <div class="mb-3">
-            <label class="form-label fw-semibold small">{{ "AUTH.PASSWORD" | translate }}</label>
+            <label class="form-label fw-semibold small">{{ 'AUTH.PASSWORD' | translate }}</label>
             <div class="input-group">
               <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
               <input
@@ -105,7 +107,11 @@
                 placeholder="••••••••"
                 autocomplete="current-password"
               />
-              <button type="button" class="btn btn-outline-secondary" (click)="showPassword.set(!showPassword())">
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="showPassword.set(!showPassword())"
+              >
                 <i [class]="showPassword() ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
               </button>
             </div>
@@ -118,10 +124,10 @@
           >
             @if (loading()) {
               <span class="spinner-border spinner-border-sm"></span>
-              {{ "AUTH.SIGNING_IN" | translate }}
+              {{ 'AUTH.SIGNING_IN' | translate }}
             } @else {
               <i class="bi bi-box-arrow-in-right"></i>
-              {{ "AUTH.SIGN_IN" | translate }}
+              {{ 'AUTH.SIGN_IN' | translate }}
             }
           </button>
         </form>
@@ -129,7 +135,7 @@
     </div>
 
     <div class="card-footer text-center text-muted small py-2 border-0">
-      <i class="bi bi-shield-lock"></i> {{ "AUTH.SECURED_ACCESS" | translate }}
+      <i class="bi bi-shield-lock"></i> {{ 'AUTH.SECURED_ACCESS' | translate }}
     </div>
   </div>
 </div>

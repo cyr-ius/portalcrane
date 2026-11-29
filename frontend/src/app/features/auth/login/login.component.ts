@@ -4,23 +4,23 @@
  * OIDC callback handling is done in OidcCallbackComponent.
  */
 
-import { SlicePipe } from "@angular/common";
-import { Component, computed, inject, OnInit, signal } from "@angular/core";
-import { form, FormField, required, submit } from "@angular/forms/signals";
-import { Router } from "@angular/router";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
+import { SlicePipe } from '@angular/common';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { form, FormField, required, submit } from '@angular/forms/signals';
+import { Router } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
-import { OidcPublicConfig } from "../../../core/models/auth.models";
-import { AuthService } from "../../../core/services/auth.service";
-import { OidcService } from "../../../core/services/oidc.service";
-import { ThemeService } from "../../../core/services/theme.service";
-import { AppLogo } from "../../../shared/components/app-logo/app-logo";
+import { OidcPublicConfig } from '../../../core/models/auth.models';
+import { AuthService } from '../../../core/services/auth.service';
+import { OidcService } from '../../../core/services/oidc.service';
+import { ThemeService } from '../../../core/services/theme.service';
+import { AppLogo } from '../../../shared/components/app-logo/app-logo';
 
 @Component({
-  selector: "app-login",
+  selector: 'app-login',
   imports: [SlicePipe, FormField, AppLogo, TranslatePipe],
-  templateUrl: "./login.component.html",
-  styleUrl: "./login.component.css",
+  templateUrl: './login.component.html',
+  styleUrl: './login.component.css',
 })
 export class LoginComponent implements OnInit {
   private readonly auth = inject(AuthService);
@@ -30,15 +30,15 @@ export class LoginComponent implements OnInit {
   readonly themeService = inject(ThemeService);
 
   // ── Local login form ──────────────────────────────────────────────────────
-  login = { username: "", password: "" };
+  login = { username: '', password: '' };
   readonly loginModel = signal({ ...this.login });
-  readonly loginForm = form(this.loginModel, (p) => {
+  readonly loginForm = form(this.loginModel, p => {
     required(p.username);
     required(p.password);
   });
 
   readonly loading = signal(false);
-  readonly error = signal("");
+  readonly error = signal('');
   readonly showPassword = signal(false);
 
   // ── OIDC ──────────────────────────────────────────────────────────────────
@@ -66,7 +66,7 @@ export class LoginComponent implements OnInit {
   ngOnInit(): void {
     // Load the OIDC public config to show/hide the SSO button
     this.oidc.getPublicConfig().subscribe({
-      next: (config) => this.oidcConfig.set(config),
+      next: config => this.oidcConfig.set(config),
     });
   }
 
@@ -75,19 +75,17 @@ export class LoginComponent implements OnInit {
   onSubmit(event: Event): void {
     event.preventDefault();
     this.loading.set(true);
-    this.error.set("");
+    this.error.set('');
 
-    submit(this.loginForm, async (f) => {
+    submit(this.loginForm, async f => {
       const { username, password } = f().value();
       try {
         await this.auth.login(username!, password!);
-        this.router.navigate(["/"]);
+        this.router.navigate(['/']);
         f().reset({ ...this.login });
       } catch (err: unknown) {
         const httpErr = err as { error?: { detail?: string } };
-        this.error.set(
-          httpErr.error?.detail ?? this.translate.instant("AUTH.LOGIN_FAILED"),
-        );
+        this.error.set(httpErr.error?.detail ?? this.translate.instant('AUTH.LOGIN_FAILED'));
       } finally {
         this.loading.set(false);
       }
@@ -95,16 +93,16 @@ export class LoginComponent implements OnInit {
   }
 
   /** Delegate the OIDC authorization redirect to OidcService. */
-  loginWithOidc(): void {
-    this.error.set("");
+  async loginWithOidc(): Promise<void> {
+    this.error.set('');
     const config = this.oidcConfig();
     if (!config) {
       return;
     }
 
-    const redirected = this.oidc.redirectToProvider(config);
+    const redirected = await this.oidc.redirectToProvider(config);
     if (!redirected) {
-      this.error.set(this.translate.instant("AUTH.OIDC_ENDPOINT_UNAVAILABLE"));
+      this.error.set(this.translate.instant('AUTH.OIDC_ENDPOINT_UNAVAILABLE'));
     }
   }
 }

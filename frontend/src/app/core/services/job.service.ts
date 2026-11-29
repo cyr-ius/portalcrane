@@ -17,27 +17,21 @@
  *   - stopPolling()   : unsubscribes and resets for the next session.
  *   - clearState()    : called by AuthService on logout.
  */
-import { HttpClient } from "@angular/common/http";
-import { inject, Injectable, signal } from "@angular/core";
-import {
-  BehaviorSubject,
-  Observable,
-  Subscription,
-  switchMap,
-  timer,
-} from "rxjs";
-import { VulnResult } from "./staging.service";
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable, signal } from '@angular/core';
+import { BehaviorSubject, Observable, Subscription, switchMap, timer } from 'rxjs';
+import { VulnResult } from './staging.service';
 
 export type JobStatus =
-  | "pending"
-  | "pulling"
-  | "scan_skipped"
-  | "scan_clean"
-  | "vuln_scanning"
-  | "scan_vulnerable"
-  | "pushing"
-  | "done"
-  | "failed";
+  | 'pending'
+  | 'pulling'
+  | 'scan_skipped'
+  | 'scan_clean'
+  | 'vuln_scanning'
+  | 'scan_vulnerable'
+  | 'pushing'
+  | 'done'
+  | 'failed';
 
 export interface StagingJob {
   job_id: string;
@@ -72,26 +66,26 @@ export interface PushOptions {
 
 /** Use Set<JobStatus> for O(1) .has() lookups. */
 export const ACTIVE_STATUSES = new Set<JobStatus>([
-  "pending",
-  "pulling",
-  "vuln_scanning",
-  "pushing",
+  'pending',
+  'pulling',
+  'vuln_scanning',
+  'pushing',
 ]);
 
 export const TERMINATE_STATUSES = new Set<JobStatus>([
-  "scan_clean",
-  "scan_skipped",
-  "done",
-  "scan_vulnerable",
-  "failed",
+  'scan_clean',
+  'scan_skipped',
+  'done',
+  'scan_vulnerable',
+  'failed',
 ]);
 
 /** Background polling interval in milliseconds. */
 const POLL_INTERVAL_MS = 3000;
 
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class JobService {
-  private readonly BASE = "/api/staging";
+  private readonly BASE = '/api/staging';
   private http = inject(HttpClient);
 
   private _jobs = signal<StagingJob[]>([]);
@@ -129,7 +123,7 @@ export class JobService {
     this._pollingSub = this._trigger$
       .pipe(switchMap(() => timer(0, POLL_INTERVAL_MS)))
       .pipe(switchMap(() => this.listJobs()))
-      .subscribe((jobs) => this.setJobs(jobs));
+      .subscribe(jobs => this.setJobs(jobs));
   }
 
   /**
@@ -193,20 +187,17 @@ export class JobService {
    *      away from pending so the spinner on the Push button stops.
    */
   setJobs(jobs: StagingJob[]): void {
-    const merged = jobs.map((job) => {
+    const merged = jobs.map(job => {
       // Rule 1: re-push override
       if (this._rePushOverrides.has(job.job_id)) {
-        if (job.status === "done") {
-          return { ...job, status: "scan_clean" as const };
+        if (job.status === 'done') {
+          return { ...job, status: 'scan_clean' as const };
         }
         this._rePushOverrides.delete(job.job_id);
       }
 
       // Rule 2: pushing state cleanup
-      if (
-        this._pushingJobId() === job.job_id &&
-        job.status !== "pending"
-      ) {
+      if (this._pushingJobId() === job.job_id && job.status !== 'pending') {
         this._pushingJobId.set(null);
       }
 
@@ -222,12 +213,10 @@ export class JobService {
    * waiting for the next polling tick.
    */
   updateJob(job: StagingJob): void {
-    this._jobs.update((jobs) => {
-      const exists = jobs.some((j) => j.job_id === job.job_id);
+    this._jobs.update(jobs => {
+      const exists = jobs.some(j => j.job_id === job.job_id);
       if (exists) {
-        return this.sortJobs(
-          jobs.map((j) => (j.job_id === job.job_id ? job : j)),
-        );
+        return this.sortJobs(jobs.map(j => (j.job_id === job.job_id ? job : j)));
       }
       return this.sortJobs([job, ...jobs]);
     });
@@ -241,10 +230,8 @@ export class JobService {
   reUpdateJob(job: StagingJob): void {
     this._rePushOverrides.add(job.job_id);
 
-    this._jobs.update((jobs) =>
-      jobs.map((j) =>
-        j.job_id === job.job_id ? { ...j, status: "scan_clean" as const } : j,
-      ),
+    this._jobs.update(jobs =>
+      jobs.map(j => (j.job_id === job.job_id ? { ...j, status: 'scan_clean' as const } : j))
     );
   }
 
@@ -261,17 +248,12 @@ export class JobService {
   /** One-shot load without starting the polling loop. */
   loadJobs(): void {
     this.listJobs().subscribe({
-      next: (jobs) => this.setJobs(jobs),
+      next: jobs => this.setJobs(jobs),
     });
   }
 
-  pushImage(
-    options: PushOptions,
-  ): Observable<{ message: string; job_id: string }> {
-    return this.http.post<{ message: string; job_id: string }>(
-      `${this.BASE}/push`,
-      options,
-    );
+  pushImage(options: PushOptions): Observable<{ message: string; job_id: string }> {
+    return this.http.post<{ message: string; job_id: string }>(`${this.BASE}/push`, options);
   }
 
   deleteJob(jobId: string): Observable<{ message: string }> {

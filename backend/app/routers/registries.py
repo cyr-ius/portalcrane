@@ -37,9 +37,7 @@ async def resolve_owned_registry(
     returned (rather than 403) so the existence of other users' registries —
     and their stored credentials — is never leaked.
     """
-    registry = get_registry_for_user(
-        registry_id, current_user.username, current_user.is_admin
-    )
+    registry = get_registry_for_user(registry_id, current_user.username, current_user.is_admin)
     if not registry:
         raise HTTPException(status_code=404, detail="Registry not found")
     return registry

@@ -27,7 +27,7 @@
   color: var(--pc-text);
 }
 .fw-mono {
-  font-family: "Courier New", monospace;
+  font-family: 'Courier New', monospace;
   font-size: 0.8rem;
 }
 .gc-panel {
