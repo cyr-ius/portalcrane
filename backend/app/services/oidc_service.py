@@ -649,7 +649,12 @@ async def _verify_id_token(
     else:
         raise jwt.InvalidTokenError("The id_token has no kid and the JWKS has many keys")
 
-    issuer = str(discovery.get("issuer", "")).rstrip("/") or configured_issuer
+    # OIDC Discovery 4.3: the advertised issuer must be the configured one; the
+    # id_token is then checked against the configured value, never the document.
+    advertised_issuer = str(discovery.get("issuer", "")).rstrip("/")
+    if advertised_issuer and advertised_issuer != configured_issuer:
+        raise jwt.InvalidIssuerError("The discovery issuer does not match the configured issuer")
+    issuer = configured_issuer
     claims: dict[str, Any] = jwt.decode(
         id_token,
         signing_key.key,

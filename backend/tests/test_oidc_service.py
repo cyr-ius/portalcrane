@@ -51,7 +51,9 @@ def _claims(**overrides: Any) -> dict[str, Any]:
     return claims
 
 
-def _verify(token: str, jwks_body: bytes | None = None) -> dict[str, Any]:
+def _verify(
+    token: str, jwks_body: bytes | None = None, discovery_issuer: str = ISSUER
+) -> dict[str, Any]:
     """Verify *token* with a mocked provider that serves the JWKS (or *jwks_body*)."""
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -65,7 +67,7 @@ def _verify(token: str, jwks_body: bytes | None = None) -> dict[str, Any]:
             return await _verify_id_token(
                 client,
                 token,
-                {"issuer": ISSUER, "jwks_uri": JWKS_URI},
+                {"issuer": discovery_issuer, "jwks_uri": JWKS_URI},
                 OidcAdminSettings(issuer=ISSUER, client_id=CLIENT_ID),
                 ISSUER,
                 NONCE,
@@ -150,6 +152,15 @@ def test_invalid_id_token_is_rejected(token: str) -> None:
     """Forged, unsigned, HMAC, misaddressed, expired, unknown-key or replayed tokens fail."""
     with pytest.raises(jwt.PyJWTError):
         _verify(token)
+
+
+def test_token_from_an_advertised_foreign_issuer_is_rejected() -> None:
+    """A discovery document naming another issuer cannot widen the accepted issuer."""
+    foreign = "https://evil.example.test"
+    token = jwt.encode(_claims(iss=foreign), _PROVIDER_KEY, "RS256", headers={"kid": "k1"})
+
+    with pytest.raises(jwt.InvalidIssuerError):
+        _verify(token, discovery_issuer=foreign)
 
 
 def test_oversized_jwks_is_rejected() -> None:
