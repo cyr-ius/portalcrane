@@ -82,8 +82,6 @@
   },
   "containerEnv": {
     "DATA_DIR": "${containerWorkspaceFolder}/.data_env", // (db, configuration files, etc...)
-    "NG_FORCE_TTY": "false",
-    "UV_LINK_MODE": "copy",
     "REGISTRY_LOG_LEVEL": "info"
   },
 
