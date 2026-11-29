@@ -233,10 +233,13 @@ export class JobDetailComponent {
 
   sourceRegistryIcon(host: string | null | undefined): string {
     if (!host) return '🐳';
-    if (host.includes('ghcr.io')) return '🐙';
-    if (host.includes('quay.io')) return '🔴';
-    if (host.includes('gcr.io') || host.includes('pkg.dev')) return '☁️';
-    if (host.includes('amazonaws.com')) return '🟠';
+    // Match the host name itself or a subdomain, never a substring of it.
+    const hostname = host.toLowerCase().split(':')[0];
+    const isDomain = (domain: string) => hostname === domain || hostname.endsWith(`.${domain}`);
+    if (isDomain('ghcr.io')) return '🐙';
+    if (isDomain('quay.io')) return '🔴';
+    if (isDomain('gcr.io') || isDomain('pkg.dev')) return '☁️';
+    if (isDomain('amazonaws.com')) return '🟠';
     return '🏢';
   }
 }
