@@ -8,7 +8,13 @@
     // Docker daemon inside the devcontainer (build and run the image), isolated
     // from the host: the host's Docker socket is not mounted.
     // "moby": false installs Docker CE: moby packages are not available on Debian trixie
-    "ghcr.io/devcontainers/features/docker-in-docker:4": { "moby": false }
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {
+      "moby": false,
+      // Keep the inner Docker networks (docker0 + compose) off 172.17.0.0/16:
+      // the devcontainer itself sits on the host's default bridge (172.17.0.0/16),
+      // and an overlapping inner docker0 at 172.17.0.1 breaks outbound TCP.
+      "dockerDefaultAddressPool": "base=10.211.0.0/16,size=24"
+    }
   },
   "mounts": ["target=${containerWorkspaceFolder}/.data_env,type=volume,consistency=cached"],
   "onCreateCommand": "bash .devcontainer/scripts/install-trivy-registry.sh ${containerWorkspaceFolder}",
