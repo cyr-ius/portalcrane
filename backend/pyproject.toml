@@ -9,7 +9,7 @@ dependencies = [
     "cryptography>=50.0.0",
     "fastapi[standard]>=0.141.1",
     "packaging>=26.3",
-    "passlib[bcrypt]==1.9.5",
+    "passlib[bcrypt]==1.9.6",
     "pydantic-settings==2.16.4",
     "pyjwt>=2.15.1",
     "python-multipart==0.0.34",
